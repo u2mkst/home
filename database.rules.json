@@ -220,6 +220,12 @@
           ".write": "auth != null && auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2'",
           ".validate": "newData.isBoolean()"
         }
+      },
+      "chatV2": {
+        "enabled": {
+          ".write": "auth != null && auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2'",
+          ".validate": "newData.isBoolean()"
+        }
       }
     },
     "reminder": {
@@ -250,6 +256,102 @@
         ".write": "auth != null && auth.uid === $uid",
         "$kind": {
           ".validate": "($kind === 'messages' || $kind === 'suggestions') && newData.isNumber() && newData.val() === now"
+        }
+      }
+    },
+    "chatMeta": {
+      ".read": "auth != null && (auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')",
+      ".indexOn": [
+        "teacher"
+      ],
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')",
+        ".write": "auth != null && (auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')",
+        "teacher": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === root.child('students').child($uid).child('teacher').val()",
+          ".validate": "newData.isString() && newData.val().length < 40"
+        },
+        "studentName": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length < 400"
+        },
+        "lastAt": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === now",
+          ".validate": "newData.isNumber()"
+        },
+        "lastFrom": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === 'student'",
+          ".validate": "newData.val() === 'student' || newData.val() === 'teacher'"
+        },
+        "lastText": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length < 800"
+        },
+        "unreadForTeacher": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === (data.exists() ? data.val() : 0) + 1",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000"
+        },
+        "unreadForStudent": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === 0",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000"
+        },
+        "studentReadAt": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === now",
+          ".validate": "newData.isNumber()"
+        },
+        "teacherReadAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "migratedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "chatMsgs": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')",
+        "$id": {
+          ".write": "auth != null && (auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2' || (auth.uid === $uid && !data.exists() && newData.child('from').val() === 'student' && newData.child('at').val() === now && newData.parent().parent().parent().child('writeThrottle').child(auth.uid).child('messages').val() === now && (!root.child('writeThrottle').child(auth.uid).child('messages').exists() || now - root.child('writeThrottle').child(auth.uid).child('messages').val() >= 3000)))",
+          ".validate": "$id.matches(/^[-0-9A-Za-z_]{1,40}$/) && newData.hasChildren(['from', 'at']) && (newData.hasChild('text') || newData.child('img').val() === true)",
+          "from": {
+            ".validate": "newData.val() === 'student' || newData.val() === 'teacher'"
+          },
+          "teacher": {
+            ".validate": "newData.isString() && newData.val().length < 40"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length < 5000"
+          },
+          "img": {
+            ".validate": "newData.isBoolean()"
+          },
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "chatImages": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')",
+        "$id": {
+          ".write": "auth != null && (auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2' || (auth.uid === $uid && !data.exists() && newData.parent().parent().parent().child('chatMsgs').child($uid).child($id).child('img').val() === true))",
+          ".validate": "newData.isString() && newData.val().length < 300000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+        }
+      }
+    },
+    "chatTemplates": {
+      ".read": "auth != null && (auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')",
+      ".write": "auth != null && (auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')",
+      "$teacher": {
+        "$id": {
+          ".validate": "$id.matches(/^[-0-9A-Za-z_]{1,40}$/) && newData.isString() && newData.val().length >= 1 && newData.val().length < 500"
         }
       }
     }

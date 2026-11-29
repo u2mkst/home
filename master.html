@@ -691,6 +691,16 @@ body{background:#F2F4F6;color:#191F28}
                             <button class="btn-block btn-purple" onclick="teacherRenameRun(false)">➡️ 학생·메시지 옮기기</button>
                             <div id="tr-result" class="adm-meta" style="margin-top:12px;"></div>
                         </div>
+
+                        <div class="panel-card">
+                            <h3>💬 새 대화 시스템</h3>
+                            <p class="panel-desc">학생과 선생님의 대화를 <b>학생별 대화방</b>으로 바꾸는 새 방식입니다(사진 보내기·읽음 표시·자주 쓰는 답변). 켜기 전에 <b>① 옛 대화를 새 대화방으로 옮기고</b> ② 스위치를 켜 주세요. 옛 대화는 지우지 않고 그대로 남아 있어요. 스위치를 끄면 언제든 예전 방식으로 돌아갈 수 있어요.</p>
+                            <div id="chat-status" class="adm-meta" style="margin-bottom:12px;">확인 중...</div>
+                            <button class="btn-block btn-purple" id="chat-run" onclick="runChatMigration()" disabled>① 옛 대화를 새 대화방으로 옮기기</button>
+                            <div id="chat-result" class="adm-meta" style="margin:12px 0; white-space:pre-wrap;"></div>
+                            <div id="chatV2SwitchText" style="font-weight:700; margin:16px 0 12px;">스위치 상태 확인 중...</div>
+                            <button id="chatV2SwitchBtn" class="btn-block btn-purple" onclick="toggleChatV2()">② 새 대화 켜기</button>
+                        </div>
                     </section>
 
                     <!-- 로그인 잠금 -->
@@ -944,6 +954,7 @@ body{background:#F2F4F6;color:#191F28}
                 initComciganOverridePanel();
                 initNoticeSchedulePanel();
                 initMathflatSwitch();
+                initChatV2Switch();
                 loadLocks();
             } else {
                 // 로그인은 되어 있지만(예: 학생 계정) 허용 목록에 없는 경우에도 관리자 화면 대신 로그인 화면을 보여준다.
@@ -1674,14 +1685,62 @@ body{background:#F2F4F6;color:#191F28}
             try {
                 if (!dryRun) {
                     const pre = await adminApi('teacher-rename', { from, to, dryRun: true });
-                    if (!pre.students && !pre.messages) { out.textContent = `'${from}' 선생님으로 저장된 학생이나 메시지가 없어요. 이름을 다시 확인해 주세요.`; return; }
-                    if (!confirm(`학생 ${pre.students}명, 메시지 ${pre.messages}건을 '${from}' → '${to}' 선생님으로 옮길까요?`)) return;
+                    if (!pre.students && !pre.messages && !pre.chatRooms) { out.textContent = `'${from}' 선생님으로 저장된 학생이나 메시지가 없어요. 이름을 다시 확인해 주세요.`; return; }
+                    if (!confirm(`학생 ${pre.students}명, 메시지 ${pre.messages}건, 새 대화방 ${pre.chatRooms || 0}개를 '${from}' → '${to}' 선생님으로 옮길까요?`)) return;
                 }
                 const d = await adminApi('teacher-rename', { from, to, dryRun });
                 out.textContent = dryRun
-                    ? `'${from}' 선생님: 학생 ${d.students}명, 메시지 ${d.messages}건이 옮겨질 예정이에요.`
-                    : `옮겼어요 ✅ 학생 ${d.students}명, 메시지 ${d.messages}건이 '${to}' 선생님께 넘어갔어요.`;
+                    ? `'${from}' 선생님: 학생 ${d.students}명, 메시지 ${d.messages}건, 새 대화방 ${d.chatRooms || 0}개가 옮겨질 예정이에요.`
+                    : `옮겼어요 ✅ 학생 ${d.students}명, 메시지 ${d.messages}건, 새 대화방 ${d.chatRooms || 0}개가 '${to}' 선생님께 넘어갔어요.`;
             } catch (e) { out.textContent = '실패: ' + (e.message === 'bad_to' ? '새 선생님이 목록에 없어요.' : e.message); }
+        }
+
+        // ---------- 새 대화 시스템 ----------
+        let chatV2On = false, chatV2Ready = false;
+        async function loadChatStatus() {
+            const st = document.getElementById('chat-status'), btn = document.getElementById('chat-run');
+            try {
+                const d = await adminApi('chat-migrate-status');
+                chatV2Ready = d.pending === 0;
+                st.textContent = d.pending ? `학생 ${d.total}명 중 ${d.migrated}명 이전됨 · 아직 안 옮긴 학생 ${d.pending}명` : `학생 ${d.total}명 모두 새 대화방으로 옮겨져 있어요 ✅`;
+                btn.disabled = !d.pending;
+            } catch (e) { st.textContent = '확인하지 못했습니다: ' + e.message; }
+        }
+
+        async function runChatMigration() {
+            const btn = document.getElementById('chat-run'), out = document.getElementById('chat-result');
+            if (!confirm('옛 대화를 새 대화방으로 옮길까요? 옛 대화는 지워지지 않고, 여러 번 눌러도 중복되지 않아요. 학생 수에 따라 시간이 조금 걸려요.')) return;
+            btn.disabled = true;
+            const skip = []; let rooms = 0, empty = 0, msgs = 0, errors = [];
+            try {
+                for (let guard = 0; guard < 400; guard++) {
+                    const d = await adminApi('chat-migrate', { skip });
+                    skip.push(...d.tried);
+                    rooms += d.migrated; empty += d.empty; msgs += d.messages; errors = errors.concat(d.errors);
+                    out.textContent = `진행 중… 대화 ${rooms}개(글 ${msgs}개) 옮김 · 남은 학생 ${Math.max(0, d.remaining)}명`;
+                    if (d.done || !d.tried.length) break;
+                }
+                const lines = [`완료: 대화가 있던 학생 ${rooms}명(글 ${msgs}개)을 옮기고, 대화가 없던 학생 ${empty}명은 빈 대화방을 만들었어요.`];
+                if (errors.length) lines.push(`오류 ${errors.length}건: ${errors.join(' / ')} — 다시 눌러 보세요.`);
+                out.textContent = lines.join('\n');
+            } catch (e) { out.textContent = '중단됨: ' + e.message + ' (다시 누르면 이어서 해요)'; }
+            loadChatStatus();
+        }
+
+        function initChatV2Switch() {
+            database.ref('siteSettings/chatV2/enabled').on('value', snap => {
+                chatV2On = snap.val() === true;
+                document.getElementById('chatV2SwitchText').textContent = chatV2On ? '🟢 새 대화 사용 중 — 학생과 선생님이 대화방으로 대화해요.' : '⚪ 꺼짐 — 예전 방식(쪽지·메시지함)을 쓰고 있어요.';
+                const btn = document.getElementById('chatV2SwitchBtn');
+                btn.textContent = chatV2On ? '새 대화 끄기 (예전 방식으로)' : '② 새 대화 켜기';
+                btn.className = 'btn-block ' + (chatV2On ? 'btn-red' : 'btn-purple');
+            }, err => { document.getElementById('chatV2SwitchText').textContent = '상태를 읽지 못했습니다: ' + err.message; });
+        }
+        function toggleChatV2() {
+            const next = !chatV2On;
+            if (next && !chatV2Ready && !confirm('아직 옛 대화를 다 옮기지 않았어요. 이대로 켜면 옮기지 않은 학생의 예전 대화가 새 화면에 보이지 않아요. 그래도 켤까요?')) return;
+            if (!confirm(next ? '학생과 선생님이 새 대화방을 쓰도록 켤까요?' : '예전 방식으로 되돌릴까요? (새 대화방에서 나눈 대화는 보관돼요)')) return;
+            database.ref('siteSettings/chatV2/enabled').set(next).catch(e => admError('변경 실패', e));
         }
 
         // ---------- 옛 학생 계정 보호 ----------
@@ -1942,7 +2001,7 @@ body{background:#F2F4F6;color:#191F28}
             const original = switchSection;
             switchSection = function (id) {
                 original(id);
-                if (id === 'section-students') { loadStudents(); loadTeacherOptions(); }
+                if (id === 'section-students') { loadStudents(); loadTeacherOptions(); loadChatStatus(); }
                 else if (id === 'section-locks') { loadLocks(); loadLegacyStatus(); loadAdminAccounts(); }
                 else if (id === 'section-status') loadStatus();
                 else if (id === 'section-sites') loadTabletSites();

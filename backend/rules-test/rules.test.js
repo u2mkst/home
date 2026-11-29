@@ -105,6 +105,78 @@ const db = (env, uid) => env.authenticatedContext(uid).database();
   await t('로그인 안 한 사용자는 아무것도 못 씀', async () => { const a = env.unauthenticatedContext().database(); await assertFails(a.ref('messages').push(msg('stu1'))); });
   await t('공지/자막은 관리자만 씀', async () => { await assertFails(db(env, 'stu1').ref('notice').set('x')); await assertSucceeds(db(env, ADMIN).ref('notice').set('x')); });
 
+  console.log('[7] 새 대화(chatMeta · chatMsgs · chatImages) — 학생별 대화방');
+  const INC = { '.sv': { increment: 1 } };
+  const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(1000);
+  const seedStu = { 'students/stu1/teacher': '김동진', 'students/stu2/teacher': '이주희' };
+  // 학생이 한 번에 보내는 쓰기(메시지 + 대화방 요약 + 쓰기 제한 기록)
+  const chatSend = (d, uid, o = {}) => {
+    const id = o.id || d.ref(`chatMsgs/${uid}`).push().key;
+    const u = {
+      [`chatMsgs/${uid}/${id}`]: Object.fromEntries(Object.entries(Object.assign({ from: 'student', text: 'cipher', at: TS }, o.msg || {})).filter(([, v]) => v !== undefined)),
+      [`chatMeta/${uid}/teacher`]: o.teacher || '김동진', [`chatMeta/${uid}/studentName`]: 'cipher-name',
+      [`chatMeta/${uid}/lastAt`]: TS, [`chatMeta/${uid}/lastFrom`]: 'student', [`chatMeta/${uid}/lastText`]: 'cipher-preview',
+      [`chatMeta/${uid}/unreadForTeacher`]: o.unread === undefined ? INC : o.unread,
+    };
+    if (o.throttle !== false) u[`writeThrottle/${uid}/messages`] = TS;
+    if (o.img) u[`chatImages/${uid}/${id}`] = o.img;
+    return d.ref().update(u);
+  };
+  await reset(seedStu);
+  await t('학생이 대화방에 첫 메시지를 보냄(메시지+요약+제한 기록)', () => assertSucceeds(chatSend(db(env, 'stu1'), 'stu1')));
+  await t('3초 안에 또 보내면 막힘', () => assertFails(chatSend(db(env, 'stu1'), 'stu1')));
+  await t('여러 번 연타해도 막힘', async () => { for (let i = 0; i < 5; i++) await assertFails(chatSend(db(env, 'stu1'), 'stu1')); });
+  await reset({ ...seedStu, ...old('messages', 'stu1', 5000) });
+  await t('3초가 지나면 다시 보낼 수 있음', () => assertSucceeds(chatSend(db(env, 'stu1'), 'stu1')));
+  await reset(seedStu);
+  await t('쓰기 제한 기록 없이 보내면 막힘(우회)', () => assertFails(chatSend(db(env, 'stu1'), 'stu1', { throttle: false })));
+  await t('선생님인 척(from=teacher) 보내면 막힘', () => assertFails(chatSend(db(env, 'stu1'), 'stu1', { msg: { from: 'teacher', teacher: '김동진' } })));
+  await t('시각(at)을 위조하면 막힘', () => assertFails(chatSend(db(env, 'stu1'), 'stu1', { msg: { at: 123 } })));
+  await t('다른 학생의 대화방에는 못 보냄', () => assertFails(chatSend(db(env, 'stu1'), 'stu2')));
+  await t('담당 선생님을 프로필과 다르게 적으면 막힘', () => assertFails(chatSend(db(env, 'stu1'), 'stu1', { teacher: '이주희' })));
+  await t('안 읽은 수를 한꺼번에 올리면 막힘', () => assertFails(chatSend(db(env, 'stu1'), 'stu1', { unread: 5 })));
+  await t('정의되지 않은 필드를 붙이면 막힘', () => assertFails(chatSend(db(env, 'stu1'), 'stu1', { msg: { junk: 'x'.repeat(500) } })));
+  await t('내용이 비어 있으면(글도 사진도 없음) 막힘', () => assertFails(chatSend(db(env, 'stu1'), 'stu1', { msg: { text: undefined } })));
+  await t('5000자 이상이면 막힘', () => assertFails(chatSend(db(env, 'stu1'), 'stu1', { msg: { text: 'a'.repeat(5000) } })));
+
+  console.log('    사진');
+  await reset(seedStu);
+  const sendImg = (img, uid = 'stu1', d = db(env, 'stu1')) => chatSend(d, uid, { id: 'imgA', msg: { text: undefined, img: true }, img });
+  await t('사진(압축 JPEG)을 메시지와 함께 보냄', () => assertSucceeds(sendImg(IMG)));
+  await reset(seedStu);
+  await t('사진만 따로 올리면 막힘(메시지 없이 저장 공간만 쓰는 것 방지)', () => assertFails(db(env, 'stu1').ref('chatImages/stu1/orphan').set(IMG)));
+  await t('JPEG가 아닌 데이터는 막힘', () => assertFails(sendImg('data:text/html;base64,PHNjcmlwdD4=')));
+  await t('너무 큰 사진(30만 자 이상)은 막힘', () => assertFails(sendImg('data:image/jpeg;base64,' + 'A'.repeat(300000))));
+  await t('다른 학생 칸에 사진을 올리면 막힘', () => assertFails(db(env, 'stu1').ref('chatImages/stu2/x').set(IMG)));
+
+  console.log('    읽음 표시 · 읽기 권한');
+  await reset({ ...seedStu, 'chatMeta/stu1': { teacher: '김동진', lastAt: 1000, lastFrom: 'teacher', unreadForStudent: 3, unreadForTeacher: 2, teacherReadAt: 500 }, 'chatMsgs/stu1/m1': { from: 'student', text: 'c', at: 900 } });
+  await t('학생이 읽음 처리(읽은 시각 + 안 읽은 수 0)', () => assertSucceeds(db(env, 'stu1').ref().update({ 'chatMeta/stu1/studentReadAt': TS, 'chatMeta/stu1/unreadForStudent': 0 })));
+  await t('학생이 안 읽은 수를 0이 아닌 값으로 쓰면 막힘', () => assertFails(db(env, 'stu1').ref('chatMeta/stu1/unreadForStudent').set(7)));
+  await t('학생이 "선생님이 읽은 시각"을 쓰면 막힘', () => assertFails(db(env, 'stu1').ref('chatMeta/stu1/teacherReadAt').set(TS)));
+  await t('학생이 "선생님이 안 읽은 수"를 0으로 지우면 막힘(올리기만 가능)', () => assertFails(db(env, 'stu1').ref('chatMeta/stu1/unreadForTeacher').set(0)));
+  await t('학생이 읽은 시각을 과거 값으로 쓰면 막힘', () => assertFails(db(env, 'stu1').ref('chatMeta/stu1/studentReadAt').set(5)));
+  await t('학생이 자기 메시지를 고치거나 지울 수 없음', async () => { await assertFails(db(env, 'stu1').ref('chatMsgs/stu1/m1/text').set('조작')); await assertFails(db(env, 'stu1').ref('chatMsgs/stu1/m1').remove()); });
+  await t('학생이 자기 대화방을 읽을 수 있음', async () => { await assertSucceeds(db(env, 'stu1').ref('chatMsgs/stu1').limitToLast(50).get()); await assertSucceeds(db(env, 'stu1').ref('chatMeta/stu1').get()); });
+  await t('다른 학생의 대화·요약은 못 읽음', async () => { await assertFails(db(env, 'stu2').ref('chatMsgs/stu1').get()); await assertFails(db(env, 'stu2').ref('chatMeta/stu1').get()); await assertFails(db(env, 'stu2').ref('chatImages/stu1').get()); });
+  await t('학생은 대화방 전체 목록을 못 읽음', () => assertFails(db(env, 'stu1').ref('chatMeta').get()));
+  await t('선생님(관리자)은 대화 목록·담당별 조회를 읽을 수 있음', async () => { await assertSucceeds(db(env, ADMIN).ref('chatMeta').orderByChild('teacher').equalTo('김동진').get()); await assertSucceeds(db(env, ADMIN).ref('chatMsgs/stu1').get()); });
+
+  console.log('    선생님 답장');
+  await t('선생님이 답장(메시지 + 요약 + 선생님 읽은 시각)', () => assertSucceeds(db(env, ADMIN).ref().update({
+    'chatMsgs/stu1/r1': { from: 'teacher', teacher: '김동진', text: 'cipher', at: TS },
+    'chatMeta/stu1/lastAt': TS, 'chatMeta/stu1/lastFrom': 'teacher', 'chatMeta/stu1/lastText': 'p', 'chatMeta/stu1/unreadForStudent': INC, 'chatMeta/stu1/teacherReadAt': TS, 'chatMeta/stu1/unreadForTeacher': 0 })));
+  await t('선생님이 사진 답장도 보낼 수 있음', () => assertSucceeds(db(env, ADMIN).ref().update({ 'chatMsgs/stu1/r2': { from: 'teacher', teacher: '김동진', img: true, at: TS }, 'chatImages/stu1/r2': IMG })));
+  await t('선생님도 시각(at)은 서버 시각이어야 함', () => assertFails(db(env, ADMIN).ref('chatMsgs/stu1/r3').set({ from: 'teacher', teacher: '김동진', text: 'x', at: 1 })));
+  await t('선생님이 자주 쓰는 답변을 저장·읽음', async () => { await assertSucceeds(db(env, ADMIN).ref('chatTemplates/김동진/t1').set('숙제 확인했어요!')); await assertSucceeds(db(env, ADMIN).ref('chatTemplates/김동진').get()); });
+  await t('학생은 자주 쓰는 답변을 읽거나 쓸 수 없음', async () => { await assertFails(db(env, 'stu1').ref('chatTemplates/김동진').get()); await assertFails(db(env, 'stu1').ref('chatTemplates/김동진/t2').set('x')); });
+  await t('로그인 안 한 사용자는 대화에 접근 불가', async () => { const a = env.unauthenticatedContext().database(); await assertFails(a.ref('chatMsgs/stu1').get()); await assertFails(chatSend(a, 'stu1')); });
+
+  console.log('    새 대화 사용 스위치');
+  await t('마스터만 스위치를 켤 수 있음', async () => { await assertSucceeds(db(env, MASTER).ref('siteSettings/chatV2/enabled').set(true)); await assertFails(db(env, ADMIN).ref('siteSettings/chatV2/enabled').set(true)); await assertFails(db(env, 'stu1').ref('siteSettings/chatV2/enabled').set(true)); });
+  await t('로그인한 사용자는 스위치를 읽을 수 있음', () => assertSucceeds(db(env, 'stu1').ref('siteSettings/chatV2/enabled').get()));
+  await t('스위치에는 true/false만 저장 가능', () => assertFails(db(env, MASTER).ref('siteSettings/chatV2/enabled').set('yes')));
+
   await env.cleanup();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

@@ -4,7 +4,7 @@ const { admin, call, DAY, H } = h;
 const login = require(h.BACKEND + '/api/student-login');
 const adminApi = require(h.BACKEND + '/api/admin');
 const { hashPin, verifyPin } = require(h.BACKEND + '/lib/pin');
-const { encryptOne } = require(h.BACKEND + '/lib/aes');
+const { encryptOne, decryptOne, getDecryptKeys } = require(h.BACKEND + '/lib/aes');
 const ADMIN_UID = '9temrm7WfSXRKo5v5jJiz65t8yF2', MASTER_UID = 'OUcTOJNMDVXaMwouAqUluSvd2nH2';
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ FAIL: ' + m); } };
@@ -207,6 +207,48 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   ok((await asMaster({ action: 'teacher-rename', from: '김광수', to: '김광수' })).body.error === 'same_name', '같은 이름이면 거부');
   const nonMaster = await call(adminApi, { action: 'teacher-rename', from: '김동진', to: '김광수' }, newIp(), { authorization: 'Bearer ' + (await customToIdToken((await admin.auth().getUserByEmail('ufes0002@kst.com')).uid)) });
   ok(nonMaster.code === 403, '마스터가 아니면 사용할 수 없음');
+
+  console.log('[12] 옛 대화 → 새 대화방 이전(마스터)');
+  h.setNow(h.realNow());
+  const K = process.env.AES_KEY, plainOf = (c) => decryptOne(getDecryptKeys(), c);
+  await db().ref().update({
+    'students/c1': { name: encryptOne(K, '김학생'), teacher: '김동진', u2mId: 'ufesc1' },
+    'students/c2': { name: encryptOne(K, '이학생'), teacher: '이주희', u2mId: 'ufesc2' },
+    'messages/m1': { studentUid: 'c1', teacher: '김동진', message: encryptOne(K, '문제 모르겠어요'), timestamp: 1700000001000, read: true },
+    'messages/m2': { studentUid: 'c1', teacher: '김동진', message: encryptOne(K, '3번이요'), timestamp: 1700000003000, read: false, replies: { r1: { teacher: '김동진', message: encryptOne(K, '3번이면 이렇게'), timestamp: 1700000004000 } } },
+    'student_messages/c1/n1': { teacher: '김동진', message: encryptOne(K, '[답장완료] 어느 단원이니?'), timestamp: 1700000002000, read: true },
+    'student_messages/c1/n2': { teacher: '김동진', message: encryptOne(K, '[답장완료] 3번이면 이렇게'), timestamp: 1700000004000, read: false },
+  });
+  const cs0 = await asMaster({ action: 'chat-migrate-status' });
+  ok(cs0.code === 200 && cs0.body.pending >= 2 && cs0.body.migrated === 0, '이전 현황: 아직 이전 안 된 학생 ' + cs0.body.pending + '명');
+  const nonMasterChat = await call(adminApi, { action: 'chat-migrate' }, newIp(), { authorization: 'Bearer ' + (await customToIdToken((await admin.auth().getUserByEmail('ufes0002@kst.com')).uid)) });
+  ok(nonMasterChat.code === 403, '마스터가 아니면 이전 불가');
+  let skipC = [], totalMsgs = 0, rounds = 0, lastRes = null;
+  do { lastRes = (await asMaster({ action: 'chat-migrate', skip: skipC })).body; skipC = skipC.concat(lastRes.tried); totalMsgs += lastRes.messages; rounds++; } while (!lastRes.done && rounds < 30);
+  ok(lastRes.done && lastRes.errors.length === 0, `여러 번 나눠 끝까지 실행(${rounds}회), 오류 없음`);
+  ok(totalMsgs === 4, '옮긴 글 4개(학생 글 2 + 선생님 답장 2, replies 사본은 제외): ' + totalMsgs);
+  const c1msgs = (await db().ref('chatMsgs/c1').once('value')).val();
+  const ids1 = Object.keys(c1msgs).sort();
+  ok(ids1.length === 4 && ids1.map(i => c1msgs[i].from).join() === 'student,teacher,student,teacher', '대화가 시간순으로 합쳐짐: ' + ids1.map(i => c1msgs[i].from));
+  ok(plainOf(c1msgs[ids1[1]].text) === '어느 단원이니?' && plainOf(c1msgs[ids1[3]].text) === '3번이면 이렇게' && c1msgs[ids1[1]].teacher === '김동진', '선생님 글: 내부 표시 제거 + 이름 유지');
+  ok(plainOf(c1msgs[ids1[0]].text) === '문제 모르겠어요', '학생 글 내용 그대로');
+  const m1 = (await db().ref('chatMeta/c1').once('value')).val();
+  ok(m1.teacher === '김동진' && m1.lastFrom === 'teacher' && m1.lastAt === 1700000004000 && plainOf(m1.lastText) === '3번이면 이렇게', '대화방 요약: 담당·마지막 말');
+  ok(m1.unreadForTeacher === 1 && m1.unreadForStudent === 1 && m1.teacherReadAt === 1700000001000 && m1.studentReadAt === 1700000002000, '안 읽은 수·읽은 시각이 옛 읽음 표시와 일치');
+  ok(plainOf(m1.studentName) === '김학생' && typeof m1.migratedAt === 'number', '학생 이름(암호문)·이전 표시');
+  const c2meta = (await db().ref('chatMeta/c2').once('value')).val();
+  ok(c2meta && c2meta.teacher === '이주희' && !c2meta.lastAt && c2meta.migratedAt, '옛 대화가 없는 학생도 빈 대화방(담당·이름)이 생김');
+  const old = (await db().ref().once('value')).val();
+  ok(old.messages.m1 && old.student_messages.c1.n1 && old.messages.m2.replies.r1, '옛 데이터는 지우지 않고 그대로 남음(백업)');
+  const st1 = await asMaster({ action: 'chat-migrate-status' });
+  ok(st1.body.pending === 0 && st1.body.migrated >= 2, '이전 현황: 모두 이전됨');
+  const again = (await asMaster({ action: 'chat-migrate' })).body;
+  ok(again.done && again.tried.length === 0 && again.messages === 0, '다시 실행하면 할 일이 없음(중복 이전 없음)');
+  const ids1b = Object.keys((await db().ref('chatMsgs/c1').once('value')).val()).sort();
+  ok(ids1b.join() === ids1.join(), '글 id가 그대로(중복 글 없음)');
+  // 선생님 바꾸기가 새 대화방의 담당도 함께 옮기는지
+  const tr2 = await asMaster({ action: 'teacher-rename', from: '이주희', to: '김광수' });
+  ok(tr2.code === 200 && tr2.body.chatRooms >= 1 && (await db().ref('chatMeta/c2/teacher').once('value')).val() === '김광수', '선생님 바꾸기가 대화방 담당도 함께 이전(chatRooms ' + tr2.body.chatRooms + ')');
 
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

@@ -17,6 +17,26 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 | `GET /api/neis`, `/api/comcigan`, `/api/weather` | 없음 | 외부 API 프록시. `GET /api/weather?data=exam-ranking`은 로그인 화면 대시보드용 시험 순위(아래 참고) |
 | `GET /api/health` | 없음(상세는 마스터 토큰) | 익명이면 `{ok:true}`만. 마스터 ID 토큰을 보내면 필수 환경변수 설정 여부를 true/false로 보여줌(값은 노출 안 함) |
 
+## 새 대화(학생별 대화방) — 설계와 이전
+
+학생과 선생님의 대화를 **학생마다 대화방 하나**로 바꾸는 새 구조. 예전에는 학생 글(`messages`)·선생님 답장(`student_messages`)·답장 사본(`messages/{id}/replies`)이 세 곳에 따로 쌓여서 화면이 매번 합쳐 보여 줬고, 대화 목록·읽음 표시·사진이 없었다.
+
+| 경로 | 내용 | 읽기 | 쓰기 |
+|---|---|---|---|
+| `chatMeta/{학생uid}` | 대화방 요약: `teacher`(담당) · `studentName`(암호문) · `lastAt`/`lastFrom`/`lastText`(마지막 말 미리보기, 암호문) · `unreadForTeacher`/`unreadForStudent`(안 읽은 수) · `studentReadAt`/`teacherReadAt`(여기까지 읽음) | 본인·선생님 | 학생은 정해진 필드만(담당은 프로필과 같아야 함, 안 읽은 수는 +1만, 읽음은 서버 시각만) |
+| `chatMsgs/{uid}/{id}` | 글 하나: `from`('student'/'teacher') · `teacher` · `text`(AES 암호문) · `img`(true면 사진 있음) · `at`(서버 시각) | 본인·선생님 | 학생은 새 글만(3초 간격, `writeThrottle` 기록과 같은 쓰기), 수정·삭제 불가 |
+| `chatImages/{uid}/{id}` | 사진: 압축한 JPEG의 base64(30만 자 미만) | 본인·선생님 | 메시지(`img:true`)와 **같은 쓰기**에서만 |
+| `chatTemplates/{선생님}/{id}` | 자주 쓰는 답변 | 선생님 | 선생님 |
+| `siteSettings/chatV2/enabled` | 새 대화 사용 스위치 | 로그인 사용자 | 마스터 |
+
+- **읽음 표시:** 글마다 읽음 여부를 쓰지 않고 "여기까지 읽음" 시각 하나로 계산한다(글이 `studentReadAt`보다 이르면 학생이 읽은 것). 안 읽은 수는 `ServerValue.increment`로 올리고 읽을 때 0으로.
+- **글 id:** Firebase push id 규칙(앞 8자 = 시각)을 따라 key 순서가 곧 시간순이다. 옛 대화를 옮길 때도 같은 규칙으로 만든다(`lib/chatMigration.js`).
+- **담당 선생님만 답한다:** 대화 목록은 `chatMeta`를 `teacher`로 걸러 보여 준다. ⚠️ 선생님 페이지가 공용 계정 하나로 로그인하므로 **규칙으로 선생님끼리 서로의 대화를 못 보게 막을 수는 없다**(화면에서만 가림). 선생님별 계정이 생기면 그때 규칙으로 막는다.
+- **사진:** Firebase Storage는 쓰지 않고(요금제 설정 필요) 클라이언트가 줄인 JPEG를 DB에 base64로 둔다. 오래된 사진은 정리 기능으로 지울 계획(단계 D).
+- **이전:** 마스터 화면 → 학생 관리 → "💬 새 대화 시스템" ① 옛 대화 옮기기 → ② 스위치 켜기. 옛 `messages`·`student_messages`는 **지우지 않고** 그대로 둔다(백업, 스위치를 끄면 예전 방식으로 돌아감). 답장 사본(`replies`)은 옮기지 않는다(중복). 선생님 바꾸기도 새 대화방의 담당을 함께 옮긴다.
+- **규칙 게시 순서:** 새 규칙은 옛 경로를 건드리지 않는 **추가**라서 먼저 게시해도 안전하다. 새 화면은 스위치가 켜질 때만 나타난다.
+- 검증: `cd backend/rules-test && npm test`(규칙 90개) · `npm run test:auth`(이전 포함 83개) · `node backend/lib/chatMigration.test.js`(변환 20개).
+
 ## 로그인 보안 (무차별 대입 방어)
 
 **원칙:** Firebase 로그인 주소(`signInWithPassword`)는 공개 웹 키만 있으면 누구나 서버를 거치지 않고 직접 두드릴 수 있어서, 우리가 잠금·IP 제한을 걸 수 없다. 그래서 **모든 계정의 Firebase 비밀번호는 아무도 모르는 무작위 값**으로 바꾸고, 실제 비밀번호(PIN)는 `loginSecrets/{uid}`에 `scrypt(salt + PIN_PEPPER)` 해시로만 저장해(클라이언트 접근 불가) 서버가 검증한다. 검증을 통과하면 Firebase 커스텀 토큰을 발급해 `signInWithCustomToken`으로 로그인한다.

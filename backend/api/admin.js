@@ -12,6 +12,7 @@ const lotto = require("./lotto");
 const tabletSites = require("../lib/tabletSites");
 const authMigration = require("../lib/authMigration");
 const { TEACHERS } = require("../lib/teachers");
+const chatMigration = require("../lib/chatMigration");
 const { hashSecret } = require("../lib/pin");
 
 // 🛠️ 마스터 전용 운영 도구. 학생 계정/잠금/PIN/출석/로또처럼 클라이언트 규칙으로는 열어줄 수 없는
@@ -373,16 +374,18 @@ async function teacherRename(body) {
     if (from === to) throw fail(400, "same_name");
 
     const db = admin.database();
-    const [stu, pubAll, msg] = await Promise.all([
+    const [stu, pubAll, msg, chats] = await Promise.all([
         db.ref("students").orderByChild("teacher").equalTo(from).once("value"),
         db.ref("public_students").once("value"),   // 작은 노드라 통째로 읽어 걸러낸다(teacher 인덱스가 없다)
         db.ref("messages").orderByChild("teacher").equalTo(from).once("value"),
+        db.ref("chatMeta").orderByChild("teacher").equalTo(from).once("value"),   // 새 대화방의 담당 선생님
     ]);
     const updates = {};
-    let students = 0, publicStudents = 0, messages = 0;
+    let students = 0, publicStudents = 0, messages = 0, chatRooms = 0;
     stu.forEach((c) => { updates[`students/${c.key}/teacher`] = to; students++; });
     pubAll.forEach((c) => { if ((c.val() || {}).teacher === from) { updates[`public_students/${c.key}/teacher`] = to; publicStudents++; } });
     msg.forEach((c) => { updates[`messages/${c.key}/teacher`] = to; messages++; });
+    chats.forEach((c) => { updates[`chatMeta/${c.key}/teacher`] = to; chatRooms++; });
 
     if (!body.dryRun) {
         const paths = Object.keys(updates);
@@ -392,7 +395,73 @@ async function teacherRename(body) {
             await db.ref().update(chunk);
         }
     }
-    return { ok: true, dryRun: Boolean(body.dryRun), students, publicStudents, messages };
+    return { ok: true, dryRun: Boolean(body.dryRun), students, publicStudents, messages, chatRooms };
+}
+
+// ---------- 새 대화방으로 이전 ----------
+// 옛 대화(messages + student_messages)를 학생별 대화방(chatMeta + chatMsgs)으로 옮긴다. 옛 데이터는 지우지 않는다.
+// 한 번에 CHAT_MIGRATE_PER_CALL명씩, 화면이 남은 수가 0이 될 때까지 반복 호출한다. 같은 학생을 다시 옮겨도 결과는 같다.
+const CHAT_MIGRATE_PER_CALL = 10;
+const aesDecrypt = (cipher) => { const p = decryptOne(getDecryptKeys(), cipher); return typeof p === "string" && !p.startsWith("U2FsdGVkX1") ? p : ""; };
+const aesEncrypt = (plain) => encryptOne(process.env.AES_KEY, plain);
+
+async function chatPendingStudents() {
+    const db = admin.database();
+    const students = (await db.ref("students").once("value")).val() || {};
+    const metas = (await db.ref("chatMeta").once("value")).val() || {};
+    const pending = [];
+    let total = 0, done = 0;
+    for (const uid of Object.keys(students)) {
+        if (ADMIN_UIDS.has(uid)) continue;
+        total++;
+        if (metas[uid] && metas[uid].migratedAt) { done++; continue; }
+        pending.push({ uid, student: students[uid] || {} });
+    }
+    return { total, done, pending };
+}
+
+async function chatMigrateStatus() {
+    const { total, done, pending } = await chatPendingStudents();
+    return { total, migrated: done, pending: pending.length };
+}
+
+async function chatMigrate(body) {
+    const skip = new Set((Array.isArray(body.skip) ? body.skip : []).filter((x) => typeof x === "string").slice(0, 2000));
+    const { pending } = await chatPendingStudents();
+    const batch = pending.filter((p) => !skip.has(p.uid)).slice(0, CHAT_MIGRATE_PER_CALL);
+    const db = admin.database();
+    const out = { migrated: 0, empty: 0, messages: 0, errors: [], tried: batch.map((p) => p.uid) };
+    for (const p of batch) {
+        try {
+            const [qs, ns] = await Promise.all([
+                db.ref("messages").orderByChild("studentUid").equalTo(p.uid).once("value"),
+                db.ref(`student_messages/${p.uid}`).once("value"),
+            ]);
+            const questions = [], notes = [];
+            qs.forEach((c) => { const v = c.val() || {}; questions.push({ key: c.key, message: v.message, timestamp: v.timestamp, read: v.read }); });
+            ns.forEach((c) => { const v = c.val() || {}; notes.push({ key: c.key, message: v.message, timestamp: v.timestamp, read: v.read, teacher: v.teacher }); });
+            const chat = chatMigration.buildChat({
+                uid: p.uid, studentCipherName: p.student.name, teacher: p.student.teacher || (notes.length ? notes[notes.length - 1].teacher : ""),
+                questions, notes, decrypt: aesDecrypt, encrypt: aesEncrypt, now: Date.now(),
+            });
+            const updates = {};
+            Object.entries(chat.msgs).forEach(([id, m]) => { updates[`chatMsgs/${p.uid}/${id}`] = m; });
+            // 대화방 요약은 마지막에 쓴다(글이 먼저 다 들어간 뒤에 "이전 완료" 표시가 생기도록).
+            const paths = Object.keys(updates);
+            for (let i = 0; i < paths.length; i += 300) {
+                const chunk = {};
+                paths.slice(i, i + 300).forEach((k) => { chunk[k] = updates[k]; });
+                await db.ref().update(chunk);
+            }
+            await db.ref(`chatMeta/${p.uid}`).set(chat.meta);
+            if (chat.count) { out.migrated++; out.messages += chat.count; } else out.empty++;
+        } catch (e) {
+            out.errors.push(`${(p.student && p.student.u2mId) || p.uid}: ${e.message}`);
+        }
+    }
+    out.remaining = pending.filter((p) => !skip.has(p.uid)).length - batch.length;
+    out.done = out.remaining <= 0;
+    return out;
 }
 
 // ---------- 옛 학생 계정 보호 ----------
@@ -456,6 +525,8 @@ async function adminPasswordSet(body) {
 }
 
 const ACTIONS = {
+    "chat-migrate-status": chatMigrateStatus,
+    "chat-migrate": chatMigrate,
     "teachers-list": teachersList,
     "teacher-rename": teacherRename,
     "admin-accounts": adminAccounts,
