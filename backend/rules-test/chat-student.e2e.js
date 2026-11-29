@@ -20,7 +20,7 @@ const UID = 'stuA', TEACHER = '김동진';
   ok((await txt('.kc-head-name')) === '김동진 선생님' && (await txt('.kc-head-avatar')) === '김', '머리글: 담당 "김동진 선생님"');
   ok((await txt('.kc-empty h3')).includes('김동진 선생님께 물어보세요'), '빈 화면 안내: ' + await txt('.kc-empty h3'));
   ok(await page.$eval('.kc-send', (b) => b.disabled), '입력 전에는 보내기 버튼 비활성');
-  await page.screenshot({ path: process.env.SHOT_DIR + '/chat_student_1_empty.png' });
+  await page.screenshot({ path: (process.env.SHOT_DIR || require('os').tmpdir()) + '/chat_student_1_empty.png' });
 
   console.log('[2] 보내기');
   await page.fill('.kc-field textarea', '3번 문제 모르겠어요');
@@ -55,7 +55,7 @@ const UID = 'stuA', TEACHER = '김동진';
   ok(!(await page.$('.kc-read')), '선생님이 아직 안 읽었으면 "읽음" 표시 없음');
   await db.ref(`chatMeta/${UID}`).update({ teacherReadAt: Date.now() + 1000 }); await sleep(600);
   ok(await page.isVisible('.kc-read') && (await txt('.kc-read')) === '읽음', '선생님이 읽으면 내 마지막 글에 "읽음"');
-  await page.screenshot({ path: process.env.SHOT_DIR + '/chat_student_2_thread.png' });
+  await page.screenshot({ path: (process.env.SHOT_DIR || require('os').tmpdir()) + '/chat_student_2_thread.png' });
   await pushReply('<img src=x onerror="window.__xss=1"> 사진 보내줘'); await sleep(900);
   ok(!(await page.evaluate(() => window.__xss)) && (await page.$$eval('.kc-text', (e) => e.map((x) => x.textContent))).some((t) => t.startsWith('<img src=x')), '글에 HTML이 있어도 그대로 글자로만 보임(실행 안 됨)');
   ok((await page.$$('.kc-row.theirs')).length === 2 && await page.$eval('.kc-list', (l) => l.scrollHeight - l.scrollTop - l.clientHeight < 8), '새 답장이 오면 맨 아래로 스크롤');
@@ -87,7 +87,7 @@ const UID = 'stuA', TEACHER = '김동진';
   await db.ref(`chatImages/${UID}/${tid}`).remove();
   const tid2 = db.ref(`chatMsgs/${UID}`).push().key; await db.ref().update({ [`chatMsgs/${UID}/${tid2}`]: { from: 'teacher', teacher: TEACHER, img: true, at: TS } }); await sleep(1200);
   ok((await page.$$eval('.kc-img.expired', (e) => e.map((x) => x.textContent))).some((t) => t.includes('사진을 볼 수 없어요')), '지워진(만료된) 사진은 "사진을 볼 수 없어요"로 안내');
-  await page.screenshot({ path: process.env.SHOT_DIR + '/chat_student_3_photo.png' });
+  await page.screenshot({ path: (process.env.SHOT_DIR || require('os').tmpdir()) + '/chat_student_3_photo.png' });
 
   console.log('[5] 보내기 실패 → 다시 보내기');
   await sleep(3200);

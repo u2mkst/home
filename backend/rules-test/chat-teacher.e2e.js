@@ -5,7 +5,7 @@ let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ FAIL: ' + m); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ADMIN = '9temrm7WfSXRKo5v5jJiz65t8yF2', T = '김동진';
-const SHOT = process.env.SHOT_DIR || '.';
+const SHOT = process.env.SHOT_DIR || require('os').tmpdir();
 
 (async () => {
   const server = await L.staticServer(8943);
