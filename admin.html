@@ -386,7 +386,6 @@
             border: 1px solid rgba(255,255,255,0.8);
         }
 
-        #loginCard { max-width: 400px; margin: 40px auto 0; }
         #controlPanel { display: none; }
 
         /* 로딩 오버레이 (모든 페이지 공통 디자인) */
@@ -429,6 +428,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
 </style>
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/admin-renewal.css">
     <!-- 인터넷이 끊겼을 때 흰 화면·공룡 대신 "다시 시도" 안내 화면(offline.html)을 보여 주는 서비스 워커 -->
     <script>
         if ('serviceWorker' in navigator) {
@@ -436,7 +436,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
         }
     </script>
 </head>
-<body>
+<body class="is-login">
 
     <div id="kstLoadingOverlay" class="kst-loading-overlay">
         <img src="assets/logo-stacked.png" alt="KST - Kind Strong Teacher">
@@ -451,38 +451,56 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
             <p id="currentTeacherTitle">K&P 수학입시학원</p>
         </div>
 
-        <!-- 로그인 카드 -->
-        <div id="loginCard" class="card">
-            <h2>🔒 관리자 인증</h2>
-            
-            <label>선생님 선택</label>
-            <select id="adminTeacher" required>
-                <option value="" disabled selected>선생님 선택</option>
-                <option value="김동진">김동진 선생님</option>
-                <option value="이주희">이주희 선생님</option>
-                <option value="차현준">차현준 선생님</option>
-                <option value="권준수">권준수 선생님</option>
-                <option value="박다희">박다희 선생님</option>
-                <option value="정찬호">정찬호 선생님</option>
-                <option value="김영호">김영호 선생님</option>
-            </select>
+        <!-- 로그인: 한 화면에 한 가지씩 (선생님 선택 → 비밀번호) -->
+        <div id="loginCard" class="tl-login">
+            <div class="tl-card">
+                <div class="tl-step" id="tlStepPick">
+                    <div class="tl-brand"><img src="assets/logo-icon.png" alt="K&P"></div>
+                    <h1 class="tl-title">안녕하세요,<br>어느 선생님이세요?</h1>
+                    <p class="tl-sub" id="tlPickSub">이름을 눌러 주세요.</p>
+                    <button type="button" class="tl-continue kst-btn kst-btn-primary" id="tlContinue"></button>
+                    <div class="tl-or" id="tlOr">다른 선생님이라면</div>
+                    <div class="tl-teachers" id="tlTeachers"></div>
+                </div>
 
-            <label>이메일</label>
-            <input type="email" id="adminEmail" placeholder="example@u2m.com">
-            
-            <label>비밀번호</label>
-            <input type="password" id="adminPassword" placeholder="비밀번호 입력" onkeyup="if(window.event.keyCode==13){handleLogin()}">
-            
-            <button onclick="handleLogin()">로그인</button>
+                <div class="tl-step" id="tlStepPw" hidden>
+                    <button type="button" class="tl-back" id="tlBack" aria-label="선생님 다시 고르기">‹ 다른 선생님</button>
+                    <h1 class="tl-title"><span id="tlName"></span> 선생님,<br>비밀번호를 입력해 주세요</h1>
+                    <p class="tl-sub">처음 한 번만 입력하면 이 컴퓨터에서는 계속 로그인돼 있어요.</p>
+                    <div class="tl-field" id="tlPwField">
+                        <input type="password" id="adminPassword" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호" maxlength="128">
+                        <button type="button" class="tl-eye" id="tlEye" aria-label="비밀번호 보기">보기</button>
+                    </div>
+                    <div class="tl-error" id="tlError" role="alert"></div>
+                    <details class="tl-other">
+                        <summary>다른 이메일로 로그인할게요</summary>
+                        <div class="tl-field"><input type="email" id="adminEmail" value="admin@kst.com" autocomplete="username" aria-label="이메일" maxlength="100"></div>
+                    </details>
+                    <button type="button" class="tl-cta kst-btn kst-btn-primary" id="tlLoginBtn" disabled>로그인</button>
+                </div>
+            </div>
         </div>
 
         <!-- 메인 제어 패널 -->
         <div id="controlPanel">
+            <div class="tl-topbar">
+                <div class="tl-hello">
+                    <img src="assets/logo-icon.png" alt="">
+                    <div>
+                        <div class="tl-hello-name" id="tlHello">선생님</div>
+                        <div class="tl-hello-sub">학생 태블릿 원격 제어</div>
+                    </div>
+                </div>
+                <div class="tl-actions">
+                    <button type="button" class="tl-chip primary" id="tlGuideBtn" onclick="startAdminGuide(true)">사용 가이드</button>
+                    <button type="button" class="tl-chip" onclick="handleLogout()">로그아웃</button>
+                </div>
+            </div>
             <div class="dashboard-grid">
                 
                 <!-- 좌측: 학생 및 대화방 -->
                 <div style="display: flex; flex-direction: column; gap: 20px;">
-                    <div class="card">
+                    <div class="card" id="studentCard">
                         <h2>👥 담당 학생 목록</h2>
                         <input type="text" id="studentSearchInput" placeholder="학생 이름 검색..." oninput="filterStudents()">
                         <div id="studentListZone" class="student-list"></div>
@@ -511,13 +529,13 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
 
                 <!-- 우측: 원격 제어 -->
                 <div style="display: flex; flex-direction: column; gap: 20px;">
-                    <div class="card">
+                    <div class="card" id="noticeCard">
                         <h2>📢 전체 화면 팝업</h2>
                         <textarea id="noticeInput" rows="4" placeholder="태블릿 정중앙에 표시할 공지사항을 입력하세요. (비우고 전송 시 팝업 닫힘)"></textarea>
                         <button onclick="publishData('notice', 'noticeInput')">즉시 팝업 전송</button>
                     </div>
 
-                    <div class="card">
+                    <div class="card" id="reminderCard">
                         <h2>🔔 하단 자막 방송</h2>
                         <input type="text" id="reminderInput" placeholder="하단 자막 메시지 입력...">
                         <button onclick="publishData('reminder', 'reminderInput')">자막 전송 / 갱신</button>
@@ -525,8 +543,6 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                     </div>
 
                     <div class="card" style="background: transparent; border: none; box-shadow: none; padding: 0;">
-                        <button class="btn-logout" onclick="handleLogout()">로그아웃</button>
-                        
                         <div class="reset-teacher-zone">
                             <button class="btn-reset-teacher" onclick="resetTeacherConfig()">담당 선생님 재선택</button>
                         </div>
@@ -554,6 +570,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
         </div>
     </div>
 
+    <script src="js/admin-guide.js"></script>
     <!-- Firebase 및 기능 로직 (100% 동일 유지) -->
     <script>
         const BACKEND_URL = "https://kst-backend-yhwings21-4601s-projects.vercel.app";
@@ -639,10 +656,6 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
         // onAuthStateChanged가 알아서 로그인 상태를 복원해준다. 여기서는 편의를 위해
         // 마지막으로 선택한 선생님 이름만 복원한다.
         window.addEventListener('DOMContentLoaded', () => {
-            const savedTeacher = localStorage.getItem('admin_teacher');
-            if (savedTeacher) {
-                document.getElementById('adminTeacher').value = savedTeacher;
-            }
             // 이전 버전에서 저장해둔 평문 비밀번호/이메일이 남아있다면 즉시 제거한다.
             localStorage.removeItem('admin_email');
             localStorage.removeItem('admin_password');
@@ -665,20 +678,24 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                 return;
             }
             if (user) {
-                document.getElementById('loginCard').style.display = 'none';
+                document.body.classList.remove('is-login');
                 document.getElementById('controlPanel').style.display = 'block';
                 document.getElementById('msgFabBtn').style.display = 'flex'; 
                 
                 const currentTeacher = localStorage.getItem('admin_teacher') || "관리자";
                 document.getElementById('currentTeacherTitle').innerText = `${currentTeacher} 선생님`;
+                document.getElementById('tlHello').textContent = `${currentTeacher} 선생님`;
+                setTimeout(showGuideWelcome, 700);   // 처음이면 안내를 권한다(이미 봤거나 넘겼으면 조용히 건너뜀)
                 
                 loadCurrentStatus();
                 fetchTeacherStudents(currentTeacher); 
                 listenToIncomingMessages(currentTeacher); 
             } else {
+                document.body.classList.add('is-login');
                 document.getElementById('controlPanel').style.display = 'none';
-                document.getElementById('loginCard').style.display = 'block';
                 document.getElementById('msgFabBtn').style.display = 'none';
+                if (typeof KpGuide !== 'undefined') KpGuide.stop();
+                tlRenderTeachers();
                 document.getElementById('currentTeacherTitle').innerText = "K&P 수학입시학원";
                 
                 if (messageListener) {
@@ -1091,31 +1108,147 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
             return data.token;
         }
 
-        function handleLogin() {
-            const teacher = document.getElementById('adminTeacher').value;
-            const email = document.getElementById('adminEmail').value.trim();
+        /* ===== 로그인 흐름: 선생님 고르기 → 비밀번호 (한 화면에 한 가지) ===== */
+        const TEACHER_NAMES = ['김동진', '이주희', '차현준', '권준수', '박다희', '정찬호', '김영호'];
+        let tlTeacher = '';
+
+        function tlEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+        function tlShowStep(which) {
+            const pick = document.getElementById('tlStepPick'), pw = document.getElementById('tlStepPw');
+            pick.hidden = which !== 'pick'; pw.hidden = which !== 'pw';
+            if (which === 'pw') { setTimeout(() => document.getElementById('adminPassword').focus(), 60); }
+        }
+
+        function tlPickTeacher(name) {
+            tlTeacher = name;
+            document.getElementById('tlName').textContent = name;
+            document.getElementById('adminPassword').value = '';
+            tlError('');
+            tlUpdateCta();
+            tlShowStep('pw');
+        }
+
+        function tlRenderTeachers() {
+            const saved = localStorage.getItem('admin_teacher');
+            const list = document.getElementById('tlTeachers'), cont = document.getElementById('tlContinue');
+            const hasSaved = saved && TEACHER_NAMES.includes(saved);
+            cont.classList.toggle('on', Boolean(hasSaved));
+            document.getElementById('tlOr').classList.toggle('on', Boolean(hasSaved));
+            document.getElementById('tlPickSub').style.display = hasSaved ? 'none' : '';
+            if (hasSaved) { cont.textContent = `${saved} 선생님으로 계속하기`; cont.onclick = () => tlPickTeacher(saved); }
+            list.replaceChildren(...TEACHER_NAMES.filter(n => !hasSaved || n !== saved).map(name => {
+                const b = tlEl('button', 'tl-teacher');
+                b.type = 'button';
+                b.append(tlEl('span', 'tl-avatar', name.charAt(0)));
+                const nm = tlEl('span', 'tl-name', name); nm.appendChild(tlEl('small', '', '선생님'));
+                b.append(nm, tlEl('span', 'tl-chev', '›'));
+                b.addEventListener('click', () => tlPickTeacher(name));
+                return b;
+            }));
+        }
+
+        function tlError(msg) {
+            const box = document.getElementById('tlError'), field = document.getElementById('tlPwField');
+            box.textContent = msg || '';
+            field.classList.toggle('err', Boolean(msg));
+            if (msg) { field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake'); }
+        }
+
+        function tlUpdateCta() {
+            document.getElementById('tlLoginBtn').disabled = !document.getElementById('adminPassword').value;
+        }
+
+        function tlBusy(on) {
+            const btn = document.getElementById('tlLoginBtn');
+            btn.disabled = on || !document.getElementById('adminPassword').value;
+            btn.replaceChildren(...(on ? [tlEl('span', 'tl-spin'), document.createTextNode('로그인 중…')] : [document.createTextNode('로그인')]));
+        }
+
+        async function handleLogin() {
+            const email = (document.getElementById('adminEmail').value || 'admin@kst.com').trim();
             const password = document.getElementById('adminPassword').value;
-
-            if(!teacher) {
-                alert("선생님을 선택해 주세요.");
-                return;
+            if (!tlTeacher) { tlShowStep('pick'); return; }
+            if (!password) { tlError('비밀번호를 입력해 주세요.'); return; }
+            tlError(''); tlBusy(true);
+            try {
+                const token = await serverAdminLogin(email, password);
+                localStorage.setItem('admin_teacher', tlTeacher);
+                // 이 컴퓨터에서는 로그아웃할 때까지 로그인을 유지한다(매번 비밀번호를 치지 않게).
+                if (auth.setPersistence) await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+                await auth.signInWithCustomToken(token);
+                document.getElementById('adminPassword').value = '';
+            } catch (error) {
+                tlError(error.message);
+            } finally {
+                tlBusy(false);
             }
-            if(!email || !password) {
-                alert("이메일과 비밀번호를 입력해주세요.");
-                return;
-            }
+        }
 
-            const btn = document.querySelector('#loginCard button');
-            if (btn) btn.disabled = true;
-            serverAdminLogin(email, password)
-                .then((token) => {
-                    localStorage.setItem('admin_teacher', teacher);
-                    return auth.signInWithCustomToken(token);
-                })
-                .catch((error) => {
-                    alert("❌ 인증 실패: " + error.message);
-                })
-                .finally(() => { if (btn) btn.disabled = false; });
+        (function initLoginFlow() {
+            const pw = document.getElementById('adminPassword');
+            pw.addEventListener('input', () => { tlUpdateCta(); tlError(''); });
+            pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleLogin(); } });
+            document.getElementById('adminEmail').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleLogin(); } });
+            document.getElementById('tlLoginBtn').addEventListener('click', handleLogin);
+            document.getElementById('tlBack').addEventListener('click', () => { tlTeacher = ''; tlError(''); tlRenderTeachers(); tlShowStep('pick'); });
+            document.getElementById('tlEye').addEventListener('click', (e) => {
+                const show = pw.type === 'password';
+                pw.type = show ? 'text' : 'password';
+                e.currentTarget.textContent = show ? '숨기기' : '보기';
+                e.currentTarget.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+                pw.focus();
+            });
+            tlRenderTeachers();
+        })();
+
+        /* ===== 사용 가이드: 처음 한 번 + 언제든 다시 ===== */
+        const ADMIN_GUIDE_STEPS = [
+            { target: '#studentCard', title: '담당 학생이 여기 모여 있어요', text: '이름으로 검색하고, 학생 옆의 [대화방] 버튼을 누르면 바로 1:1 대화를 시작해요.' },
+            { target: '#adminChatCard', title: '대화는 여기서 이어져요', text: '학생이 보낸 질문과 내 답장이 한 화면에 쌓여요. 글을 쓰고 [전송]만 누르면 돼요.' },
+            { target: '#msgFabBtn', title: '새 메시지는 편지 버튼으로', text: '학생이 메시지를 보내면 이 버튼에 빨간 숫자가 떠요. 눌러서 한꺼번에 읽고 바로 답장할 수 있어요.' },
+            { target: '#noticeCard', title: '공지는 태블릿 한가운데에', text: '내용을 쓰고 보내면 학생 태블릿 화면 중앙에 큰 팝업으로 떠요. 내용을 비우고 보내면 팝업이 닫혀요.' },
+            { target: '#reminderCard', title: '자막은 태블릿 아래쪽에', text: '짧은 안내를 화면 아래에 계속 띄워 둘 수 있어요. 끝나면 [자막 방송 종료]를 눌러요.' }
+        ];
+        const guideKey = () => 'kp_admin_guide_v1_' + (localStorage.getItem('admin_teacher') || '');
+
+        function startAdminGuide(manual) {
+            if (document.body.classList.contains('is-login')) return;   // 로그인 전에는 안내할 화면이 없다
+            KpGuide.start(ADMIN_GUIDE_STEPS, {
+                onDone: (finished) => {
+                    try { localStorage.setItem(guideKey(), finished ? 'done' : 'skipped'); } catch (e) {}
+                    if (finished && typeof showAdminToast === 'function') showAdminToast('가이드를 모두 봤어요. 언제든 [사용 가이드]로 다시 볼 수 있어요.');
+                }
+            });
+        }
+
+        function showGuideWelcome() {
+            let seen = null; try { seen = localStorage.getItem(guideKey()); } catch (e) {}
+            if (seen) return;
+            const back = tlEl('div', 'tl-sheet-back'), sheet = tlEl('div', 'tl-sheet');
+            sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'tlWelcomeTitle');
+            const icon = tlEl('div', 'tl-sheet-icon');
+            icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L12 13.6 7.8 16l1.1-4.8L5.2 8l4.9-.4L12 3z"/><path d="M5 20h14"/></svg>';
+            const h = tlEl('h2', '', `${localStorage.getItem('admin_teacher') || ''} 선생님, 처음 오셨네요!`.trim()); h.id = 'tlWelcomeTitle';
+            const msg = tlEl('p', '', '1분이면 돼요. 화면을 하나씩 짚어 가며 어떻게 쓰는지 알려 드릴게요.');
+            const go = tlEl('button', 'tl-cta kst-btn kst-btn-primary', '가이드 시작하기'); go.type = 'button';
+            const later = tlEl('button', 'tl-sheet-later', '나중에 볼게요'); later.type = 'button';
+            const close = (startGuide) => { back.remove(); if (startGuide) startAdminGuide(false); else { try { localStorage.setItem(guideKey(), 'skipped'); } catch (e) {} } };
+            go.addEventListener('click', () => close(true));
+            later.addEventListener('click', () => close(false));
+            back.addEventListener('click', (e) => { if (e.target === back) close(false); });
+            sheet.append(icon, h, msg, go, later);
+            back.appendChild(sheet);
+            document.body.appendChild(back);
+            go.focus();
+        }
+
+        // 아래쪽에 잠깐 떴다 사라지는 안내
+        function showAdminToast(text) {
+            const t = tlEl('div', '', text);
+            t.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:14px 20px;background:#191F28;color:#fff;border-radius:16px;font-size:.95rem;font-weight:700;z-index:9800;box-shadow:0 8px 24px rgba(0,0,0,.25);word-break:keep-all;text-align:center';
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, 3200);
         }
 
         function handleLogout() {
@@ -1124,10 +1257,9 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                     // 같은 기기를 다음 선생님이 이어서 쓸 때 이전 선생님 이름이 자동
                     // 선택된 채로 남아 그 선생님 학생 메시지함이 그대로 열리는 걸 방지한다.
                     localStorage.removeItem('admin_teacher');
-                    document.getElementById('adminTeacher').value = "";
-                    document.getElementById('adminEmail').value = "";
+                    tlTeacher = '';
                     document.getElementById('adminPassword').value = "";
-                    alert("로그아웃되었습니다.");
+                    tlRenderTeachers(); tlShowStep('pick');
                 });
             }
         }
@@ -1136,10 +1268,9 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
             if(confirm("저장된 선생님 설정과 로그인 정보를 초기화하시겠습니까?")) {
                 clearLocalStorageAuth();
                 auth.signOut().then(() => {
-                    document.getElementById('adminTeacher').value = "";
-                    document.getElementById('adminEmail').value = "";
+                    tlTeacher = '';
                     document.getElementById('adminPassword').value = "";
-                    alert("초기화되었습니다.");
+                    tlRenderTeachers(); tlShowStep('pick');
                 });
             }
         }

@@ -26,7 +26,7 @@ KST(K&P System for Teaching)는 K&P 수학입시학원에서 사용하는 학생
 |---|---|---|
 | `login.html` | 로그인 및 계정 인증 진입점 | 학생·사용자 |
 | `index.html` | 학생용 메인 앱: 홈, 마이페이지, 랭킹 등 | 로그인 학생 |
-| `admin.html` | 학생 관리, 공지 및 메시지 등 운영 기능 | 강사·직원 |
+| `admin.html` | 선생님 페이지(리뉴얼 중): 한 화면에 한 가지씩 묻는 로그인, 첫 사용 가이드, 학생 대화·공지·자막. 스타일 `css/admin-renewal.css`, 가이드 엔진 `js/admin-guide.js` | 강사·직원 |
 | `master.html` | 시스템 설정 및 학교명 오버라이드 관리 | 허용된 최상위 관리자 |
 | `kst.html` | KST 시스템 관리 진입점 및 Android 앱 다운로드 | 허용된 관리자 |
 | `kst.apk` | 키오스크용 Android WebView 앱 설치 파일 | 학원 태블릿 |

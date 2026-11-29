@@ -1,0 +1,107 @@
+/* 선생님 페이지 리뉴얼 — 토스처럼 "한 화면에 한 가지", 큰 글씨, 넉넉한 여백, 큰 버튼.
+   admin.html 의 옛 스타일 위에 덮어쓴다(css/tokens.css 의 --kst-* 색을 사용). */
+
+/* 옛 상단 로고/제목 영역은 새 상단 바로 대체 */
+.header-zone { display: none; }
+body.is-login #controlPanel, body.is-login #msgFabBtn { display: none !important; }
+body { padding: 0; }
+.container { max-width: 960px; padding: 20px 16px 96px; }
+
+/* ===== 로그인: 한 번에 하나씩 ===== */
+body.is-login { background: var(--kst-page); }
+.tl-login { display: none; }
+body.is-login .tl-login { display: block; }
+.tl-login { width: 100%; max-width: 440px; margin: 0 auto; padding: 56px 24px 32px; }
+.tl-card { background: #fff; border-radius: 28px; padding: 36px 28px 28px; box-shadow: 0 2px 10px rgba(15, 23, 42, .05); border: 1px solid var(--kst-border); }
+.tl-step { animation: tlIn .32s cubic-bezier(.22, 1, .36, 1); }
+.tl-step[hidden] { display: none; }
+@keyframes tlIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.tl-brand { width: 48px; height: 48px; margin-bottom: 20px; }
+.tl-brand img { width: 100%; height: 100%; object-fit: contain; }
+.tl-title { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.35; font-weight: 800; letter-spacing: -.6px; color: var(--kst-text); font-family: var(--font-title); word-break: keep-all; }
+.tl-sub { margin: 0 0 24px; font-size: 1rem; line-height: 1.55; color: var(--kst-text-muted); word-break: keep-all; }
+.tl-back { display: inline-flex; align-items: center; gap: 4px; width: auto; margin: -8px 0 12px -8px; padding: 8px; background: none; border: 0; box-shadow: none; color: var(--kst-text-muted); font-size: .95rem; font-weight: 700; cursor: pointer; border-radius: 10px; }
+.tl-back:hover { background: var(--kst-surface-soft); color: var(--kst-text); }
+
+.tl-continue { display: none; width: 100%; height: 60px; margin: 4px 0 20px; font-size: 1.1rem; font-weight: 800; border-radius: 18px; }
+.tl-continue.on { display: flex; }
+.tl-or { display: none; margin: 0 0 12px; font-size: .9rem; font-weight: 700; color: var(--kst-text-muted); }
+.tl-or.on { display: block; }
+
+.tl-teachers { display: flex; flex-direction: column; gap: 10px; }
+.tl-teacher { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; margin: 0; background: #fff; color: var(--kst-text); border: 1.5px solid var(--kst-border); border-radius: 18px; box-shadow: none; font-size: 1.05rem; font-weight: 700; text-align: left; cursor: pointer; transition: background-color .15s ease, transform .15s ease, border-color .15s ease; }
+.tl-teacher:hover { background: var(--kst-surface-soft); border-color: var(--kst-border-strong); transform: none; }
+.tl-teacher:active { transform: scale(.985); }
+.tl-avatar { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--kst-blue-soft); color: var(--kst-blue); font-weight: 800; font-size: 1rem; }
+.tl-teacher .tl-name { flex: 1; }
+.tl-teacher .tl-name small { font-weight: 600; color: var(--kst-text-muted); margin-left: 4px; }
+.tl-chev { flex: 0 0 auto; color: #B0B8C1; font-size: 1.2rem; }
+
+.tl-field { position: relative; margin: 8px 0 6px; }
+.tl-field input { height: 60px; margin: 0; padding: 0 56px 0 20px; font-size: 1.2rem; border-radius: 16px; border: 1.5px solid var(--kst-border); background: var(--kst-surface-soft); letter-spacing: .5px; }
+.tl-field input:focus { border-color: var(--kst-blue); background: #fff; box-shadow: var(--kst-focus-ring); }
+.tl-field.err input { border-color: var(--kst-danger); background: #fff; box-shadow: 0 0 0 3px rgba(217, 45, 32, .1); }
+.tl-eye { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; color: var(--kst-text-muted); font-size: .85rem; font-weight: 800; border-radius: 12px; cursor: pointer; }
+.tl-eye:hover { background: var(--kst-surface-soft); color: var(--kst-text); }
+.tl-error { min-height: 1.5em; margin: 6px 4px 0; font-size: .92rem; font-weight: 700; color: var(--kst-danger); line-height: 1.5; word-break: keep-all; }
+.shake { animation: tlShake .32s ease; }
+@keyframes tlShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+.tl-cta { display: flex; width: 100%; height: 60px; margin: 18px 0 0; font-size: 1.1rem; font-weight: 800; border-radius: 18px; }
+.tl-cta:disabled { background: #D1D6DB; border-color: #D1D6DB; color: #fff; cursor: default; }
+.tl-spin { display: inline-block; width: 1em; height: 1em; margin-right: 8px; border: 2.5px solid rgba(255, 255, 255, .45); border-top-color: #fff; border-radius: 50%; animation: tlSpin .8s linear infinite; }
+@keyframes tlSpin { to { transform: rotate(360deg); } }
+.tl-other { margin-top: 18px; text-align: center; }
+.tl-other summary { display: inline-block; cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--kst-text-muted); padding: 6px 10px; border-radius: 10px; list-style: none; }
+.tl-other summary::-webkit-details-marker { display: none; }
+.tl-other summary:hover { background: var(--kst-surface-soft); }
+.tl-other .tl-field { margin-top: 10px; text-align: left; }
+.tl-other .tl-field input { height: 52px; font-size: 1rem; padding-right: 16px; letter-spacing: 0; }
+
+/* ===== 상단 바 ===== */
+.tl-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 20px; }
+.tl-hello { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tl-hello img { width: 40px; height: 40px; border-radius: 12px; object-fit: contain; background: #fff; border: 1px solid var(--kst-border); padding: 4px; }
+.tl-hello-name { font-size: 1.35rem; font-weight: 800; letter-spacing: -.4px; color: var(--kst-text); line-height: 1.25; font-family: var(--font-title); }
+.tl-hello-sub { font-size: .88rem; color: var(--kst-text-muted); font-weight: 600; margin-top: 2px; }
+.tl-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.tl-chip { width: auto; margin: 0; padding: 10px 16px; font-size: .9rem; font-weight: 700; color: var(--kst-text); background: #fff; border: 1px solid var(--kst-border); border-radius: 999px; box-shadow: none; cursor: pointer; }
+.tl-chip:hover { background: var(--kst-surface-soft); transform: none; }
+.tl-chip.primary { color: var(--kst-blue); background: var(--kst-blue-soft); border-color: transparent; }
+.tl-chip.primary:hover { background: #DCE9FF; }
+
+/* ===== 처음 오셨나요? 안내 시작 시트 ===== */
+.tl-sheet-back { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center; background: rgba(25, 31, 40, .45); animation: tlFade .2s ease; }
+.tl-sheet { width: 100%; max-width: 480px; padding: 28px 24px calc(24px + env(safe-area-inset-bottom)); background: #fff; border-radius: 28px 28px 0 0; animation: tlUp .32s cubic-bezier(.22, 1, .36, 1); }
+@media (min-width: 640px) { .tl-sheet-back { align-items: center; } .tl-sheet { border-radius: 28px; } }
+@keyframes tlFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tlUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.tl-sheet-icon { width: 64px; height: 64px; border-radius: 22px; background: var(--kst-blue-soft); color: var(--kst-blue); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.tl-sheet-icon svg { width: 34px; height: 34px; }
+.tl-sheet h2 { margin: 0 0 8px; padding: 0; border: 0; display: block; font-size: 1.5rem; line-height: 1.35; font-weight: 800; letter-spacing: -.5px; word-break: keep-all; }
+.tl-sheet p { margin: 0 0 22px; color: var(--kst-text-muted); font-size: 1rem; line-height: 1.6; word-break: keep-all; }
+.tl-sheet .tl-cta { margin-top: 0; }
+.tl-sheet-later { display: block; width: 100%; margin: 6px 0 0; padding: 14px; background: none; border: 0; box-shadow: none; color: var(--kst-text-muted); font-size: .95rem; font-weight: 700; cursor: pointer; border-radius: 14px; }
+.tl-sheet-later:hover { background: var(--kst-surface-soft); }
+
+/* ===== 가이드(화면 짚어 주기) ===== */
+.kg-root { position: fixed; inset: 0; z-index: 9500; animation: tlFade .18s ease; }
+.kg-root.kg-out { opacity: 0; transition: opacity .18s ease; }
+.kg-spot { position: fixed; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(25, 31, 40, .62), 0 0 0 3px rgba(255, 255, 255, .9); transition: left .28s cubic-bezier(.22, 1, .36, 1), top .28s cubic-bezier(.22, 1, .36, 1), width .28s cubic-bezier(.22, 1, .36, 1), height .28s cubic-bezier(.22, 1, .36, 1); pointer-events: none; }
+.kg-tip { position: fixed; padding: 20px 20px 16px; background: #fff; border-radius: 22px; box-shadow: 0 12px 40px rgba(0, 0, 0, .28); transition: left .28s cubic-bezier(.22, 1, .36, 1), top .28s cubic-bezier(.22, 1, .36, 1); }
+.kg-tip.kg-pop { animation: kgPop .3s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes kgPop { from { opacity: .4; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.kg-step { font-size: .8rem; font-weight: 800; color: var(--kst-blue); margin-bottom: 6px; letter-spacing: .3px; }
+.kg-title { font-size: 1.2rem; font-weight: 800; letter-spacing: -.3px; color: var(--kst-text); margin-bottom: 6px; line-height: 1.35; word-break: keep-all; }
+.kg-text { font-size: .98rem; line-height: 1.6; color: #4E5968; word-break: keep-all; }
+.kg-dots { display: flex; gap: 6px; margin: 14px 0 14px; }
+.kg-dot { width: 7px; height: 7px; border-radius: 50%; background: #D1D6DB; transition: width .2s ease, background .2s ease; }
+.kg-dot.on { width: 20px; border-radius: 4px; background: var(--kst-blue); }
+.kg-actions { display: flex; align-items: center; gap: 8px; }
+.kg-btn { width: auto; margin: 0; padding: 12px 18px; font-size: .95rem; font-weight: 800; border-radius: 14px; cursor: pointer; box-shadow: none; }
+.kg-next { margin-left: auto; color: #fff; background: var(--kst-blue); border: 0; min-width: 96px; }
+.kg-prev { color: var(--kst-text); background: var(--kst-surface-soft); border: 0; }
+.kg-skip { color: var(--kst-text-muted); background: none; border: 0; padding-left: 4px; padding-right: 8px; font-weight: 700; }
+.kg-skip:hover, .kg-prev:hover { background: var(--kst-surface-soft); transform: none; }
+.kg-next:hover { background: var(--kst-blue-hover); transform: none; }
+@media (prefers-reduced-motion: reduce) { .tl-step, .tl-sheet, .tl-sheet-back, .kg-root, .kg-tip, .kg-spot { animation: none !important; transition: none !important; } }
