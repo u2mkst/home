@@ -11,6 +11,7 @@ const { purgeStudentData } = require("../lib/purge");
 const lotto = require("./lotto");
 const tabletSites = require("../lib/tabletSites");
 const authMigration = require("../lib/authMigration");
+const { TEACHERS } = require("../lib/teachers");
 const { hashSecret } = require("../lib/pin");
 
 // 🛠️ 마스터 전용 운영 도구. 학생 계정/잠금/PIN/출석/로또처럼 클라이언트 규칙으로는 열어줄 수 없는
@@ -357,6 +358,43 @@ async function tabletSitesSet(body) {
     }
 }
 
+// ---------- 선생님 바꾸기 ----------
+// 선생님 이름이 바뀌거나 다른 선생님이 맡게 되면, 이미 저장된 학생(students)·랭킹용 공개 정보(public_students)·메시지(messages)의
+// teacher 값도 새 이름으로 옮겨야 새 선생님 화면에 그 학생들이 보인다. dryRun이면 개수만 센다.
+async function teachersList() {
+    return { teachers: TEACHERS };
+}
+
+async function teacherRename(body) {
+    const from = typeof body.from === "string" ? body.from.trim() : "";
+    const to = typeof body.to === "string" ? body.to.trim() : "";
+    if (!from || from.length > 30) throw fail(400, "bad_from");
+    if (!TEACHERS.includes(to)) throw fail(400, "bad_to");
+    if (from === to) throw fail(400, "same_name");
+
+    const db = admin.database();
+    const [stu, pubAll, msg] = await Promise.all([
+        db.ref("students").orderByChild("teacher").equalTo(from).once("value"),
+        db.ref("public_students").once("value"),   // 작은 노드라 통째로 읽어 걸러낸다(teacher 인덱스가 없다)
+        db.ref("messages").orderByChild("teacher").equalTo(from).once("value"),
+    ]);
+    const updates = {};
+    let students = 0, publicStudents = 0, messages = 0;
+    stu.forEach((c) => { updates[`students/${c.key}/teacher`] = to; students++; });
+    pubAll.forEach((c) => { if ((c.val() || {}).teacher === from) { updates[`public_students/${c.key}/teacher`] = to; publicStudents++; } });
+    msg.forEach((c) => { updates[`messages/${c.key}/teacher`] = to; messages++; });
+
+    if (!body.dryRun) {
+        const paths = Object.keys(updates);
+        for (let i = 0; i < paths.length; i += 400) {
+            const chunk = {};
+            paths.slice(i, i + 400).forEach((p) => { chunk[p] = updates[p]; });
+            await db.ref().update(chunk);
+        }
+    }
+    return { ok: true, dryRun: Boolean(body.dryRun), students, publicStudents, messages };
+}
+
 // ---------- 옛 학생 계정 보호 ----------
 // Firebase 비밀번호가 아직 "00"+PIN 그대로인 계정은 Firebase 로그인 주소를 직접 두드리는 대입에 노출돼 있다.
 // 이 버튼은 그런 계정을 서버 PIN 검증 방식으로 이전한다(한 번에 PER_CALL명씩, 화면이 남은 수가 0이 될 때까지 반복 호출).
@@ -418,6 +456,8 @@ async function adminPasswordSet(body) {
 }
 
 const ACTIONS = {
+    "teachers-list": teachersList,
+    "teacher-rename": teacherRename,
     "admin-accounts": adminAccounts,
     "admin-password-set": adminPasswordSet,
     "legacy-auth-status": legacyAuthStatus,

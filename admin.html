@@ -677,6 +677,12 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                 alert("관리자 계정으로 로그인해 주세요.");
                 return;
             }
+            if (user && !TEACHER_NAMES.includes(localStorage.getItem('admin_teacher') || '')) {
+                // 저장된 선생님 이름이 지금 명단에 없다(선생님이 바뀌었거나 아직 안 골랐다) → 다시 고르게 한다.
+                localStorage.removeItem('admin_teacher');
+                auth.signOut();
+                return;
+            }
             if (user) {
                 document.body.classList.remove('is-login');
                 document.getElementById('controlPanel').style.display = 'block';
@@ -1109,7 +1115,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
         }
 
         /* ===== 로그인 흐름: 선생님 고르기 → 비밀번호 (한 화면에 한 가지) ===== */
-        const TEACHER_NAMES = ['김동진', '이주희', '차현준', '권준수', '박다희', '정찬호', '김영호'];
+        const TEACHER_NAMES = ['김동진', '이주희', '차현준', '권준수', '박다희', '김광수', '김영호', '정지원'];   // 서버 목록: backend/lib/teachers.js
         let tlTeacher = '';
 
         function tlEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }

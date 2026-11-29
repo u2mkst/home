@@ -182,5 +182,31 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   rr = await asMaster({ action: 'unlock', id: 'admin:../../students' });
   ok(rr.code === 400, '이상한 id는 거부');
 
+  console.log('[11] 선생님 바꾸기(마스터): 학생·메시지 담당 이전');
+  h.setNow(h.realNow());
+  await db().ref().update({
+    'students/s1/teacher': '정찬호', 'students/s2/teacher': '정찬호', 'students/s3/teacher': '김동진',
+    'public_students/s1/teacher': '정찬호', 'public_students/s2/teacher': '정찬호', 'public_students/s3/teacher': '김동진',
+    'messages/m1': { teacher: '정찬호', studentUid: 's1', message: 'a' }, 'messages/m2': { teacher: '정찬호', studentUid: 's2', message: 'b' }, 'messages/m3': { teacher: '김동진', studentUid: 's3', message: 'c' },
+  });
+  const tl = await asMaster({ action: 'teachers-list' });
+  ok(tl.code === 200 && tl.body.teachers.includes('김광수') && tl.body.teachers.includes('정지원') && !tl.body.teachers.includes('정찬호'), '선생님 목록: 김광수·정지원 있음, 정찬호 없음');
+  let tr = await asMaster({ action: 'teacher-rename', from: '정찬호', to: '김광수', dryRun: true });
+  ok(tr.code === 200 && tr.body.dryRun && tr.body.students === 2 && tr.body.publicStudents === 2 && tr.body.messages === 2, '미리보기: 학생 2 · 공개정보 2 · 메시지 2');
+  ok((await db().ref('students/s1/teacher').once('value')).val() === '정찬호', '미리보기는 아무것도 바꾸지 않음');
+  tr = await asMaster({ action: 'teacher-rename', from: '정찬호', to: '김광수' });
+  ok(tr.code === 200 && !tr.body.dryRun && tr.body.students === 2, '옮기기 실행');
+  const after = (await db().ref().once('value')).val();
+  ok(after.students.s1.teacher === '김광수' && after.students.s2.teacher === '김광수' && after.students.s3.teacher === '김동진', '학생: 정찬호 → 김광수, 다른 선생님 학생은 그대로');
+  ok(after.public_students.s1.teacher === '김광수' && after.public_students.s3.teacher === '김동진', '랭킹용 공개 정보도 함께 이전');
+  ok(after.messages.m1.teacher === '김광수' && after.messages.m2.teacher === '김광수' && after.messages.m3.teacher === '김동진' && after.messages.m1.message === 'a', '메시지 이전(내용은 그대로)');
+  tr = await asMaster({ action: 'teacher-rename', from: '정찬호', to: '김광수', dryRun: true });
+  ok(tr.body.students === 0 && tr.body.messages === 0, '다시 보면 옮길 게 없음(중복 실행해도 안전)');
+  ok((await asMaster({ action: 'teacher-rename', from: '정찬호', to: '없는선생님' })).body.error === 'bad_to', '목록에 없는 새 선생님은 거부');
+  ok((await asMaster({ action: 'teacher-rename', from: '', to: '김광수' })).body.error === 'bad_from', '이전 이름이 비면 거부');
+  ok((await asMaster({ action: 'teacher-rename', from: '김광수', to: '김광수' })).body.error === 'same_name', '같은 이름이면 거부');
+  const nonMaster = await call(adminApi, { action: 'teacher-rename', from: '김동진', to: '김광수' }, newIp(), { authorization: 'Bearer ' + (await customToIdToken((await admin.auth().getUserByEmail('ufes0002@kst.com')).uid)) });
+  ok(nonMaster.code === 403, '마스터가 아니면 사용할 수 없음');
+
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

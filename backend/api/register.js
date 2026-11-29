@@ -12,8 +12,8 @@ const { toLoginEmail, isBotSuspected, consumeIpQuota } = require("../lib/guard")
 const IP_REGISTER_LIMIT = 60;               // IP당 시간당 가입 시도(같은 와이파이에서 여러 명이 가입해도 넉넉하게)
 const IP_WINDOW_MS = 60 * 60 * 1000;
 
-// login.html 가입 화면의 선택지와 같은 목록이어야 한다.
-const TEACHERS = new Set(["김동진", "이주희", "차현준", "권준수", "박다희", "정찬호", "김영호"]);
+// login.html 가입 화면의 선택지와 같은 목록이어야 한다(lib/teachers.js).
+const TEACHERS = new Set(require("../lib/teachers").TEACHERS);
 const GRADES = new Set(["초1", "초2", "초3", "초4", "초5", "초6", "중1", "중2", "중3", "고1", "고2", "고3"]);
 
 function academicYearKst() {

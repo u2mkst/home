@@ -184,6 +184,16 @@ Android 앱은 별도 저장소 [`u2mkst/app`](https://github.com/u2mkst/app)에
 - `.github/workflows/release.yml`은 `main`에 push될 때 해당 버전을 읽어 GitHub Release를 생성하거나 갱신합니다.
 - 릴리스 내역은 [GitHub Releases](https://github.com/u2mkst/home/releases)에서 확인할 수 있습니다.
 
+## 담당 선생님 명단 바꾸기
+
+선생님이 바뀌거나 추가되면 **네 곳**을 같이 고치고, 이미 저장된 데이터는 마스터 화면에서 옮긴다.
+1. `backend/lib/teachers.js` — 서버가 인정하는 명단(가입 API 검증, 마스터 화면 선택지의 기준)
+2. `login.html` — 가입 화면의 "담당 선생님 선택"
+3. `index.html` — 학생 프로필의 "담당 선생님 선택"
+4. `admin.html` — 선생님 페이지 로그인 목록(`TEACHER_NAMES`)
+
+이름만 바꾸면 **예전 이름으로 저장된 학생·메시지**가 새 선생님 화면에 보이지 않는다. 마스터 화면 → 학생 관리 → **"👩‍🏫 선생님 바꾸기"**에서 예전 이름과 새 선생님을 골라 [몇 명인지 보기]로 확인한 뒤 [학생·메시지 옮기기]를 누른다(`students`·`public_students`·`messages`의 `teacher` 값을 한 번에 이전, 여러 번 눌러도 안전). 선생님 페이지에 예전 이름으로 로그인이 남아 있던 기기는 자동으로 선생님을 다시 고르는 화면으로 돌아간다.
+
 ## 보안 및 개발 유의사항
 
 - API 키, AES 키, Firebase 서비스 계정, Android 서명 키 등 민감 정보는 저장소에 커밋하지 않습니다.

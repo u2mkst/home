@@ -674,6 +674,23 @@ body{background:#F2F4F6;color:#191F28}
                             <div id="adm-student-count" class="adm-count"></div>
                             <div id="adm-student-list" class="feed-container"><div class="no-data">불러오는 중...</div></div>
                         </div>
+
+                        <div class="panel-card">
+                            <h3>👩‍🏫 선생님 바꾸기</h3>
+                            <p class="panel-desc">선생님이 바뀌었거나 다른 선생님이 맡게 되면, 예전 이름으로 저장된 <b>학생·메시지</b>를 새 선생님께 옮겨 주세요. 옮기지 않으면 새 선생님 화면에 그 학생들이 보이지 않아요. 먼저 [몇 명인지 보기]로 확인하고 옮길 수 있어요. (새 선생님은 목록에 먼저 있어야 해요.)</p>
+                            <div class="form-group">
+                                <label for="tr-from">예전 선생님 이름</label>
+                                <input type="text" id="tr-from" class="form-control" placeholder="예: 정찬호" maxlength="30" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="tr-to">새 선생님</label>
+                                <select id="tr-to" class="form-control"></select>
+                            </div>
+                            <button class="btn-block btn-purple adm-small" onclick="teacherRenameRun(true)">🔎 몇 명인지 보기</button>
+                            <div style="height: 8px;"></div>
+                            <button class="btn-block btn-purple" onclick="teacherRenameRun(false)">➡️ 학생·메시지 옮기기</button>
+                            <div id="tr-result" class="adm-meta" style="margin-top:12px;"></div>
+                        </div>
                     </section>
 
                     <!-- 로그인 잠금 -->
@@ -1638,6 +1655,35 @@ body{background:#F2F4F6;color:#191F28}
             }
         }
 
+        // ---------- 선생님 바꾸기 ----------
+        async function loadTeacherOptions() {
+            const sel = document.getElementById('tr-to');
+            if (sel.options.length) return;
+            try {
+                const { teachers } = await adminApi('teachers-list');
+                sel.replaceChildren(...teachers.map(t => { const o = document.createElement('option'); o.value = t; o.textContent = t + ' 선생님'; return o; }));
+            } catch (e) { /* 아래 실행할 때 오류로 알려 준다 */ }
+        }
+
+        async function teacherRenameRun(dryRun) {
+            const from = document.getElementById('tr-from').value.trim(), to = document.getElementById('tr-to').value;
+            const out = document.getElementById('tr-result');
+            if (!from) { alert('예전 선생님 이름을 입력하세요.'); return; }
+            if (!to) { alert('새 선생님을 선택하세요.'); return; }
+            if (from === to) { alert('예전 이름과 새 선생님이 같아요.'); return; }
+            try {
+                if (!dryRun) {
+                    const pre = await adminApi('teacher-rename', { from, to, dryRun: true });
+                    if (!pre.students && !pre.messages) { out.textContent = `'${from}' 선생님으로 저장된 학생이나 메시지가 없어요. 이름을 다시 확인해 주세요.`; return; }
+                    if (!confirm(`학생 ${pre.students}명, 메시지 ${pre.messages}건을 '${from}' → '${to}' 선생님으로 옮길까요?`)) return;
+                }
+                const d = await adminApi('teacher-rename', { from, to, dryRun });
+                out.textContent = dryRun
+                    ? `'${from}' 선생님: 학생 ${d.students}명, 메시지 ${d.messages}건이 옮겨질 예정이에요.`
+                    : `옮겼어요 ✅ 학생 ${d.students}명, 메시지 ${d.messages}건이 '${to}' 선생님께 넘어갔어요.`;
+            } catch (e) { out.textContent = '실패: ' + (e.message === 'bad_to' ? '새 선생님이 목록에 없어요.' : e.message); }
+        }
+
         // ---------- 옛 학생 계정 보호 ----------
         async function loadLegacyStatus() {
             const st = document.getElementById('legacy-status'), btn = document.getElementById('legacy-run');
@@ -1896,7 +1942,7 @@ body{background:#F2F4F6;color:#191F28}
             const original = switchSection;
             switchSection = function (id) {
                 original(id);
-                if (id === 'section-students') loadStudents();
+                if (id === 'section-students') { loadStudents(); loadTeacherOptions(); }
                 else if (id === 'section-locks') { loadLocks(); loadLegacyStatus(); loadAdminAccounts(); }
                 else if (id === 'section-status') loadStatus();
                 else if (id === 'section-sites') loadTabletSites();
