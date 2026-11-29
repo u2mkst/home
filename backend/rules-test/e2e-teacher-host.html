@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chat teacher e2e host</title>
+<link rel="stylesheet" href="/css/chat.css">
+<script src="/__fb/firebase-app-compat.js"></script>
+<script src="/__fb/firebase-auth-compat.js"></script>
+<script src="/__fb/firebase-database-compat.js"></script>
+<script src="/js/chat-common.js"></script>
+<script src="/js/chat-teacher.js"></script>
+</head><body style="margin:0;padding:12px;background:#f2f4f6">
+<div id="total">0</div><div id="c"></div>
+<script>
+// 테스트 전용 호스트(선생님): 실제 admin.html 대신 대화 모듈만 올려 에뮬레이터(실제 규칙)와 직접 붙인다. 암호화는 가짜("ENC:").
+(async () => {
+  const cfg = window.__cfg;
+  firebase.initializeApp({ apiKey: 'x', projectId: 'demo-kst', databaseURL: 'http://127.0.0.1:9199?ns=demo-kst-default-rtdb' });
+  firebase.auth().useEmulator('http://127.0.0.1:9099', { disableWarnings: true });
+  await firebase.auth().signInWithCustomToken(cfg.token);
+  window.__toasts = []; window.__unread = []; window.__students = cfg.students;
+  KpChatTeacher.init({
+    database: firebase.database(), firebase, teacher: cfg.teacher, container: document.getElementById('c'),
+    getStudents: () => window.__students,
+    encrypt: async (texts) => texts.map(t => 'ENC:' + t),
+    decrypt: async (items) => items.map(i => String(i.text).startsWith('ENC:') ? String(i.text).slice(4) : ''),
+    toast: (m) => window.__toasts.push(m),
+    onUnread: (n) => { window.__unread.push(n); document.getElementById('total').textContent = n; },
+  });
+  window.__ready = true;
+})();
+</script></body></html>

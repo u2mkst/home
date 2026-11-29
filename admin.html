@@ -429,6 +429,10 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/admin-renewal.css">
+    <link rel="stylesheet" href="css/chat.css">
+    <link rel="manifest" href="admin.webmanifest">
+    <meta name="theme-color" content="#004bbf">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
     <!-- 인터넷이 끊겼을 때 흰 화면·공룡 대신 "다시 시도" 안내 화면(offline.html)을 보여 주는 서비스 워커 -->
     <script>
         if ('serviceWorker' in navigator) {
@@ -492,14 +496,22 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                     </div>
                 </div>
                 <div class="tl-actions">
+                    <button type="button" class="tl-chip" id="tlInstallBtn" hidden>앱으로 설치</button>
                     <button type="button" class="tl-chip primary" id="tlGuideBtn" onclick="startAdminGuide(true)">사용 가이드</button>
                     <button type="button" class="tl-chip" onclick="handleLogout()">로그아웃</button>
                 </div>
             </div>
+            <!-- 새 대화가 켜져 있을 때만 보이는 탭: 대화 / 방송 -->
+            <div class="tl-tabs" id="tlTabs" role="tablist" hidden>
+                <button type="button" class="tl-tab on" id="tlTabChat" role="tab" aria-selected="true" data-tab="chat">💬 대화 <span class="tl-tabbadge" id="tlTabChatBadge" hidden>0</span></button>
+                <button type="button" class="tl-tab" id="tlTabCast" role="tab" aria-selected="false" data-tab="cast">📢 방송 (공지·자막)</button>
+            </div>
+            <div id="chatWorkspaceZone" hidden></div>
+
             <div class="dashboard-grid">
                 
-                <!-- 좌측: 학생 및 대화방 -->
-                <div style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- 좌측: 학생 및 대화방 (옛 방식 — 새 대화가 켜지면 숨김) -->
+                <div id="legacyChatCol" style="display: flex; flex-direction: column; gap: 20px;">
                     <div class="card" id="studentCard">
                         <h2>👥 담당 학생 목록</h2>
                         <input type="text" id="studentSearchInput" placeholder="학생 이름 검색..." oninput="filterStudents()">
@@ -528,7 +540,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                 </div>
 
                 <!-- 우측: 원격 제어 -->
-                <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div id="broadcastCol" style="display: flex; flex-direction: column; gap: 20px;">
                     <div class="card" id="noticeCard">
                         <h2>📢 전체 화면 팝업</h2>
                         <textarea id="noticeInput" rows="4" placeholder="태블릿 정중앙에 표시할 공지사항을 입력하세요. (비우고 전송 시 팝업 닫힘)"></textarea>
@@ -571,6 +583,8 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
     </div>
 
     <script src="js/admin-guide.js"></script>
+    <script src="js/chat-common.js"></script>
+    <script src="js/chat-teacher.js"></script>
     <!-- Firebase 및 기능 로직 (100% 동일 유지) -->
     <script>
         const BACKEND_URL = "https://kst-backend-yhwings21-4601s-projects.vercel.app";
@@ -691,7 +705,8 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                 const currentTeacher = localStorage.getItem('admin_teacher') || "관리자";
                 document.getElementById('currentTeacherTitle').innerText = `${currentTeacher} 선생님`;
                 document.getElementById('tlHello').textContent = `${currentTeacher} 선생님`;
-                setTimeout(showGuideWelcome, 700);   // 처음이면 안내를 권한다(이미 봤거나 넘겼으면 조용히 건너뜀)
+                startChatV2Watch();
+                setTimeout(showGuideWelcome, 1300);   // 처음이면 안내를 권한다(이미 봤거나 넘겼으면 조용히 건너뜀). 새 대화 스위치를 읽은 뒤에 띄운다
                 
                 loadCurrentStatus();
                 fetchTeacherStudents(currentTeacher); 
@@ -701,6 +716,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                 document.getElementById('controlPanel').style.display = 'none';
                 document.getElementById('msgFabBtn').style.display = 'none';
                 if (typeof KpGuide !== 'undefined') KpGuide.stop();
+                stopChatV2Watch();
                 tlRenderTeachers();
                 document.getElementById('currentTeacherTitle').innerText = "K&P 수학입시학원";
                 
@@ -729,8 +745,9 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                     }
                 }
                 const decrypted = await decryptAESBatch(rows.map(r => r.name));
-                allStudents = rows.map((r, i) => ({ ...r, name: decrypted[i] }));
+                allStudents = rows.map((r, i) => ({ ...r, nameCipher: r.name, name: decrypted[i] }));
                 filterStudents();
+                if (typeof KpChatTeacher !== 'undefined' && chatV2On) KpChatTeacher.refreshStudents();   // 새 대화 목록에도 반영
             });
         }
 
@@ -1208,6 +1225,76 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
             tlRenderTeachers();
         })();
 
+        /* ===== 새 대화(학생별 대화방) — 마스터가 siteSettings/chatV2/enabled 를 켰을 때만 ===== */
+        let chatV2On = false, chatV2Ref = null, chatV2Cb = null, chatTab = 'chat', deferredInstall = null;
+        const BASE_TITLE = 'K&P 수학입시학원 관리자';
+
+        function setChatTab(tab) {
+            chatTab = tab === 'cast' ? 'cast' : 'chat';
+            document.body.classList.toggle('tab-chat', chatTab === 'chat');
+            document.body.classList.toggle('tab-cast', chatTab === 'cast');
+            [['tlTabChat', 'chat'], ['tlTabCast', 'cast']].forEach(([id, t]) => {
+                const b = document.getElementById(id);
+                b.classList.toggle('on', chatTab === t); b.setAttribute('aria-selected', chatTab === t ? 'true' : 'false');
+            });
+        }
+
+        // 안 읽은 수를 탭·창 제목·작업표시줄(설치한 앱) 배지에 보여 준다
+        function setChatUnread(n) {
+            const b = document.getElementById('tlTabChatBadge');
+            if (b) { b.hidden = !(n > 0); b.textContent = n > 99 ? '99+' : String(n); }
+            document.title = (n > 0 ? `(${n > 99 ? '99+' : n}) ` : '') + BASE_TITLE;
+            try { if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n).catch(() => {}); else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) { /* 지원하지 않는 브라우저 */ }
+        }
+
+        function applyChatV2(on) {
+            if (on === chatV2On && (!on || document.body.classList.contains('chat-v2'))) return;
+            chatV2On = on;
+            document.body.classList.toggle('chat-v2', on);
+            document.getElementById('tlTabs').hidden = !on;
+            document.getElementById('chatWorkspaceZone').hidden = !on;
+            if (on) {
+                setChatTab(chatTab);
+                setTimeout(showGuideWelcome, 900);   // 새 화면이 처음 보이면 새 안내를 권한다(이미 봤으면 조용히 건너뜀)
+                const teacher = localStorage.getItem('admin_teacher') || '';
+                KpChatTeacher.init({
+                    database, firebase, teacher, container: document.getElementById('chatWorkspaceZone'),
+                    getStudents: () => allStudents,
+                    encrypt: (texts) => encryptAESBatch(texts),
+                    decrypt: (items) => decryptAESBatch(items.map(i => i.text)),
+                    toast: showAdminToast, onUnread: setChatUnread,
+                });
+            } else {
+                KpChatTeacher.destroy();
+                document.body.classList.remove('tab-chat', 'tab-cast');
+                setChatUnread(0);
+            }
+        }
+
+        function startChatV2Watch() {
+            if (chatV2Ref) return;
+            chatV2Ref = database.ref('siteSettings/chatV2/enabled');
+            chatV2Cb = (snap) => applyChatV2(snap.val() === true);
+            chatV2Ref.on('value', chatV2Cb, () => { /* 스위치를 읽지 못하면 옛 방식 그대로 */ });
+        }
+        function stopChatV2Watch() {
+            if (chatV2Ref) { chatV2Ref.off('value', chatV2Cb); chatV2Ref = null; chatV2Cb = null; }
+            if (chatV2On) applyChatV2(false);
+        }
+
+        document.getElementById('tlTabChat').addEventListener('click', () => setChatTab('chat'));
+        document.getElementById('tlTabCast').addEventListener('click', () => setChatTab('cast'));
+
+        // 설치형 앱(PWA): 브라우저가 설치할 수 있다고 알려 줄 때만 [앱으로 설치] 버튼을 보여 준다
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; document.getElementById('tlInstallBtn').hidden = false; });
+        window.addEventListener('appinstalled', () => { deferredInstall = null; document.getElementById('tlInstallBtn').hidden = true; showAdminToast('앱으로 설치했어요. 이제 바탕화면에서 열 수 있어요.'); });
+        document.getElementById('tlInstallBtn').addEventListener('click', async () => {
+            if (!deferredInstall) return;
+            deferredInstall.prompt();
+            try { await deferredInstall.userChoice; } catch (e) { /* 선택 결과를 못 받아도 무시 */ }
+            deferredInstall = null; document.getElementById('tlInstallBtn').hidden = true;
+        });
+
         /* ===== 사용 가이드: 처음 한 번 + 언제든 다시 ===== */
         const ADMIN_GUIDE_STEPS = [
             { target: '#studentCard', title: '담당 학생이 여기 모여 있어요', text: '이름으로 검색하고, 학생 옆의 [대화방] 버튼을 누르면 바로 1:1 대화를 시작해요.' },
@@ -1216,11 +1303,20 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
             { target: '#noticeCard', title: '공지는 태블릿 한가운데에', text: '내용을 쓰고 보내면 학생 태블릿 화면 중앙에 큰 팝업으로 떠요. 내용을 비우고 보내면 팝업이 닫혀요.' },
             { target: '#reminderCard', title: '자막은 태블릿 아래쪽에', text: '짧은 안내를 화면 아래에 계속 띄워 둘 수 있어요. 끝나면 [자막 방송 종료]를 눌러요.' }
         ];
-        const guideKey = () => 'kp_admin_guide_v1_' + (localStorage.getItem('admin_teacher') || '');
+        // 새 대화가 켜져 있으면 새 화면에 맞는 안내(v2)를 한 번 더 보여 준다.
+        const ADMIN_GUIDE_STEPS_V2 = [
+            { target: '.kt-listpane', title: '학생들이 여기 모여 있어요', text: '내 담당 학생이 최근에 대화한 순서로 보여요. 새 메시지가 오면 그 학생이 맨 위로 올라오고 빨간 숫자가 떠요.' },
+            { target: '.kt-chips', title: '답장할 학생만 모아 보세요', text: '[안 읽음]은 아직 안 본 메시지, [답변 대기]는 학생이 마지막으로 말한 대화예요. 이름이나 아이디로 검색도 돼요.' },
+            { target: '.kt-chatpane', title: '대화는 카톡처럼', text: '학생을 누르면 대화가 열려요. Enter로 보내고, 사진(문제 풀이)도 보낼 수 있어요. 학생이 읽으면 [읽음]이 떠요. ⚡를 누르면 자주 쓰는 답변을 한 번에 넣을 수 있어요.' },
+            { target: '.kt-tools', title: '새 메시지는 소리로 알려 드려요', text: '창을 다른 화면 뒤에 두어도 소리와 탭 숫자로 알려 줘요. [바탕화면 알림 켜기]를 누르면 알림 창도 떠요. 창은 닫지 말고 최소화해 두세요.' },
+            { target: '#tlTabCast', title: '공지와 자막은 [방송] 탭에서', text: '학생 태블릿 화면 한가운데에 공지 팝업을 띄우거나, 아래쪽에 자막을 계속 보여 줄 수 있어요.' }
+        ];
+        const guideKey = () => (chatV2On ? 'kp_admin_guide_v2_' : 'kp_admin_guide_v1_') + (localStorage.getItem('admin_teacher') || '');
 
         function startAdminGuide(manual) {
             if (document.body.classList.contains('is-login')) return;   // 로그인 전에는 안내할 화면이 없다
-            KpGuide.start(ADMIN_GUIDE_STEPS, {
+            if (chatV2On) setChatTab('chat');   // 안내할 화면이 보이도록 대화 탭으로
+            KpGuide.start(chatV2On ? ADMIN_GUIDE_STEPS_V2 : ADMIN_GUIDE_STEPS, {
                 onDone: (finished) => {
                     try { localStorage.setItem(guideKey(), finished ? 'done' : 'skipped'); } catch (e) {}
                     if (finished && typeof showAdminToast === 'function') showAdminToast('가이드를 모두 봤어요. 언제든 [사용 가이드]로 다시 볼 수 있어요.');
@@ -1229,6 +1325,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
         }
 
         function showGuideWelcome() {
+            if (document.querySelector('.tl-sheet-back') || document.body.classList.contains('is-login')) return;   // 이미 떠 있거나 로그인 전
             let seen = null; try { seen = localStorage.getItem(guideKey()); } catch (e) {}
             if (seen) return;
             const back = tlEl('div', 'tl-sheet-back'), sheet = tlEl('div', 'tl-sheet');

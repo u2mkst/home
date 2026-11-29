@@ -14,6 +14,7 @@ body.is-login .tl-login { display: block; }
 .tl-login { width: 100%; max-width: 440px; margin: 0 auto; padding: 56px 24px 32px; }
 .tl-card { background: #fff; border-radius: 28px; padding: 36px 28px 28px; box-shadow: 0 2px 10px rgba(15, 23, 42, .05); border: 1px solid var(--kst-border); }
 .tl-step { animation: tlIn .32s cubic-bezier(.22, 1, .36, 1); }
+button[hidden], [hidden] { display: none !important; }
 .tl-step[hidden] { display: none; }
 @keyframes tlIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 .tl-brand { width: 48px; height: 48px; margin-bottom: 20px; }
@@ -105,3 +106,18 @@ body.is-login .tl-login { display: block; }
 .kg-skip:hover, .kg-prev:hover { background: var(--kst-surface-soft); transform: none; }
 .kg-next:hover { background: var(--kst-blue-hover); transform: none; }
 @media (prefers-reduced-motion: reduce) { .tl-step, .tl-sheet, .tl-sheet-back, .kg-root, .kg-tip, .kg-spot { animation: none !important; transition: none !important; } }
+
+/* ===== 새 대화(학생별 대화방)가 켜져 있을 때 ===== */
+.tl-tabs { display: flex; gap: 8px; margin: 0 0 16px; }
+.tl-tabs[hidden] { display: none; }
+.tl-tab { width: auto; margin: 0; padding: 12px 20px; font-size: 1rem; font-weight: 800; color: var(--kst-text-muted); background: #fff; border: 1px solid var(--kst-border); border-radius: 999px; box-shadow: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.tl-tab:hover { background: var(--kst-surface-soft); transform: none; }
+.tl-tab.on { color: #fff; background: var(--kst-blue); border-color: var(--kst-blue); }
+.tl-tabbadge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #ef4444; color: #fff; font-size: .75rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.tl-tabbadge[hidden] { display: none; }
+body.chat-v2 .container { max-width: 1180px; }
+body.chat-v2 #legacyChatCol, body.chat-v2 #msgFabBtn { display: none !important; }
+body.chat-v2 .dashboard-grid { grid-template-columns: 1fr; max-width: 720px; }
+body.chat-v2.tab-chat .dashboard-grid { display: none; }
+body.chat-v2.tab-cast #chatWorkspaceZone { display: none !important; }
+body.chat-v2 #chatWorkspaceZone:not([hidden]) { display: block; }
