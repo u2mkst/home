@@ -946,6 +946,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     </script>
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/chat.css">
     <!-- 인터넷이 끊겼을 때 흰 화면·공룡 대신 "다시 시도" 안내 화면(offline.html)을 보여 주는 서비스 워커 -->
     <script>
         if ('serviceWorker' in navigator) {
@@ -1622,6 +1623,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         </div>
     </div>
 
+    <script src="js/chat-common.js"></script>
+    <script src="js/chat-student.js"></script>
     <script>
     /* =====================================================================
        0. 공통 상수 / 전역 상태
@@ -1989,6 +1992,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
                         listenToTeacherNotes(user.uid);
                         startLiveChatHistory(user.uid);
+                        watchChatV2Switch(user.uid);
                         startDeviceStatusReporting(user.uid);
                         updateMathQuizTabDot();
                         checkMathflatIdConfirmation(user.uid, data);
@@ -3342,7 +3346,57 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         el.innerText = hasUpcomingExamForGreeting ? `${currentStudentName}님 화이팅!` : `안녕하세요, ${currentStudentName}님`;
     }
 
+    /* =====================================================================
+       💬 새 대화(학생별 대화방) — 마스터가 siteSettings/chatV2/enabled 를 켰을 때만 쓴다.
+       꺼져 있으면 아래 옛 방식(쪽지·메시지 모달)이 그대로 동작한다. (js/chat-student.js)
+    ===================================================================== */
+    let chatV2On = false;
+    let chatV2Started = false;
+
+    async function decryptChatItems(items) {
+        const token = await getIdToken();
+        if (!token || !auth.currentUser) return items.map(() => '');
+        const myUid = auth.currentUser.uid;
+        const res = await fetch(`${BACKEND_URL}/api/decrypt`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ items: items.map(it => ({ text: it.text, ownerUid: myUid, chatId: it.chatId })) })
+        });
+        if (!res.ok) return items.map(() => '');
+        return (await res.json()).results;
+    }
+
+    function setChatBadge(n) {
+        const badge = document.getElementById('chat-badge');
+        if (!badge) return;
+        if (n > 0) { badge.innerText = n > 99 ? '99+' : n; badge.style.display = 'block'; }
+        else badge.style.display = 'none';
+    }
+
+    function watchChatV2Switch(uid) {
+        database.ref('siteSettings/chatV2/enabled').on('value', (snap) => {
+            const on = snap.val() === true;
+            if (on === chatV2On && chatV2Started === on) return;
+            chatV2On = on;
+            if (on && typeof KpChatStudent !== 'undefined') {
+                chatV2Started = true;
+                KpChatStudent.init({
+                    database, firebase, uid,
+                    getStudent: () => currentStudentData,
+                    encrypt: (texts) => encryptAESBatch(texts),
+                    decrypt: decryptChatItems,
+                    toast: showToast,
+                    onUnread: setChatBadge,
+                });
+            } else if (!on && chatV2Started) {
+                chatV2Started = false;
+                if (typeof KpChatStudent !== 'undefined') KpChatStudent.destroy();
+            }
+        }, () => { /* 스위치를 읽지 못하면 옛 방식 그대로 */ });
+    }
+
     function openChatModal() {
+        if (chatV2On && typeof KpChatStudent !== 'undefined') { KpChatStudent.open(); return; }
         const modal = document.getElementById('chat-modal');
         if (!modal) return;
         modal.style.display = 'flex';
@@ -3368,6 +3422,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const unreadRef = database.ref(`student_messages/${uid}`).orderByChild('read').equalTo(false);
 
         unreadRef.on('value', (snapshot) => {
+            if (chatV2On) return;   // 새 대화가 켜져 있으면 배지는 새 대화가 관리한다
             const badge = document.getElementById('chat-badge');
             if (snapshot.exists()) {
                 const count = snapshot.numChildren();
@@ -3378,7 +3433,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         });
 
         unreadRef.limitToLast(1).on('child_added', async (snapshot) => {
-            if (isInitialLoad) return;
+            if (isInitialLoad || chatV2On) return;   // 새 대화에서는 쪽지 팝업을 띄우지 않는다
             const note = snapshot.val();
             if (note) {
                 let decryptedMsg = await decryptAES(note.message);

@@ -250,5 +250,34 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   const tr2 = await asMaster({ action: 'teacher-rename', from: '이주희', to: '김광수' });
   ok(tr2.code === 200 && tr2.body.chatRooms >= 1 && (await db().ref('chatMeta/c2/teacher').once('value')).val() === '김광수', '선생님 바꾸기가 대화방 담당도 함께 이전(chatRooms ' + tr2.body.chatRooms + ')');
 
+  console.log('[13] 새 대화방 글 복호화 권한(/api/decrypt)');
+  const decryptApi = require(h.BACKEND + '/api/decrypt');
+  h.setNow(h.realNow());
+  const suA = await admin.auth().createUser({ email: 'ufesd1@kst.com', password: 'Zx9!qA' }), suB = await admin.auth().createUser({ email: 'ufesd2@kst.com', password: 'Zx9!qA' });
+  const tokA = await customToIdToken(suA.uid), tokB = await customToIdToken(suB.uid);
+  await db().ref().update({
+    [`chatMsgs/${suA.uid}/idStudent1`]: { from: 'student', text: encryptOne(K, '3번 모르겠어요'), at: 1 },
+    [`chatMsgs/${suA.uid}/idTeacher1`]: { from: 'teacher', teacher: '김동진', text: encryptOne(K, '어디까지 풀었니?'), at: 2 },
+    [`chatMeta/${suA.uid}/lastText`]: encryptOne(K, '어디까지 풀었니?'),
+    [`chatMsgs/${suB.uid}/idB1`]: { from: 'student', text: encryptOne(K, 'B의 비밀 질문'), at: 3 },
+  });
+  const dec = (tok, items) => call(decryptApi, { items }, newIp(), { authorization: 'Bearer ' + tok });
+  const cA1 = (await db().ref(`chatMsgs/${suA.uid}/idStudent1/text`).once('value')).val(), cAT = (await db().ref(`chatMsgs/${suA.uid}/idTeacher1/text`).once('value')).val(), cB1 = (await db().ref(`chatMsgs/${suB.uid}/idB1/text`).once('value')).val(), cMeta = (await db().ref(`chatMeta/${suA.uid}/lastText`).once('value')).val();
+  let rr2 = await dec(tokA, [{ text: cA1, ownerUid: suA.uid, chatId: 'idStudent1' }, { text: cAT, ownerUid: suA.uid, chatId: 'idTeacher1' }, { text: cMeta, ownerUid: suA.uid, chatId: 'meta' }]);
+  ok(rr2.code === 200 && rr2.body.results.join('|') === '3번 모르겠어요|어디까지 풀었니?|어디까지 풀었니?', '학생이 자기 대화방의 글(학생 글·선생님 글·마지막 말 미리보기)을 복호화: ' + rr2.body.results.join('|'));
+  rr2 = await dec(tokA, [{ text: cB1, ownerUid: suA.uid, chatId: 'idB1' }]);
+  ok(rr2.body.results[0] === '', '다른 학생의 글은 chatId를 속여도 복호화 안 됨');
+  rr2 = await dec(tokA, [{ text: cB1, ownerUid: suB.uid, chatId: 'idB1' }]);
+  ok(rr2.body.results[0] === '', 'ownerUid를 다른 학생으로 속여도 안 됨');
+  rr2 = await dec(tokA, [{ text: cA1, ownerUid: suA.uid, chatId: 'idTeacher1' }]);
+  ok(rr2.body.results[0] === '', '글 id와 암호문이 맞지 않으면 안 됨(다른 글의 id를 붙여도)');
+  rr2 = await dec(tokA, [{ text: cA1, ownerUid: suA.uid, chatId: '../students' }]);
+  ok(rr2.body.results[0] === '', '이상한 chatId(경로 조작)는 거부');
+  rr2 = await dec(tokA, [{ text: cA1, ownerUid: suA.uid }]);
+  ok(rr2.body.results[0] === '', 'chatId가 없으면(옛 방식) 새 대화방 글은 복호화 안 됨');
+  const adminTok = await customToIdToken(ADMIN_UID);
+  rr2 = await dec(adminTok, [{ text: cB1, ownerUid: null }, { text: cA1, ownerUid: null }]);
+  ok(rr2.body.results.join('|') === 'B의 비밀 질문|3번 모르겠어요', '선생님(관리자)은 모든 학생 글을 복호화');
+
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

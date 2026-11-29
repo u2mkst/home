@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chat e2e host</title>
+<link rel="stylesheet" href="/css/chat.css">
+<script src="/__fb/firebase-app-compat.js"></script>
+<script src="/__fb/firebase-auth-compat.js"></script>
+<script src="/__fb/firebase-database-compat.js"></script>
+<script src="/js/chat-common.js"></script>
+<script src="/js/chat-student.js"></script>
+</head><body>
+<div id="badge">0</div><div id="toasts"></div>
+<script>
+// 테스트 전용 호스트: 실제 index.html 대신 대화 모듈만 올려, 에뮬레이터(실제 규칙 적용)와 직접 붙여 본다.
+// 암호화는 가짜("ENC:" 접두어)다 — 실제 복호화 권한은 backend 테스트가 따로 검증한다.
+(async () => {
+  const cfg = window.__cfg;
+  firebase.initializeApp({ apiKey: 'x', projectId: 'demo-kst', databaseURL: 'http://127.0.0.1:9199?ns=demo-kst-default-rtdb' });
+  firebase.auth().useEmulator('http://127.0.0.1:9099', { disableWarnings: true });
+  await firebase.auth().signInWithCustomToken(cfg.token);
+  const database = firebase.database();
+  window.__toasts = [];
+  window.__unread = [];
+  KpChatStudent.init({
+    database, firebase, uid: cfg.uid,
+    getStudent: () => cfg.student,
+    encrypt: async (texts) => texts.map(t => 'ENC:' + t),
+    decrypt: async (items) => items.map(i => String(i.text).startsWith('ENC:') ? String(i.text).slice(4) : ''),
+    toast: (m) => { window.__toasts.push(m); },
+    onUnread: (n) => { window.__unread.push(n); document.getElementById('badge').textContent = n; },
+  });
+  window.__ready = true;
+})();
+</script></body></html>

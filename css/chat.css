@@ -1,0 +1,97 @@
+/* 대화(채팅) 화면 공용 스타일 — 학생·선생님 화면 모두. 접두어 kc- . 토스처럼 큼직한 글씨·여백·둥근 말풍선.
+   다크 모드: html[data-theme="dark"] (학생 화면) */
+.kc-root {
+    --kc-bg: #f2f4f6; --kc-surface: #ffffff; --kc-text: #191f28; --kc-muted: #8b95a1; --kc-border: #e5e8eb;
+    --kc-mine: #004bbf; --kc-mine-text: #ffffff; --kc-theirs: #ffffff; --kc-theirs-text: #191f28;
+    --kc-chip: #eaf2ff; --kc-chip-text: #004bbf; --kc-danger: #d92d20; --kc-input: #f2f4f6;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    color: var(--kc-text);
+}
+html[data-theme="dark"] .kc-root {
+    --kc-bg: #101114; --kc-surface: #1b1d22; --kc-text: #f2f4f6; --kc-muted: #8b95a1; --kc-border: #2c2f36;
+    --kc-theirs: #262a31; --kc-theirs-text: #f2f4f6; --kc-chip: #1e2a40; --kc-chip-text: #8fb8fa; --kc-input: #262a31;
+}
+.kc-root *, .kc-root *::before, .kc-root *::after { box-sizing: border-box; }
+.kc-root button { font-family: inherit; cursor: pointer; }
+
+/* ===== 학생: 전체 화면 대화방 ===== */
+.kc-screen { position: fixed; inset: 0; z-index: 8000; display: none; background: var(--kc-bg); }
+.kc-screen.open { display: flex; justify-content: center; animation: kcIn .26s cubic-bezier(.22, 1, .36, 1); }
+@keyframes kcIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.kc-panel { display: flex; flex-direction: column; width: 100%; max-width: 560px; height: 100%; background: var(--kc-bg); }
+@media (min-width: 700px) { .kc-panel { border-left: 1px solid var(--kc-border); border-right: 1px solid var(--kc-border); box-shadow: 0 0 40px rgba(0, 0, 0, .06); } }
+
+.kc-head { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--kc-surface); border-bottom: 1px solid var(--kc-border); }
+.kc-iconbtn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 14px; background: transparent; color: var(--kc-text); }
+.kc-iconbtn:hover { background: var(--kc-input); }
+.kc-iconbtn svg { width: 24px; height: 24px; }
+.kc-head-avatar { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--kc-chip); color: var(--kc-chip-text); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.kc-head-name { font-size: 1.1rem; font-weight: 800; letter-spacing: -.3px; line-height: 1.25; }
+.kc-head-sub { font-size: .82rem; color: var(--kc-muted); font-weight: 600; margin-top: 1px; }
+.kc-head-text { min-width: 0; flex: 1; }
+
+.kc-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 14px 8px; display: flex; flex-direction: column; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.kc-more { align-self: center; margin: 4px 0 12px; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--kc-surface); color: var(--kc-muted); font-size: .88rem; font-weight: 700; border: 1px solid var(--kc-border); }
+.kc-day { align-self: center; margin: 16px 0 10px; padding: 5px 12px; border-radius: 999px; background: rgba(139, 149, 161, .16); color: var(--kc-muted); font-size: .78rem; font-weight: 700; }
+
+.kc-row { display: flex; align-items: flex-end; gap: 8px; margin-top: 10px; max-width: 100%; }
+.kc-row.cont { margin-top: 3px; }
+.kc-row.mine { justify-content: flex-end; }
+.kc-avatar { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; background: var(--kc-chip); color: var(--kc-chip-text); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .9rem; align-self: flex-start; }
+.kc-avatar.ghost { background: transparent; }
+.kc-col { display: flex; flex-direction: column; min-width: 0; max-width: 78%; }
+.kc-row.mine .kc-col { align-items: flex-end; }
+.kc-sender { font-size: .8rem; font-weight: 700; color: var(--kc-muted); margin: 0 0 4px 4px; }
+.kc-line { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
+.kc-row.mine .kc-line { flex-direction: row-reverse; }
+.kc-bubble { padding: 11px 15px; border-radius: 20px; font-size: 1rem; line-height: 1.5; word-break: break-word; overflow-wrap: anywhere; min-width: 0; }
+.kc-row.theirs .kc-bubble { background: var(--kc-theirs); color: var(--kc-theirs-text); border-top-left-radius: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+.kc-row.mine .kc-bubble { background: var(--kc-mine); color: var(--kc-mine-text); border-top-right-radius: 6px; }
+.kc-row.cont.theirs .kc-bubble { border-top-left-radius: 20px; } .kc-row.cont.mine .kc-bubble { border-top-right-radius: 20px; }
+.kc-text { white-space: pre-wrap; }
+.kc-bubble.has-img { padding: 4px; }
+.kc-bubble.has-img .kc-text { padding: 8px 11px 6px; }
+.kc-row.pending .kc-bubble { opacity: .65; }
+.kc-meta { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: .72rem; color: var(--kc-muted); font-weight: 600; white-space: nowrap; }
+.kc-row.mine .kc-meta { align-items: flex-end; }
+.kc-row.theirs .kc-meta { align-items: flex-start; }
+.kc-read { color: var(--kc-mine); font-weight: 800; }
+html[data-theme="dark"] .kc-read { color: #8fb8fa; }
+.kc-retry { border: 0; background: transparent; color: var(--kc-danger); font-size: .75rem; font-weight: 800; padding: 2px 0; text-align: right; }
+.kc-img { width: 220px; max-width: 100%; min-height: 120px; border-radius: 16px; overflow: hidden; background: rgba(139, 149, 161, .18); display: flex; align-items: center; justify-content: center; }
+.kc-img.loading { animation: kcPulse 1.2s ease-in-out infinite; }
+@keyframes kcPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.kc-img img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.kc-img.expired { min-height: 72px; color: var(--kc-muted); font-size: .85rem; font-weight: 700; }
+
+.kc-empty { margin: auto; padding: 40px 28px; text-align: center; }
+.kc-empty-icon { width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 26px; background: var(--kc-chip); color: var(--kc-chip-text); display: flex; align-items: center; justify-content: center; }
+.kc-empty-icon svg { width: 36px; height: 36px; }
+.kc-empty h3 { margin: 0 0 8px; font-size: 1.3rem; font-weight: 800; letter-spacing: -.4px; word-break: keep-all; }
+.kc-empty p { margin: 0; color: var(--kc-muted); font-size: 1rem; line-height: 1.6; word-break: keep-all; }
+
+/* ===== 입력줄 ===== */
+.kc-compose { flex: 0 0 auto; background: var(--kc-surface); border-top: 1px solid var(--kc-border); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+.kc-attach { display: none; align-items: center; gap: 10px; margin: 0 2px 10px; padding: 8px; border-radius: 16px; background: var(--kc-input); }
+.kc-attach.on { display: flex; }
+.kc-attach img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+.kc-attach span { flex: 1; font-size: .9rem; font-weight: 700; color: var(--kc-muted); }
+.kc-inputrow { display: flex; align-items: flex-end; gap: 8px; }
+.kc-field { flex: 1; min-width: 0; display: flex; align-items: flex-end; background: var(--kc-input); border-radius: 22px; padding: 2px 6px 2px 16px; }
+.kc-field textarea { flex: 1; min-width: 0; max-height: 128px; padding: 11px 0; border: 0; outline: 0; resize: none; background: transparent; color: var(--kc-text); font: inherit; font-size: 1rem; line-height: 1.45; }
+.kc-field textarea::placeholder { color: var(--kc-muted); }
+.kc-field:focus-within { box-shadow: 0 0 0 2px rgba(0, 75, 191, .28); }
+.kc-send { flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--kc-mine); color: #fff; display: inline-flex; align-items: center; justify-content: center; transition: transform .12s ease, background .15s ease; }
+.kc-send svg { width: 22px; height: 22px; }
+.kc-send:active { transform: scale(.92); }
+.kc-send:disabled { background: #c9ced6; cursor: default; }
+html[data-theme="dark"] .kc-send:disabled { background: #3a3e46; }
+
+/* ===== 사진 크게 보기 ===== */
+.kc-viewer { position: fixed; inset: 0; z-index: 9800; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .88); animation: kcFade .18s ease; }
+@keyframes kcFade { from { opacity: 0; } to { opacity: 1; } }
+.kc-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.kc-viewer-x { position: absolute; top: 14px; right: 14px; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .18); color: #fff; display: flex; align-items: center; justify-content: center; }
+.kc-viewer-x svg { width: 24px; height: 24px; }
+
+@media (prefers-reduced-motion: reduce) { .kc-screen.open, .kc-viewer, .kc-img.loading { animation: none; } }

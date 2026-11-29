@@ -27,6 +27,20 @@ async function isVerifiedOtherStudentName(ownerUid, cipherText) {
 // (클라이언트가 ownerUid만 본인이라고 주장하는 것으로는 부족 — 예전에 남의 값을 그대로 복호화하던 취약점이 있었다).
 // 본인 기록 = students/{uid}, 본인이 보낸 문의(messages, studentUid=본인), 선생님이 보낸 쪽지(student_messages/{uid}).
 // ※ students 전체 노드는 규칙상 본인/관리자만 읽을 수 있고, 다른 학생의 전화번호 등은 이 서버가 풀어주지 않는다.
+// 새 대화방(chatMsgs·chatMeta)의 글은 클라이언트가 글 id(chatId)를 같이 보내면, 서버가 그 자리(chatMsgs/{uid}/{chatId}/text 또는
+// chatMeta/{uid}/lastText)의 값과 정확히 같은지만 한 번 읽어 확인한다 — 대화가 아무리 길어져도 전체를 읽지 않는다.
+async function isOwnChatText(uid, cipherText, chatId) {
+    if (!uid || !cipherText || typeof chatId !== "string") return false;
+    try {
+        const db = admin.database();
+        if (chatId === "meta") return (await db.ref(`chatMeta/${uid}/lastText`).get()).val() === cipherText;
+        if (!/^[-0-9A-Za-z_]{1,40}$/.test(chatId)) return false;
+        return (await db.ref(`chatMsgs/${uid}/${chatId}/text`).get()).val() === cipherText;
+    } catch (e) {
+        return false;
+    }
+}
+
 // cache는 요청마다 새로 만든다(서버리스 인스턴스를 재사용해도 요청 간에 새거나 쌓이지 않도록).
 function collectStrings(node, out, depth = 0) {
     if (typeof node === "string") out.add(node);
@@ -95,8 +109,10 @@ module.exports = async (req, res) => {
                 const ownerUid = item && typeof item.ownerUid === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(item.ownerUid) ? item.ownerUid : null;
                 if (!text) return "";
 
+                const chatId = item && typeof item.chatId === "string" ? item.chatId : null;
                 const allowed =
                     isAdmin ||
+                    (ownerUid === decoded.uid && chatId !== null && (await isOwnChatText(decoded.uid, text, chatId))) ||
                     (ownerUid === decoded.uid && (await isOwnStudentField(decoded.uid, text))) ||
                     (await isVerifiedOtherStudentName(ownerUid, text));
 
