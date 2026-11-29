@@ -250,6 +250,25 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   const tr2 = await asMaster({ action: 'teacher-rename', from: '이주희', to: '김광수' });
   ok(tr2.code === 200 && tr2.body.chatRooms >= 1 && (await db().ref('chatMeta/c2/teacher').once('value')).val() === '김광수', '선생님 바꾸기가 대화방 담당도 함께 이전(chatRooms ' + tr2.body.chatRooms + ')');
 
+  // 오래된 사진 정리
+  const nowMs = Date.now(), oldAt = nowMs - 40 * 86400000, newAt = nowMs - 2 * 86400000;
+  await db().ref().update({
+    'chatMsgs/c1/pOld': { from: 'student', text: encryptOne(K, '옛 사진'), img: true, at: oldAt },
+    'chatMsgs/c1/pNew': { from: 'student', text: encryptOne(K, '새 사진'), img: true, at: newAt },
+    'chatImages/c1/pOld': 'data:image/jpeg;base64,AAAA', 'chatImages/c1/pNew': 'data:image/jpeg;base64,BBBB',
+  });
+  const nonMasterPurge = await call(adminApi, { action: 'chat-purge-images' }, newIp(), { authorization: 'Bearer ' + (await customToIdToken((await admin.auth().getUserByEmail('ufes0002@kst.com')).uid)) });
+  ok(nonMasterPurge.code === 403, '마스터가 아니면 사진 정리 불가');
+  const dry = (await asMaster({ action: 'chat-purge-images', days: 30 })).body;
+  ok(dry.dryRun === true && dry.photos === 1 && dry.removed === 0 && (await db().ref('chatImages/c1/pOld').once('value')).exists(), '미리보기: 30일 지난 사진 1장만 세고 지우지 않음');
+  const real = (await asMaster({ action: 'chat-purge-images', days: 30, dryRun: false })).body;
+  ok(real.removed === 1 && !(await db().ref('chatImages/c1/pOld').once('value')).exists() && (await db().ref('chatImages/c1/pNew').once('value')).exists(), '실제 정리: 오래된 사진만 지움, 최근 사진은 남음');
+  ok((await db().ref('chatMsgs/c1/pOld/text').once('value')).exists(), '대화 글은 그대로 남음');
+  const real2 = (await asMaster({ action: 'chat-purge-images', days: 30, dryRun: false })).body;
+  ok(real2.removed === 0 && real2.photos === 0, '다시 실행하면 할 일이 없음');
+  const clamp = (await asMaster({ action: 'chat-purge-images', days: 1 })).body;
+  ok(clamp.days === 7, '너무 짧은 기간(1일)은 7일로 보정');
+
   console.log('[13] 새 대화방 글 복호화 권한(/api/decrypt)');
   const decryptApi = require(h.BACKEND + '/api/decrypt');
   h.setNow(h.realNow());

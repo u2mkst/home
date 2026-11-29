@@ -700,6 +700,13 @@ body{background:#F2F4F6;color:#191F28}
                             <div id="chat-result" class="adm-meta" style="margin:12px 0; white-space:pre-wrap;"></div>
                             <div id="chatV2SwitchText" style="font-weight:700; margin:16px 0 12px;">스위치 상태 확인 중...</div>
                             <button id="chatV2SwitchBtn" class="btn-block btn-purple" onclick="toggleChatV2()">② 새 대화 켜기</button>
+                            <div style="height:1px;background:var(--border,#e5e8eb);margin:20px 0;"></div>
+                            <div style="font-weight:700;margin-bottom:8px;">🧹 오래된 사진 정리</div>
+                            <p class="panel-desc" style="margin-bottom:10px;">대화에 보낸 사진은 용량을 많이 차지해요. 보낸 지 <b>30일이 지난 사진만</b> 지우고 대화 글은 그대로 둬요(그 자리는 "사진을 볼 수 없어요"로 보여요).</p>
+                            <button class="btn-block btn-purple" onclick="purgeChatImages(true)">지울 사진이 몇 장인지 보기</button>
+                            <div style="height:8px;"></div>
+                            <button class="btn-block btn-red" onclick="purgeChatImages(false)">30일 지난 사진 지우기</button>
+                            <div id="chat-purge-result" class="adm-meta" style="margin-top:12px;"></div>
                         </div>
                     </section>
 
@@ -1725,6 +1732,16 @@ body{background:#F2F4F6;color:#191F28}
                 out.textContent = lines.join('\n');
             } catch (e) { out.textContent = '중단됨: ' + e.message + ' (다시 누르면 이어서 해요)'; }
             loadChatStatus();
+        }
+
+        async function purgeChatImages(dryRun) {
+            const out = document.getElementById('chat-purge-result');
+            if (!dryRun && !confirm('보낸 지 30일이 지난 대화 사진을 지울까요? 지운 사진은 되돌릴 수 없어요. (대화 글은 그대로 남아요)')) return;
+            out.textContent = dryRun ? '세는 중…' : '지우는 중…';
+            try {
+                const d = await adminApi('chat-purge-images', { days: 30, dryRun });
+                out.textContent = dryRun ? `30일이 지난 사진이 ${d.photos}장 있어요.` : `지웠어요 ✅ 사진 ${d.removed}장을 정리했어요.`;
+            } catch (e) { out.textContent = '실패: ' + e.message; }
         }
 
         function initChatV2Switch() {

@@ -464,6 +464,34 @@ async function chatMigrate(body) {
     return out;
 }
 
+
+// ---------- 오래된 대화 사진 정리 ----------
+// 사진은 Realtime Database에 글자(base64)로 저장돼 용량을 많이 차지한다. 보낸 지 N일이 지난 사진만 지우고
+// 대화 글은 그대로 둔다(화면에는 "사진을 볼 수 없어요"로 보인다). dryRun이면 지울 개수만 센다.
+async function chatPurgeImages(body) {
+    const days = Math.max(7, Math.min(365, parseInt(body.days, 10) || 30));
+    const dryRun = body.dryRun !== false;
+    const cutoff = Date.now() - days * 86400000;
+    const db = admin.database();
+    const metas = await db.ref("chatMeta").once("value");
+    const uids = []; metas.forEach((c) => { uids.push(c.key); });
+    let found = 0, removed = 0;
+    for (const uid of uids) {
+        const imgs = await db.ref(`chatMsgs/${uid}`).orderByChild("img").equalTo(true).once("value");
+        const old = [];
+        imgs.forEach((c) => { const v = c.val() || {}; if (typeof v.at === "number" && v.at < cutoff) old.push(c.key); });
+        if (!old.length) continue;
+        // 이미 지워진 사진은 세지 않도록 실제로 남아 있는 것만 센다.
+        const upd = {};
+        for (const id of old) {
+            const exists = (await db.ref(`chatImages/${uid}/${id}`).once("value")).exists();
+            if (exists) { found++; upd[`chatImages/${uid}/${id}`] = null; }
+        }
+        if (!dryRun && Object.keys(upd).length) { await db.ref().update(upd); removed += Object.keys(upd).length; }
+    }
+    return { days, dryRun, rooms: uids.length, photos: found, removed };
+}
+
 // ---------- 옛 학생 계정 보호 ----------
 // Firebase 비밀번호가 아직 "00"+PIN 그대로인 계정은 Firebase 로그인 주소를 직접 두드리는 대입에 노출돼 있다.
 // 이 버튼은 그런 계정을 서버 PIN 검증 방식으로 이전한다(한 번에 PER_CALL명씩, 화면이 남은 수가 0이 될 때까지 반복 호출).
@@ -527,6 +555,7 @@ async function adminPasswordSet(body) {
 const ACTIONS = {
     "chat-migrate-status": chatMigrateStatus,
     "chat-migrate": chatMigrate,
+    "chat-purge-images": chatPurgeImages,
     "teachers-list": teachersList,
     "teacher-rename": teacherRename,
     "admin-accounts": adminAccounts,
