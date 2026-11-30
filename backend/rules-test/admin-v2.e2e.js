@@ -126,22 +126,6 @@ const bundle = (f) => fs.readFileSync(path.join(FB, f), 'utf8');
   await db.ref('siteSettings/chatV2/enabled').set(true); await sleep(1500);
   ok(await page.isVisible('.kt-wrap'), '다시 켜면 새 대화로(여러 번 전환해도 안정)');
 
-  console.log('[7-2] 학원 소식(로그인 화면 카드) 올리기·지우기');
-  await page.click('#tlTabCast'); await sleep(400);
-  ok(await page.isVisible('#newsCard') && (await page.inputValue('#newsStart')) !== '' && (await page.inputValue('#newsEnd')) !== '', '방송 영역에 소식 카드가 있고 기간 기본값(오늘~일주일)이 채워짐');
-  await page.click('#newsCard button:has-text("소식 올리기")'); await sleep(300);
-  ok((await db.ref('academyNews').get()).numChildren() === 0, '내용이 비어 있으면 올라가지 않음');
-  await page.selectOption('#newsIconSel', '💐');
-  await page.fill('#newsTextInput', '김동진 선생님 결혼 축하드립니다!');
-  await page.click('#newsCard button:has-text("소식 올리기")'); await sleep(800);
-  const nv = Object.values((await db.ref('academyNews').get()).val() || {});
-  ok(nv.length === 1 && nv[0].text === '김동진 선생님 결혼 축하드립니다!' && nv[0].icon === '💐' && nv[0].endAt > nv[0].startAt && nv[0].startAt <= Date.now() && nv[0].endAt > Date.now(), '규칙을 통과해 저장되고, 오늘이 기간 안에 들어감');
-  ok((await page.textContent('#newsList')).includes('표시 중') && (await page.textContent('#newsList')).includes('결혼 축하'), '목록에 "표시 중"으로 보임');
-  ok((await page.inputValue('#newsTextInput')) === '', '올린 뒤 입력칸이 비워짐');
-  page.once('dialog', (d) => d.accept());
-  await page.click('#newsList button:has-text("삭제")'); await sleep(800);
-  ok((await db.ref('academyNews').get()).numChildren() === 0 && (await page.textContent('#newsList')).includes('올린 소식이 없어요'), '삭제하면 DB와 목록에서 사라짐');
-
   console.log('[8] 로그아웃');
   await page.evaluate(() => handleLogout()); await sleep(1500);
   ok(await page.isVisible('#tlStepPick') && !(await page.$('.kt-wrap')) && !(await page.evaluate(() => document.body.classList.contains('chat-v2'))), '로그아웃하면 새 대화 화면이 정리되고 로그인 화면으로');

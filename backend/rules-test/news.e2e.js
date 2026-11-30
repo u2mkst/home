@@ -78,6 +78,52 @@ const DAY = 86400000;
   await page.screenshot({ path: SHOT + '/news_3_phone.png' });
   ok(errs.length === 0, '페이지 오류 없음' + (errs.length ? ' → ' + errs[0] : ''));
 
+  console.log('[7] 마스터 페이지에서 올리고 지우기(선생님 페이지에는 없음)');
+  await db.ref('academyNews').remove();
+  const MASTER = 'OUcTOJNMDVXaMwouAqUluSvd2nH2';
+  const mtoken = await L.tokenFor(MASTER);
+  const mctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const mp = await mctx.newPage();
+  const merrs = []; mp.on('pageerror', (e) => merrs.push(String(e).slice(0, 160)));
+  await mp.route(/.*/, async (route) => {
+    const req = route.request(), u = req.url();
+    if (u.startsWith('http://localhost:8943') || u.startsWith('http://127.0.0.1')) return route.continue();
+    if (/firebase-app\.js/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: bundle('firebase-app-compat.js') + `\n;(function(){var _i=firebase.initializeApp;firebase.initializeApp=function(c){c=Object.assign({},c,{projectId:'demo-kst',databaseURL:'http://127.0.0.1:9199?ns=demo-kst-default-rtdb'});return _i.call(firebase,c);};})();` });
+    if (/firebase-auth\.js/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: bundle('firebase-auth-compat.js') + `\n;(function(){var _a=firebase.auth;firebase.auth=function(){var a=_a.apply(firebase,arguments);if(!a.__emu){a.useEmulator('http://127.0.0.1:9099',{disableWarnings:true});a.__emu=true;}return a;};for(var k in _a){firebase.auth[k]=_a[k];}})();` });
+    if (/firebase-database\.js/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: bundle('firebase-database-compat.js') });
+    if (u.includes('vercel.app')) {
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(u.endsWith('/api/student-login') ? { token: mtoken } : {}) });
+    }
+    if (/\.js(\?|$)/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
+    if (/\.css(\?|$)/.test(u)) return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' });
+  });
+  mp.on('dialog', (d) => d.accept());
+  await mp.goto('http://localhost:8943/master.html'); await sleep(1200);
+  await mp.fill('#admin-email', 'master@example.com'); await mp.fill('#admin-password', 'pw');
+  await mp.evaluate(() => handleAdminLogin()); await sleep(2500);
+  ok(await mp.isVisible('#admin-view'), '마스터로 로그인됨');
+  await mp.evaluate(() => switchSection('section-notice')); await sleep(500);
+  ok((await mp.inputValue('#news-start')) !== '' && (await mp.inputValue('#news-end')) !== '', '기간 기본값(오늘~일주일)이 채워짐');
+  await mp.evaluate(() => saveNews()); await sleep(400);
+  ok((await db.ref('academyNews').get()).numChildren() === 0, '내용이 비어 있으면 올라가지 않음');
+  await mp.selectOption('#news-icon', '💐'); await mp.fill('#news-text', '김동진 선생님 결혼 축하드립니다!');
+  await mp.evaluate(() => saveNews()); await sleep(900);
+  const nv = Object.values((await db.ref('academyNews').get()).val() || {});
+  ok(nv.length === 1 && nv[0].text === '김동진 선생님 결혼 축하드립니다!' && nv[0].icon === '💐' && nv[0].startAt <= Date.now() && nv[0].endAt > Date.now(), '규칙을 통과해 저장되고, 오늘이 기간 안에 들어감');
+  const listText = await mp.textContent('#news-list');
+  ok(listText.includes('표시 중') && listText.includes('결혼 축하'), '목록에 "표시 중"으로 보임');
+  ok((await mp.inputValue('#news-text')) === '', '올린 뒤 입력칸이 비워짐');
+  await sleep(800);
+  ok((await text()) === '김동진 선생님 결혼 축하드립니다!', '열려 있던 로그인 화면에도 바로 나타남');
+  await mp.click('#news-list button:has-text("삭제")'); await sleep(900);
+  ok((await db.ref('academyNews').get()).numChildren() === 0 && (await mp.textContent('#news-list')).includes('올린 소식이 없습니다'), '삭제하면 DB와 목록에서 사라짐');
+  await mp.screenshot({ path: SHOT + '/news_4_master.png' });
+  ok(!(await fs.promises.readFile(path.join(__dirname, '..', '..', 'admin.html'), 'utf8')).includes('academyNews'), '선생님 페이지(admin.html)에는 소식 올리기가 없음');
+  ok(merrs.filter((e) => !/CryptoJS|grecaptcha/.test(e)).length === 0, '마스터 페이지 오류 없음' + (merrs.length ? ' → ' + merrs[0] : ''));
+
   await browser.close(); server.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

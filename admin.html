@@ -554,22 +554,6 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                         <button class="btn-delete" onclick="clearData('reminder', 'reminderInput')">자막 방송 종료</button>
                     </div>
 
-                    <div class="card" id="newsCard">
-                        <h2>🎉 학원 소식 (로그인 화면)</h2>
-                        <p style="margin:0 0 12px;font-size:.9rem;color:var(--text-muted,#8B95A1);line-height:1.5;">축하할 일이나 안내를 <b>로그인 화면 위쪽 카드</b>로 보여 줘요. 정한 기간이 지나면 저절로 사라져요. 로그인 전에도 누구나 볼 수 있으니 학생 개인정보는 쓰지 마세요.</p>
-                        <div style="display:flex;gap:8px;margin-bottom:8px;">
-                            <select id="newsIconSel" aria-label="아이콘" style="width:84px;flex:none;margin:0;">
-                                <option>🎉</option><option>🎂</option><option>💐</option><option>🏆</option><option>📣</option><option>❤️</option><option>🎓</option><option>☀️</option>
-                            </select>
-                            <input type="text" id="newsTextInput" maxlength="120" placeholder="예) 김동진 선생님 결혼 축하드립니다!" style="margin:0;">
-                        </div>
-                        <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
-                            <input type="date" id="newsStart" aria-label="시작일" style="margin:0;"><span>~</span><input type="date" id="newsEnd" aria-label="종료일" style="margin:0;">
-                        </div>
-                        <button onclick="addNews()">소식 올리기</button>
-                        <div id="newsList" style="margin-top:14px;display:flex;flex-direction:column;gap:8px;"></div>
-                    </div>
-
                     <div class="card" style="background: transparent; border: none; box-shadow: none; padding: 0;">
                         <div class="reset-teacher-zone">
                             <button class="btn-reset-teacher" onclick="resetTeacherConfig()">담당 선생님 재선택</button>
@@ -1317,8 +1301,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
             { target: '#adminChatCard', title: '대화는 여기서 이어져요', text: '학생이 보낸 질문과 내 답장이 한 화면에 쌓여요. 글을 쓰고 [전송]만 누르면 돼요.' },
             { target: '#msgFabBtn', title: '새 메시지는 편지 버튼으로', text: '학생이 메시지를 보내면 이 버튼에 빨간 숫자가 떠요. 눌러서 한꺼번에 읽고 바로 답장할 수 있어요.' },
             { target: '#noticeCard', title: '공지는 태블릿 한가운데에', text: '내용을 쓰고 보내면 학생 태블릿 화면 중앙에 큰 팝업으로 떠요. 내용을 비우고 보내면 팝업이 닫혀요.' },
-            { target: '#reminderCard', title: '자막은 태블릿 아래쪽에', text: '짧은 안내를 화면 아래에 계속 띄워 둘 수 있어요. 끝나면 [자막 방송 종료]를 눌러요.' },
-            { target: '#newsCard', title: '축하할 일은 학원 소식으로', text: '결혼·생일·합격 같은 소식을 적고 보여 줄 기간을 정하면 학생 로그인 화면 위에 카드로 떠요. 기간이 지나면 저절로 사라져요.' }
+            { target: '#reminderCard', title: '자막은 태블릿 아래쪽에', text: '짧은 안내를 화면 아래에 계속 띄워 둘 수 있어요. 끝나면 [자막 방송 종료]를 눌러요.' }
         ];
         // 새 대화가 켜져 있으면 새 화면에 맞는 안내(v2)를 한 번 더 보여 준다.
         const ADMIN_GUIDE_STEPS_V2 = [
@@ -1326,7 +1309,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
             { target: '.kt-chips', title: '답장할 학생만 모아 보세요', text: '[안 읽음]은 아직 안 본 메시지, [답변 대기]는 학생이 마지막으로 말한 대화예요. 이름이나 아이디로 검색도 돼요.' },
             { target: '.kt-chatpane', title: '대화는 카톡처럼', text: '학생을 누르면 대화가 열려요. Enter로 보내고, 사진(문제 풀이)도 보낼 수 있어요. 학생이 읽으면 [읽음]이 떠요. ⚡를 누르면 자주 쓰는 답변을 한 번에 넣을 수 있어요.' },
             { target: '.kt-tools', title: '새 메시지는 소리로 알려 드려요', text: '창을 다른 화면 뒤에 두어도 소리와 탭 숫자로 알려 줘요. [바탕화면 알림 켜기]를 누르면 알림 창도 떠요. 창은 닫지 말고 최소화해 두세요.' },
-            { target: '#tlTabCast', title: '공지와 자막은 [방송] 탭에서', text: '학생 태블릿 화면 한가운데에 공지 팝업을 띄우거나, 아래쪽에 자막을 계속 보여 줄 수 있어요. 축하할 일은 [학원 소식]으로 로그인 화면에 올려 보세요.' }
+            { target: '#tlTabCast', title: '공지와 자막은 [방송] 탭에서', text: '학생 태블릿 화면 한가운데에 공지 팝업을 띄우거나, 아래쪽에 자막을 계속 보여 줄 수 있어요.' }
         ];
         const guideKey = () => (chatV2On ? 'kp_admin_guide_v2_' : 'kp_admin_guide_v1_') + (localStorage.getItem('admin_teacher') || '');
 
@@ -1416,50 +1399,6 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
             alert("전송을 중단했습니다.");
         }
 
-        // ---------- 🎉 학원 소식(로그인 화면 카드) ----------
-        function newsDateStr(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-        function newsParse(str, endOfDay) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || ''); if (!m) return NaN; return endOfDay ? new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59, 999).getTime() : new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0).getTime(); }
-        async function addNews() {
-            const text = document.getElementById('newsTextInput').value.trim();
-            const startAt = newsParse(document.getElementById('newsStart').value, false), endAt = newsParse(document.getElementById('newsEnd').value, true);
-            if (!text) { showAdminToast('소식 내용을 적어 주세요.'); return; }
-            if (isNaN(startAt) || isNaN(endAt)) { showAdminToast('보여 줄 기간(시작일·종료일)을 골라 주세요.'); return; }
-            if (endAt < startAt) { showAdminToast('종료일이 시작일보다 빨라요.'); return; }
-            try {
-                await database.ref('academyNews').push({ text, icon: document.getElementById('newsIconSel').value, startAt, endAt, createdAt: firebase.database.ServerValue.TIMESTAMP });
-                document.getElementById('newsTextInput').value = '';
-                showAdminToast('올렸어요. 로그인 화면에 바로 보여요.');
-            } catch (e) { showAdminToast('올리지 못했어요: ' + e.message); }
-        }
-        let newsListStarted = false;
-        function startNewsList() {
-            if (newsListStarted) return; newsListStarted = true;
-            const today = new Date(), week = new Date(); week.setDate(week.getDate() + 6);
-            const s = document.getElementById('newsStart'), e = document.getElementById('newsEnd');
-            if (!s.value) s.value = newsDateStr(today);
-            if (!e.value) e.value = newsDateStr(week);
-            database.ref('academyNews').limitToLast(50).on('value', (snap) => {
-                const box = document.getElementById('newsList'), now = Date.now(), rows = [];
-                snap.forEach((c) => { const v = c.val() || {}; if (typeof v.text === 'string') rows.push({ id: c.key, ...v }); });
-                rows.filter((r) => typeof r.endAt === 'number' && r.endAt < now - 30 * 86400000).forEach((r) => database.ref('academyNews/' + r.id).remove().catch(() => {}));
-                const shown = rows.filter((r) => !(typeof r.endAt === 'number' && r.endAt < now - 30 * 86400000)).reverse();
-                box.replaceChildren();
-                if (!shown.length) { const em = document.createElement('div'); em.style.cssText = 'color:#8B95A1;font-size:.9rem;'; em.textContent = '올린 소식이 없어요.'; box.appendChild(em); return; }
-                shown.forEach((r) => {
-                    const state = r.endAt < now ? '끝남' : (r.startAt > now ? '예정' : '표시 중');
-                    const row = document.createElement('div');
-                    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(0,75,191,.06);';
-                    const body = document.createElement('div'); body.style.cssText = 'flex:1;min-width:0;';
-                    const t = document.createElement('div'); t.style.cssText = 'font-weight:700;word-break:keep-all;overflow-wrap:anywhere;'; t.textContent = (r.icon || '') + ' ' + r.text;
-                    const m = document.createElement('div'); m.style.cssText = 'font-size:.82rem;color:#8B95A1;margin-top:2px;'; m.textContent = state + ' · ' + newsDateStr(new Date(r.startAt)) + ' ~ ' + newsDateStr(new Date(r.endAt));
-                    body.append(t, m);
-                    const del = document.createElement('button'); del.type = 'button'; del.className = 'btn-delete'; del.textContent = '삭제'; del.style.cssText = 'width:auto;margin:0;padding:8px 14px;flex:none;';
-                    del.addEventListener('click', () => { if (confirm('이 소식을 지울까요?')) database.ref('academyNews/' + r.id).remove(); });
-                    row.append(body, del); box.appendChild(row);
-                });
-            });
-        }
-
         function loadCurrentStatus() {
             database.ref('notice').once('value', async s => {
                 if(s.val()) document.getElementById('noticeInput').value = await decryptAES(s.val());
@@ -1467,7 +1406,6 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
             database.ref('reminder').once('value', s => { 
                 if(s.val()) document.getElementById('reminderInput').value = s.val(); 
             });
-            startNewsList();
         }
     </script>
 </body>

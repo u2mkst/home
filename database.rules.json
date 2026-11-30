@@ -230,7 +230,7 @@
     },
     "academyNews": {
       ".read": true,
-      ".write": "auth != null && (auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')",
+      ".write": "auth != null && auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2'",
       "$id": {
         ".validate": "newData.hasChildren(['text','startAt','endAt'])",
         "text": {

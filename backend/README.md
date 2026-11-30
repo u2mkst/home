@@ -46,11 +46,11 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 - 서비스 워커(`sw.js`)는 오프라인 안내 화면만 담당한다(푸시 알림 없음). 창을 닫은 상태의 알림이 필요하면 별도 단계(FCM)가 필요하다.
 
 ### 학원 소식(로그인 화면 카드)
-`academyNews/{id}` = `text`(1~120자) · `icon`(8자 이하) · `startAt`/`endAt`(ms, 끝 ≥ 시작) · `createdAt`. **읽기는 누구나(로그인 전 포함), 쓰기는 선생님(관리자)·마스터만.** 글은 화면에서 `textContent`로만 넣어 HTML이 실행되지 않는다. 게시 순서: `database.rules.json`을 먼저 게시해야 선생님 페이지에서 올릴 수 있다(안 올리면 "올리지 못했어요").
+`academyNews/{id}` = `text`(1~120자) · `icon`(8자 이하) · `startAt`/`endAt`(ms, 끝 ≥ 시작) · `createdAt`. **읽기는 누구나(로그인 전 포함), 쓰기는 마스터만**(선생님 페이지에는 올리는 화면이 없다). 올리는 곳: 마스터 페이지 → 공지 & 전광판 → 🎉 학원 소식. 글은 화면에서 `textContent`로만 넣어 HTML이 실행되지 않는다. 게시 순서: `database.rules.json`을 먼저 게시해야 마스터 페이지에서 올릴 수 있다(안 올리면 "올리지 못했어요").
 
 ### 검증
 - 규칙: `cd backend/rules-test && npm test`(101개) · `npm run test:auth`(이전·복호화·사진 정리 포함 96개) · `node backend/lib/chatMigration.test.js`(19개).
-- 화면 e2e(진짜 규칙 + Playwright): `npm run test:e2e`(학생 46 · 선생님 48 · 선생님 페이지 통합 41 · 학원 소식 12). 스크린샷은 `SHOT_DIR`(없으면 임시 폴더)에 저장.
+- 화면 e2e(진짜 규칙 + Playwright): `npm run test:e2e`(학생 46 · 선생님 48 · 선생님 페이지 통합 35 · 학원 소식(로그인 화면+마스터) 22). 스크린샷은 `SHOT_DIR`(없으면 임시 폴더)에 저장.
 
 ## 로그인 보안 (무차별 대입 방어)
 
