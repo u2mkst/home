@@ -177,6 +177,21 @@ const db = (env, uid) => env.authenticatedContext(uid).database();
   await t('로그인한 사용자는 스위치를 읽을 수 있음', () => assertSucceeds(db(env, 'stu1').ref('siteSettings/chatV2/enabled').get()));
   await t('스위치에는 true/false만 저장 가능', () => assertFails(db(env, MASTER).ref('siteSettings/chatV2/enabled').set('yes')));
 
+  console.log('[학원 소식] academyNews — 로그인 화면에 보이는 축하 소식');
+  await reset();
+  const news = (extra) => Object.assign({ text: '김동진 선생님 결혼 축하드립니다!', icon: '🎉', startAt: Date.now(), endAt: Date.now() + 86400000, createdAt: Date.now() }, extra || {});
+  await t('로그인 전(익명)에도 소식을 읽을 수 있음', () => assertSucceeds(env.unauthenticatedContext().database().ref('academyNews').get()));
+  await t('선생님(관리자)은 소식을 올릴 수 있음', () => assertSucceeds(db(env, ADMIN).ref('academyNews').push(news())));
+  await t('마스터도 소식을 올릴 수 있음', () => assertSucceeds(db(env, MASTER).ref('academyNews').push(news())));
+  await t('학생은 소식을 올릴 수 없음', () => assertFails(db(env, 'stu1').ref('academyNews').push(news())));
+  await t('로그인 안 한 사람은 소식을 올릴 수 없음', () => assertFails(env.unauthenticatedContext().database().ref('academyNews').push(news())));
+  await t('학생은 소식을 지울 수 없음', async () => { let id; await env.withSecurityRulesDisabled(async c => { id = Object.keys((await c.database().ref('academyNews').get()).val())[0]; }); await assertFails(db(env, 'stu1').ref('academyNews/' + id).remove()); await assertSucceeds(db(env, ADMIN).ref('academyNews/' + id).remove()); });
+  await t('글이 비어 있으면 막힘', () => assertFails(db(env, ADMIN).ref('academyNews').push(news({ text: '' }))));
+  await t('글이 120자를 넘으면 막힘', () => assertFails(db(env, ADMIN).ref('academyNews').push(news({ text: 'a'.repeat(121) }))));
+  await t('끝나는 날이 시작보다 빠르면 막힘', () => assertFails(db(env, ADMIN).ref('academyNews').push(news({ startAt: 2000, endAt: 1000 }))));
+  await t('정해지지 않은 필드를 붙이면 막힘', () => assertFails(db(env, ADMIN).ref('academyNews').push(news({ junk: 'x' }))));
+  await t('시작·끝 날짜가 없으면 막힘', () => assertFails(db(env, ADMIN).ref('academyNews').push({ text: '축하해요' })));
+
   await env.cleanup();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

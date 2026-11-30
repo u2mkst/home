@@ -228,6 +228,31 @@
         }
       }
     },
+    "academyNews": {
+      ".read": true,
+      ".write": "auth != null && (auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')",
+      "$id": {
+        ".validate": "newData.hasChildren(['text','startAt','endAt'])",
+        "text": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+        },
+        "icon": {
+          ".validate": "newData.isString() && newData.val().length <= 8"
+        },
+        "startAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "endAt": {
+          ".validate": "newData.isNumber() && newData.val() >= newData.parent().child('startAt').val()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "reminder": {
       ".read": "auth != null",
       ".write": "auth != null && (auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')"
