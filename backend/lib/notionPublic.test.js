@@ -137,9 +137,32 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         const client = makeClient({ exams: [{ id: "d1", name: "중2 중복 시험", grade: "중2", date: "2026-11-20" }], scores: { d1: flow } });
         const out = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
         const g = out.grades[0];
-        ok(g.ranking.map((r) => r.nickname + r.score).join() === "원숭이20,손19,제우스16,제우스16,별14", "다른 두 제우스는 남고 같은 학생의 중복만 빠짐: " + g.ranking.map((r) => r.nickname + r.score).join());
+        ok(g.ranking.map((r) => r.nickname + r.score).join() === "원숭이20,손19,제우스 ①16,제우스 ②16,별14", "다른 두 제우스는 남고(①②로 구분) 같은 학생의 중복만 빠짐: " + g.ranking.map((r) => r.nickname + r.score).join());
         ok(g.exam.participants === 5, "응시 인원은 중복 입력만 뺀 수: " + g.exam.participants);
         ok(g.ranking.map((r) => r.rank).join() === "1,2,3,3,5", "등수: " + g.ranking.map((r) => r.rank).join());
+    }
+
+    console.log("[같은 이름의 서로 다른 학생은 ①②로 구분]");
+    {
+        const r = (name, sid) => ({ name, studentPageId: sid });
+        ok(N.numberSameNames([r("제우스", "s1"), r("별", "s3"), r("제우스", "s2")]).join() === "제우스 ①,별,제우스 ②", "이름이 같은 두 학생: 순위 순으로 ①②, 겹치지 않는 이름은 그대로");
+        ok(N.numberSameNames([r("제우스", "s1"), r("제우스", "s1"), r("제우스", "s2")]).join() === "제우스 ①,제우스 ①,제우스 ②", "같은 학생이 두 줄이면 같은 번호");
+        ok(N.numberSameNames([r("손", "s1"), r("아", "s2")]).join() === "손,아", "겹치는 이름이 없으면 아무것도 붙이지 않음");
+        ok(N.numberSameNames([r("a", null), r("a", null)]).join() === "a ①,a ②", "학생 연결이 없으면 줄마다 다른 사람으로 봄");
+        const many = Array.from({ length: 22 }, (_, i) => r("동명", "s" + i));
+        const out = N.numberSameNames(many);
+        ok(out[0] === "동명 ①" && out[19] === "동명 ⑳" && out[20] === "동명 (21)", "20명을 넘으면 (21)처럼 숫자로");
+        const flow = [
+            { nick: "제우스", total: 22, wrong: 6, real: "김가" },
+            { nick: "제우스", total: 22, wrong: 6, real: "이나" },
+            { nick: "제우스", total: 22, wrong: 3, real: "박다" },
+            { nick: "손", total: 22, wrong: 2, real: "정마" },
+            { nick: "원숭이", total: 22, wrong: 1, real: "최라" },
+            { nick: "별", total: 22, wrong: 9, real: "한바" },
+        ];
+        const client = makeClient({ exams: [{ id: "n1", name: "중2 동명 시험", grade: "중2", date: "2026-11-20" }], scores: { n1: flow } });
+        const res = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
+        ok(res.grades[0].ranking.map((x) => x.nickname).join() === "원숭이,손,제우스 ①,제우스 ②,제우스 ③,별", "실제 흐름: 이름이 같은 세 학생에게 ①②③: " + res.grades[0].ranking.map((x) => x.nickname).join());
     }
 
     console.log("[학년 칸이 이름과 달라도 이름의 학년 탭으로]");

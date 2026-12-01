@@ -275,6 +275,24 @@ function dedupeEntries(entries) {
     });
 }
 
+// 화면에 나가는 순위 안에서 같은 이름을 쓰는 서로 다른 학생이 있으면 이름 뒤에 ①②…를 붙여 구분한다(순위가 높은 학생부터 ①).
+// 학생 구분은 노션 학생 페이지 기준이라, 같은 학생이 여러 줄이면 같은 번호를 쓰고, 이름이 겹치지 않는 학생에게는 아무것도 붙이지 않는다.
+function numberSameNames(rows) { // rows: [{ name, studentPageId }]
+    const groups = new Map(); // 이름 -> 순위 순으로 본 서로 다른 학생 키 목록
+    const keyOf = (r, i) => r.studentPageId || `#${i}`; // 학생 연결이 없으면 줄마다 다른 사람으로 본다
+    rows.forEach((r, i) => {
+        if (!groups.has(r.name)) groups.set(r.name, []);
+        const g = groups.get(r.name), k = keyOf(r, i);
+        if (!g.includes(k)) g.push(k);
+    });
+    return rows.map((r, i) => {
+        const g = groups.get(r.name);
+        if (g.length < 2 || r.name === ANONYMOUS_NICKNAME) return r.name; // 확인되지 않은 익명 이름은 번호를 붙이지 않는다
+        const n = g.indexOf(keyOf(r, i)) + 1;
+        return `${r.name} ${n <= 20 ? String.fromCharCode(0x2460 + n - 1) : `(${n})`}`;
+    });
+}
+
 // ---------- 학년별 최근 시험 순위 ----------
 async function getExamRankings(client, config = DEFAULTS, { now = new Date(), topN = TOP_N, minParticipants = MIN_PARTICIPANTS, maxAgeDays = MAX_EXAM_AGE_DAYS } = {}) {
     const [examsDb, scoresDb] = await Promise.all([
@@ -350,6 +368,7 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
     });
 
     const grades = rankings.map(({ grade, exam, entries, ranked }) => {
+        const shownNames = numberSameNames(ranked.map((e) => ({ name: displayName(e, titles, otherNames), studentPageId: e.studentPageId })));
         const rates = entries.map((e) => e.rate);
         return {
             grade,
@@ -361,9 +380,9 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
                 maxRate: Math.max(...rates),
                 minRate: Math.min(...rates),
             },
-            ranking: ranked.map((e) => ({
+            ranking: ranked.map((e, i) => ({
                 rank: e.rank,
-                nickname: displayName(e, titles, otherNames),
+                nickname: shownNames[i],
                 score: e.score,
                 total: e.total,
                 rate: e.rate,
@@ -389,6 +408,7 @@ module.exports = {
     gradeFromName,
     buildRanking,
     dedupeEntries,
+    numberSameNames,
     kstToday,
     getExamRankings,
     leaksRealName,
