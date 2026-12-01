@@ -261,6 +261,20 @@ function displayName(entry, titles, otherNames = []) {
     return entry.nickname;
 }
 
+// 한 시험에서 화면에 보이는 이름과 점수(맞은 수·총 문항)가 모두 같은 줄은 하나만 남긴다(노션에 같은 성적이 두 번 들어간 경우).
+// 이름만 같거나 점수만 같은 줄은 서로 다른 학생일 수 있어서 그대로 둔다. 이름을 확인하지 못해 익명으로 나가는 줄은 같은 사람인지 알 수 없어 합치지 않는다.
+function dedupeEntries(entries, nameOf) {
+    const seen = new Set();
+    return entries.filter((e) => {
+        const name = nameOf(e);
+        if (name === ANONYMOUS_NICKNAME) return true;
+        const key = `${normalizeForCompare(name)}|${e.score}|${e.total}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+}
+
 // ---------- 학년별 최근 시험 순위 ----------
 async function getExamRankings(client, config = DEFAULTS, { now = new Date(), topN = TOP_N, minParticipants = MIN_PARTICIPANTS, maxAgeDays = MAX_EXAM_AGE_DAYS } = {}) {
     const [examsDb, scoresDb] = await Promise.all([
@@ -324,11 +338,16 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
     }
 
     // 닉네임이 없거나 실명(본인·다른 학생)을 담은 경우 가린 이름으로 바꾼다.
-    const rankings = picked.map((p) => ({ ...p, ranked: buildRanking(p.entries, topN) }));
     // 닉네임이 다른 학생의 실명일 수도 있어서, 성적표에 나오는 모든 학생의 이름을 읽어 대조한다(요청 처리 중에만 쓰고 버린다).
     const rosterIds = scoresDb.rows.map((r) => relationIds(r.props[scoresDb.keys["학생이름"]])[0]);
-    const titles = await studentTitles(client, scoresDb.spaceId, [...rosterIds, ...rankings.flatMap((p) => p.ranked.map((e) => e.studentPageId))]);
+    const titles = await studentTitles(client, scoresDb.spaceId, [...rosterIds, ...picked.flatMap((p) => p.entries.map((e) => e.studentPageId))]);
     const otherNames = [...titles.values()].map((t) => normalizeForCompare(String(t).replace(/[(\[（].*?[)\]）]/g, ""))).filter((n) => n.length >= 3);
+
+    // 화면에 보이는 이름·점수가 모두 같은 중복 줄을 먼저 정리한 뒤 순위·참여 수·평균을 계산한다.
+    const rankings = picked.map((p) => {
+        const entries = dedupeEntries(p.entries, (e) => displayName(e, titles, otherNames));
+        return { ...p, entries, ranked: buildRanking(entries, topN) };
+    });
 
     const grades = rankings.map(({ grade, exam, entries, ranked }) => {
         const rates = entries.map((e) => e.rate);
@@ -369,6 +388,7 @@ module.exports = {
     computeResult,
     gradeFromName,
     buildRanking,
+    dedupeEntries,
     kstToday,
     getExamRankings,
     leaksRealName,
