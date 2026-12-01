@@ -104,6 +104,38 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         ok(N.buildRanking(tie, 10).length === 12, "10위에 걸린 동점자는 모두 포함: " + N.buildRanking(tie, 10).length);
     }
 
+    console.log("[시험 이름으로 학년 정하기]");
+    {
+        ok(N.gradeFromName("중1-2 내정중(2020) 기말 기출 유사", "중2") === "중1", "이름에 중1이 있으면 칸이 중2여도 중1");
+        ok(N.gradeFromName("중1-2 이매중(2022) 기말 기출 유사", "중2") === "중1", "뒤의 '-2'(학기) 때문에 2학년이 되지 않음");
+        ok(N.gradeFromName("중2-1 중간 가상", "중1") === "중2", "이름에 중2가 있으면 중2");
+        ok(N.gradeFromName("중2 2학기 기말", "") === "중2", "칸이 비어 있어도 이름으로 정함");
+        ok(N.gradeFromName("고1-2 기말", "중3") === "고1" && N.gradeFromName("고3 모의", "") === "고3", "고등 학년도 이름 우선");
+        ok(N.gradeFromName("중 3-1 중간", "중1") === "중3", "글자 사이 공백이 있어도 인식");
+        ok(N.gradeFromName("내정중(2020) 기말 기출", "중2") === "중2", "이름에 학년이 없으면 노션 칸의 값을 씀");
+        ok(N.gradeFromName("중1-2 기말 / 중2 범위 포함", "") === "중1", "이름에서 가장 먼저 나온 학년을 씀");
+        ok(N.gradeFromName("중12 특강", "중2") === "중2", "중12처럼 두 자리 숫자는 학년으로 읽지 않음");
+        ok(N.gradeFromName(null, "중2") === "중2" && N.gradeFromName("", "") === "", "이름이 비어 있어도 안전");
+    }
+
+    console.log("[학년 칸이 이름과 달라도 이름의 학년 탭으로]");
+    {
+        const five = (p) => [1, 2, 3, 4, 5].map((i) => ({ nick: p + i, total: 22, wrong: i, real: p + "실명" + i }));
+        const client = makeClient({
+            exams: [
+                { id: "m-a", name: "중1-2 내정중(2020) 기말 기출 유사", grade: "중1", date: "2026-11-10" },
+                { id: "m-b", name: "중1-2 이매중(2022) 기말 기출 유사", grade: "중2", date: "2026-11-23" }, // 칸이 잘못 중2
+                { id: "m-c", name: "중2-2 기말 기출 유사", grade: "중2", date: "2026-11-20" },
+            ],
+            scores: { "m-a": five("a"), "m-b": five("b"), "m-c": five("c") },
+        });
+        const out = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
+        const g1 = out.grades.find((g) => g.grade === "중1"), g2 = out.grades.find((g) => g.grade === "중2");
+        ok(out.grades.map((g) => g.grade).join() === "중1,중2", "탭은 중1·중2 두 개뿐: " + out.grades.map((g) => g.grade).join());
+        ok(g1 && g1.exam.name === "중1-2 이매중(2022) 기말 기출 유사", "중1 탭에는 이름에 중1이 든 가장 최근 시험: " + (g1 && g1.exam.name));
+        ok(g2 && g2.exam.name === "중2-2 기말 기출 유사", "'중1-2' 시험이 중2 탭에 끼지 않음: " + (g2 && g2.exam.name));
+    }
+
     console.log("[학년별 최근 시험 순위: 실제 흐름]");
     {
         const mid2Rows = [

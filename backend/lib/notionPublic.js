@@ -189,6 +189,14 @@ function buildRanking(entries, topN = TOP_N) {
     return ranked.filter((e) => e.rank <= cutoffRank);
 }
 
+// 시험 이름에 학년(중1·중2·중3·고1·고2·고3)이 들어 있으면 노션의 "학년" 칸보다 이름을 우선한다(칸을 잘못 적어도 탭이 어긋나지 않게).
+// "중1-2"의 뒤 숫자는 학기라서 학년이 되면 안 되므로, 학교급 글자 바로 뒤의 숫자 한 자리만 학년으로 읽고 이름에서 가장 먼저 나온 것을 쓴다.
+// 학교 이름의 "…중(2020)" 같은 글자는 뒤에 숫자가 바로 오지 않아 걸리지 않는다. 이름에서 못 찾으면 노션 칸의 값을 그대로 쓴다.
+function gradeFromName(name, fallback) {
+    const m = /(중|고)\s*([1-3])(?![0-9])/.exec(String(name == null ? "" : name));
+    return m ? m[1] + m[2] : fallback;
+}
+
 function gradeSortKey(g) {
     const i = GRADE_ORDER.indexOf(g);
     return i === -1 ? GRADE_ORDER.length : i;
@@ -265,8 +273,8 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
     const oldestDate = new Date(Date.parse(`${today}T00:00:00Z`) - maxAgeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const exams = new Map();
     for (const r of examsDb.rows) {
-        const grade = textOf(r.props[examsDb.keys["학년"]]).trim();
         const name = textOf(r.props[examsDb.keys["이름"]]).trim();
+        const grade = gradeFromName(name, textOf(r.props[examsDb.keys["학년"]]).trim());
         const date = dateOf(r.props[examsDb.keys["날짜"]]);
         if (!grade || !name || !date || date > today || date < oldestDate) continue; // 학년/날짜가 없거나, 아직 치르지 않았거나, 너무 오래된 시험은 제외
         exams.set(r.id, { id: r.id, grade, name, date });
@@ -359,6 +367,7 @@ module.exports = {
     cleanNickname,
     maskName,
     computeResult,
+    gradeFromName,
     buildRanking,
     kstToday,
     getExamRankings,
