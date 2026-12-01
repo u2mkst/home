@@ -265,6 +265,8 @@
         .footer-brand span { font-family: 'FlightSans', 'Paperlogy', sans-serif; font-weight: 700; }
         .footer-brand img { height: 12px; width: auto; vertical-align: middle; }
         .footer-copyright { font-family: 'FlightSans', sans-serif; font-size: var(--fs-2xs); color: var(--text-muted); letter-spacing: 0.5px; }
+        .footer-policy { display:flex; justify-content:center; gap:14px; margin-top:10px; font-size:12px; }
+        .footer-policy a, .agree-text a { color:var(--primary, #2563eb); text-decoration:underline; text-underline-offset:3px; }
 
         @keyframes cardFadeIn {
             from { opacity: 0; transform: translateY(20px) scale(0.97); }
@@ -814,7 +816,7 @@
     <div class="form-group">
         <label class="agree-container">
             <input type="checkbox" id="registerAgreement">
-            <span class="agree-text">위 이용약관 및 개인정보 보관에 동의합니다. (필수)</span>
+            <span class="agree-text"><a href="./terms.html" target="_blank" rel="noopener">이용약관</a> 및 <a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>에 동의합니다. (필수)</span>
         </label>
     </div>
 
@@ -853,6 +855,7 @@
         <div class="page-footer">
             <div class="footer-brand">K&amp;P 수학입시학원 <span>with</span> <img src="assets/logo-icon.png" alt="KST"></div>
             <div class="footer-copyright">© 2026 KST</div>
+            <div class="footer-policy"><a href="./terms.html">이용약관</a><a href="./privacy.html">개인정보 처리방침</a></div>
         </div>
     </div>
     </div>
