@@ -261,14 +261,14 @@ function displayName(entry, titles, otherNames = []) {
     return entry.nickname;
 }
 
-// 한 시험에서 화면에 보이는 이름과 점수(맞은 수·총 문항)가 모두 같은 줄은 하나만 남긴다(노션에 같은 성적이 두 번 들어간 경우).
-// 이름만 같거나 점수만 같은 줄은 서로 다른 학생일 수 있어서 그대로 둔다. 이름을 확인하지 못해 익명으로 나가는 줄은 같은 사람인지 알 수 없어 합치지 않는다.
-function dedupeEntries(entries, nameOf) {
+// 한 시험에서 **같은 학생(노션 학생 페이지가 같음)**의 성적이 같은 점수(맞은 수·총 문항)로 두 번 이상 들어 있으면 한 줄만 남긴다(노션에 같은 성적이 중복 입력된 경우).
+// 닉네임이 같아도 학생이 다르면 서로 다른 사람이므로 그대로 둔다(예: 닉네임이 같은 두 학생). 학생 연결이 없는 줄은 같은 사람인지 알 수 없어 합치지 않는다.
+// 같은 학생이라도 점수가 다르면(재응시 등) 그대로 둔다.
+function dedupeEntries(entries) {
     const seen = new Set();
     return entries.filter((e) => {
-        const name = nameOf(e);
-        if (name === ANONYMOUS_NICKNAME) return true;
-        const key = `${normalizeForCompare(name)}|${e.score}|${e.total}`;
+        if (!e.studentPageId) return true;
+        const key = `${e.studentPageId}|${e.score}|${e.total}`;
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
@@ -343,9 +343,9 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
     const titles = await studentTitles(client, scoresDb.spaceId, [...rosterIds, ...picked.flatMap((p) => p.entries.map((e) => e.studentPageId))]);
     const otherNames = [...titles.values()].map((t) => normalizeForCompare(String(t).replace(/[(\[（].*?[)\]）]/g, ""))).filter((n) => n.length >= 3);
 
-    // 화면에 보이는 이름·점수가 모두 같은 중복 줄을 먼저 정리한 뒤 순위·참여 수·평균을 계산한다.
+    // 같은 학생의 같은 점수 중복 줄을 먼저 정리한 뒤 순위·참여 수·평균을 계산한다.
     const rankings = picked.map((p) => {
-        const entries = dedupeEntries(p.entries, (e) => displayName(e, titles, otherNames));
+        const entries = dedupeEntries(p.entries);
         return { ...p, entries, ranked: buildRanking(entries, topN) };
     });
 

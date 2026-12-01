@@ -118,29 +118,28 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         ok(N.gradeFromName(null, "중2") === "중2" && N.gradeFromName("", "") === "", "이름이 비어 있어도 안전");
     }
 
-    console.log("[이름과 점수가 모두 같은 중복 줄은 한 줄만]");
+    console.log("[같은 학생의 같은 점수 중복 줄만 한 줄로]");
     {
-        const e = (nickname, score, total) => ({ nickname, score, total, rate: Math.round((score / total) * 1000) / 10, studentPageId: nickname });
-        const d = N.dedupeEntries([e("제우스", 16, 22), e("제우스", 16, 22), e("제우스", 15, 22), e("별", 16, 22), e("별", 16, 24)], (x) => x.nickname);
-        ok(d.length === 4, "이름·점수·총문항이 모두 같은 줄만 합침: " + d.map((x) => x.nickname + x.score + "/" + x.total).join());
-        ok(N.dedupeEntries([e("제우스", 16, 22), e("제우스", 15, 22)], (x) => x.nickname).length === 2, "이름만 같고 점수가 다르면 그대로 둠");
-        ok(N.dedupeEntries([e("제우스", 16, 22), e("별", 16, 22)], (x) => x.nickname).length === 2, "점수만 같고 이름이 다르면 그대로 둠");
-        const anon = N.dedupeEntries([e("a", 16, 22), e("b", 16, 22)], () => "익명");
-        ok(anon.length === 2, "이름을 확인하지 못한 익명 줄은 합치지 않음");
+        const e = (nickname, score, total, sid) => ({ nickname, score, total, rate: Math.round((score / total) * 1000) / 10, studentPageId: sid });
+        const d = N.dedupeEntries([e("제우스", 16, 22, "s1"), e("제우스", 16, 22, "s1"), e("제우스", 16, 22, "s2"), e("제우스", 15, 22, "s1"), e("제우스", 16, 24, "s1")]);
+        ok(d.length === 4 && d.filter((x) => x.studentPageId === "s1").length === 3, "같은 학생·같은 점수·같은 총문항만 합침: " + d.map((x) => x.studentPageId + ":" + x.score + "/" + x.total).join());
+        ok(N.dedupeEntries([e("제우스", 16, 22, "s1"), e("제우스", 16, 22, "s2")]).length === 2, "닉네임·점수가 같아도 학생이 다르면 둘 다 남김");
+        ok(N.dedupeEntries([e("제우스", 16, 22, "s1"), e("제우스", 15, 22, "s1")]).length === 2, "같은 학생이라도 점수가 다르면 둘 다 남김");
+        ok(N.dedupeEntries([e("a", 16, 22, null), e("a", 16, 22, null)]).length === 2, "학생 연결이 없는 줄은 합치지 않음");
         const flow = [
             { nick: "제우스", total: 22, wrong: 6, real: "김가" },
-            { nick: "제우스", total: 22, wrong: 6, real: "이나" },   // 다른 학생이어도 보이는 이름·점수가 같으면 한 줄
-            { nick: "제우스", total: 22, wrong: 7, real: "박다" },   // 점수가 달라 남김
-            { nick: "원숭이", total: 22, wrong: 2, real: "최라" },
+            { nick: "제우스", total: 22, wrong: 6, real: "이나" },   // 닉네임·점수가 같지만 다른 학생 → 둘 다 남김
             { nick: "손", total: 22, wrong: 3, real: "정마" },
-            { nick: "손", total: 22, wrong: 5, real: "한바" },
+            { nick: "손", total: 22, wrong: 3, real: "정마" },       // 같은 학생이 같은 점수로 두 번 입력 → 한 줄
+            { nick: "원숭이", total: 22, wrong: 2, real: "최라" },
+            { nick: "별", total: 22, wrong: 8, real: "한바" },
         ];
         const client = makeClient({ exams: [{ id: "d1", name: "중2 중복 시험", grade: "중2", date: "2026-11-20" }], scores: { d1: flow } });
         const out = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
         const g = out.grades[0];
-        ok(g.ranking.map((r) => r.nickname + r.score).join() === "원숭이20,손19,손17,제우스16,제우스15", "중복이 빠진 순위: " + g.ranking.map((r) => r.nickname + r.score).join());
-        ok(g.exam.participants === 5, "응시 인원도 중복을 뺀 수: " + g.exam.participants);
-        ok(g.ranking.map((r) => r.rank).join() === "1,2,3,4,5", "등수는 중복을 뺀 뒤 다시 매김: " + g.ranking.map((r) => r.rank).join());
+        ok(g.ranking.map((r) => r.nickname + r.score).join() === "원숭이20,손19,제우스16,제우스16,별14", "다른 두 제우스는 남고 같은 학생의 중복만 빠짐: " + g.ranking.map((r) => r.nickname + r.score).join());
+        ok(g.exam.participants === 5, "응시 인원은 중복 입력만 뺀 수: " + g.exam.participants);
+        ok(g.ranking.map((r) => r.rank).join() === "1,2,3,3,5", "등수: " + g.ranking.map((r) => r.rank).join());
     }
 
     console.log("[학년 칸이 이름과 달라도 이름의 학년 탭으로]");
