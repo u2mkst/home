@@ -3094,6 +3094,23 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     }
     setInterval(updateClock, 1000);
 
+    // 🔧 태블릿에 있는 중에 관리 화면(kst.html → 관리자/마스터)으로 바로 가기 위한 숨은 동작.
+    // 로그인 화면(login.html)의 로고 5번 누르기와 같은 방식 — 시계를 1.5초 안에 5번 누르면 이동한다.
+    (function () {
+        const clockEl = document.getElementById('timeText');
+        if (!clockEl) return;
+        let clickCount = 0, clickTimeout;
+        clockEl.addEventListener('click', function () {
+            clickCount++;
+            clearTimeout(clickTimeout);
+            clickTimeout = setTimeout(() => { clickCount = 0; }, 1500);
+            if (clickCount === 5) {
+                clickCount = 0;
+                window.location.href = './kst.html';
+            }
+        });
+    })();
+
     // 🎓 중·고등학생 한정 — 시험 기간에는 화이팅 메시지, 그 주 시험이 끝난 날엔 수고했다는
     // 메시지를 한 번씩 띄운다. NEIS 학사일정은 여러 날짜의 시험을 같은 이름으로 각각의
     // 행(row)으로 내려주므로, 이름별로 날짜를 모아 [최초일~최종일]을 그 시험의 기간으로 본다.
