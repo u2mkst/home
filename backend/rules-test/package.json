@@ -7,11 +7,11 @@
     "test": "firebase emulators:exec --only database --project demo-kst \"node rules.test.js\"",
     "test:auth": "firebase emulators:exec --only auth,database --project demo-kst \"node auth.test.js\"",
     "abuse": "firebase emulators:exec --only database --project demo-kst \"node abuse-baseline.test.js\"",
-    "test:e2e:chat-student": "cd ../.. && cp database.rules.json backend/rules-test/database.rules.json && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/chat-student.e2e.js\"",
-    "test:e2e:chat-teacher": "cd ../.. && cp database.rules.json backend/rules-test/database.rules.json && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/chat-teacher.e2e.js\"",
-    "test:e2e:admin-v2": "cd ../.. && cp database.rules.json backend/rules-test/database.rules.json && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/admin-v2.e2e.js\"",
+    "test:e2e:chat-student": "cd ../.. && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/chat-student.e2e.js\"",
+    "test:e2e:chat-teacher": "cd ../.. && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/chat-teacher.e2e.js\"",
+    "test:e2e:admin-v2": "cd ../.. && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/admin-v2.e2e.js\"",
     "test:e2e": "npm run test:e2e:chat-student && npm run test:e2e:chat-teacher && npm run test:e2e:admin-v2 && npm run test:e2e:news",
-    "test:e2e:news": "cd ../.. && cp database.rules.json backend/rules-test/database.rules.json && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/news.e2e.js\""
+    "test:e2e:news": "cd ../.. && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/news.e2e.js\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^3.0.0",

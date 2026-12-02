@@ -3,7 +3,9 @@
 const fs = require('fs');
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
 const path = require('path');
-const RULES = process.env.RULES_FILE || path.join(__dirname, '..', '..', 'database.rules.json');
+// 규칙 파일은 저장소에서 삭제됐다(소유자가 공개 저장소에서 내림). RULES_FILE로 지정하거나, 이 폴더의 git 무시 사본(database.rules.json)을 둔다.
+const RULES = [process.env.RULES_FILE, path.join(__dirname, '..', '..', 'database.rules.json'), path.join(__dirname, 'database.rules.json')].find((f) => f && fs.existsSync(f));
+if (!RULES) { console.error('규칙 파일을 찾을 수 없습니다. Firebase 콘솔에서 복사해 backend/rules-test/database.rules.json 으로 저장하거나 RULES_FILE=경로 로 지정하세요.'); process.exit(2); }
 const ADMIN = '9temrm7WfSXRKo5v5jJiz65t8yF2', MASTER = 'OUcTOJNMDVXaMwouAqUluSvd2nH2';
 const TS = { '.sv': 'timestamp' };
 let pass = 0, fail = 0;
