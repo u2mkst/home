@@ -12,12 +12,18 @@ const { ADMIN_UIDS } = require("../lib/adminUids");
 // ownerUid가 호출자 본인이 아닐 때, 그 값이 정말 "이름" 필드인지 실제 DB를 조회해
 // 확인한다. 클라이언트가 보낸 값을 그대로 믿으면 phone/mathflatPw 같은 다른 필드를
 // "이름"이라고 속여서 복호화시킬 수 있기 때문에, 서버가 직접 대조한다.
+// 이름 칸은 두 곳이다: ① students/{uid}/name(본인 기록) ② public_students/{uid}/name(랭킹용 공개 사본, 랭킹 화면이 실제로 보내는 값).
+// 암호화할 때마다 암호문이 달라서, 학생이 프로필을 저장하면 ①만 새 암호문이 되고 ②는 그대로라 둘이 어긋난다 —
+// ①하고만 비교하면 랭킹 이름이 전부 빈 값("학생")으로 떨어졌다. ②는 관리자·서버만 쓸 수 있는 노드(규칙)라 학생이 값을 심을 수 없다.
 async function isVerifiedOtherStudentName(ownerUid, cipherText) {
     if (!ownerUid || !cipherText) return false;
     try {
-        const snap = await admin.database().ref(`students/${ownerUid}/name`).get();
-        const actual = snap.val();
-        return typeof actual === "string" && actual === cipherText;
+        const db = admin.database();
+        const [priv, pub] = await Promise.all([
+            db.ref(`students/${ownerUid}/name`).get(),
+            db.ref(`public_students/${ownerUid}/name`).get(),
+        ]);
+        return [priv.val(), pub.val()].some((actual) => typeof actual === "string" && actual === cipherText);
     } catch (e) {
         return false;
     }

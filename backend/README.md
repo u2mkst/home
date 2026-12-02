@@ -49,7 +49,7 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 `academyNews/{id}` = `text`(1~120자) · `icon`(8자 이하) · `startAt`/`endAt`(ms, 끝 ≥ 시작) · `createdAt`. **읽기는 누구나(로그인 전 포함), 쓰기는 마스터만**(선생님 페이지에는 올리는 화면이 없다). 올리는 곳: 마스터 페이지 → 공지 & 전광판 → 🎉 학원 소식. 글은 화면에서 `textContent`로만 넣어 HTML이 실행되지 않는다. 게시 순서: `database.rules.json`을 먼저 게시해야 마스터 페이지에서 올릴 수 있다(안 올리면 "올리지 못했어요").
 
 ### 검증
-- 규칙: `cd backend/rules-test && npm test`(110개) · `npm run test:auth`(이전·복호화·사진 정리·토큰 폐기 포함 103개) · `node backend/lib/chatMigration.test.js`(19개).
+- 규칙: `cd backend/rules-test && npm test`(110개) · `npm run test:auth`(이전·복호화·사진 정리·토큰 폐기·랭킹 이름 포함 110개) · `node backend/lib/chatMigration.test.js`(19개).
 - 화면 e2e(진짜 규칙 + Playwright): `npm run test:e2e`(학생 46 · 선생님 48 · 선생님 페이지 통합 35 · 학원 소식(로그인 화면+마스터) 22). 스크린샷은 `SHOT_DIR`(없으면 임시 폴더)에 저장.
 
 ## 로그인 보안 (무차별 대입 방어)
@@ -78,6 +78,8 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 - `students/{uid}`: 학생이 자기 프로필에 **아무 이름의 칸이든, 아무리 큰 값이든** 쓸 수 있었다(모양 검사 없음). 이제 학생 화면이 실제로 쓰는 칸(이름·전화·담당·학교·학년·반·매쓰플랫·진급연도·다크모드 등)만, 칸마다 500자 이하·문자/숫자/참거짓만 허용한다. 목록에 없는 칸은 선생님(관리자)·마스터만 쓸 수 있고(서버는 규칙과 무관), 서버가 넣은 칸(`joinedAt` 등)은 학생이 못 바꾼다. 새 칸을 학생 화면에서 쓰게 되면 `database.rules.json`의 `students/$uid`에 추가해야 한다.
 - 마스터 API(`/api/admin`)와 계정 변경 API(`/api/account`): 계정을 정지하거나 로그인 정보를 폐기해도 **이미 발급된 토큰(최대 1시간)이 계속 통하던** 문제 → `requireAuth(req, { checkRevoked: true })`로 즉시 거부. 호출이 잦은 암복호화 API에는 켜지 않는다(조회 비용). PIN 변경은 10분에 10번으로 제한.
 - `backend/package-lock.json` 추가(설치 버전 고정, `npm audit` 가능).
+
+**랭킹 이름이 전부 "학생"으로 뜨던 문제(2026-12)**: 랭킹 화면은 `public_students/{uid}/name`(공개 사본)의 암호문을 서버(`/api/decrypt`)에 보내 푸는데, 서버는 그 값이 `students/{uid}/name`과 글자 그대로 같을 때만 풀어 줬다. 이름은 암호화할 때마다 암호문이 달라서, 학생이 프로필을 저장하면 `students` 쪽만 새 암호문이 되고 `public_students`는 그대로라 둘이 어긋났고, 서버가 거부하면 화면이 "학생"으로 대체했다. 이제 서버는 두 곳 중 어느 쪽과 같아도 "그 학생의 이름"으로 인정한다(`public_students`는 관리자·서버만 쓸 수 있어 학생이 값을 심을 수 없음). 그래도 `public_students` 기록 자체가 없는 학생은 "학생"으로 뜨므로 마스터 → 학생 관리의 **이름 동기화 점검·수정**으로 맞춘다.
 
 **점검했고 문제 없던 것**
 - 화면의 `innerHTML`: 사용자 글이 들어가는 곳은 모두 `escapeHTML`/`textContent`를 거침. 숫자만 들어가는 곳은 `typeof number` 확인.

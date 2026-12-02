@@ -319,5 +319,30 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   ok((await call(adminApi, { action: 'chat-migrate-status' }, newIp(), { authorization: 'Bearer ' + mtok })).code === 401, '마스터 로그인 정보를 폐기하면 이전 토큰으로 관리자 API 불가');
   ok((await call(adminApi, { action: 'chat-migrate-status' }, newIp(), { authorization: 'Bearer ' + (await customToIdToken(MASTER_UID)) })).code === 200, '새로 로그인한 마스터 토큰은 정상');
 
+  console.log('[15] 랭킹 이름 복호화: 프로필을 다시 저장해 암호문이 달라져도 "학생"으로 떨어지지 않음');
+  const suR = await admin.auth().createUser({ email: 'ufesn1@kst.com', password: 'Zx9!qA' }), suV = await admin.auth().createUser({ email: 'ufesn2@kst.com', password: 'Zx9!qA' });
+  const tokV = await customToIdToken(suV.uid);                       // V = 랭킹을 보는 다른 학생
+  const nameC1 = encryptOne(K, '김철수'), nameC2 = encryptOne(K, '김철수');   // 같은 이름이어도 암호화할 때마다 암호문이 다르다
+  ok(nameC1 !== nameC2, '(전제) 같은 이름도 암호화할 때마다 암호문이 달라짐');
+  await db().ref().update({
+    [`students/${suR.uid}`]: { name: nameC1, phone: encryptOne(K, '1234'), teacher: '김동진' },
+    [`public_students/${suR.uid}`]: { name: nameC1, schoolName: '가상중', teacher: '김동진' },
+  });
+  let rk = await dec(tokV, [{ text: nameC1, ownerUid: suR.uid }]);
+  ok(rk.body.results[0] === '김철수', '평소: 다른 학생의 랭킹 이름이 복호화됨');
+  await db().ref(`students/${suR.uid}/name`).set(nameC2);           // R이 프로필을 저장 → students 쪽 이름만 새로 암호화됨(public_students는 그대로)
+  rk = await dec(tokV, [{ text: nameC1, ownerUid: suR.uid }]);
+  ok(rk.body.results[0] === '김철수', '프로필을 다시 저장해 students 암호문이 달라져도 랭킹 이름이 복호화됨(이전에는 빈 값 → "학생")');
+  rk = await dec(tokV, [{ text: nameC2, ownerUid: suR.uid }]);
+  ok(rk.body.results[0] === '김철수', '본인 프로필 쪽 최신 암호문도 여전히 복호화됨');
+  const phoneC = (await db().ref(`students/${suR.uid}/phone`).get()).val();
+  rk = await dec(tokV, [{ text: phoneC, ownerUid: suR.uid }]);
+  ok(rk.body.results[0] === '', '이름이 아닌 칸(전화번호 PIN)은 다른 학생이 풀 수 없음');
+  rk = await dec(tokV, [{ text: encryptOne(K, '임의의 글'), ownerUid: suR.uid }]);
+  ok(rk.body.results[0] === '', '그 학생의 이름이 아닌 임의의 암호문은 풀 수 없음');
+  await db().ref(`public_students/${suR.uid}`).remove();
+  rk = await dec(tokV, [{ text: nameC1, ownerUid: suR.uid }]);
+  ok(rk.body.results[0] === '', '공개 이름 기록이 없으면 낡은 암호문은 풀리지 않음(최신 students 쪽과만 일치할 때 허용)');
+
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
