@@ -298,5 +298,26 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   rr2 = await dec(adminTok, [{ text: cB1, ownerUid: null }, { text: cA1, ownerUid: null }]);
   ok(rr2.body.results.join('|') === 'B의 비밀 질문|3번 모르겠어요', '선생님(관리자)은 모든 학생 글을 복호화');
 
+  console.log('[14] 정지·폐기된 계정의 이미 발급된 토큰은 민감한 API에서 즉시 거부');
+  const accountApi = require(h.BACKEND + '/api/account');
+  const suC = await admin.auth().createUser({ email: 'ufesr1@kst.com', password: 'Zx9!qA' });
+  const tokC = await customToIdToken(suC.uid);
+  const setPinC = (t) => call(accountApi, { action: 'set-pin', pin: '4321' }, newIp(), { authorization: 'Bearer ' + t });
+  ok((await setPinC(tokC)).code === 200, '정상 계정의 토큰은 PIN 변경이 됨');
+  await new Promise((r) => setTimeout(r, 1500));   // 토큰 발급 시각(초 단위)보다 뒤에 폐기해야 구분된다
+  await admin.auth().revokeRefreshTokens(suC.uid);
+  const afterRevoke = await setPinC(tokC);
+  ok(afterRevoke.code === 401, '로그인 정보를 폐기한 뒤에는 이미 받은 토큰이 거부됨(' + afterRevoke.code + ')');
+  const tokC2 = await customToIdToken(suC.uid);
+  ok((await setPinC(tokC2)).code === 200, '폐기 뒤에 새로 로그인한 토큰은 정상');
+  await admin.auth().updateUser(suC.uid, { disabled: true });
+  ok((await setPinC(tokC2)).code === 401, '정지(disabled)된 계정의 토큰도 거부됨');
+  const mtok = await customToIdToken(MASTER_UID);
+  ok((await call(adminApi, { action: 'chat-migrate-status' }, newIp(), { authorization: 'Bearer ' + mtok })).code === 200, '마스터 토큰은 관리자 API 사용 가능');
+  await new Promise((r) => setTimeout(r, 1500));
+  await admin.auth().revokeRefreshTokens(MASTER_UID);
+  ok((await call(adminApi, { action: 'chat-migrate-status' }, newIp(), { authorization: 'Bearer ' + mtok })).code === 401, '마스터 로그인 정보를 폐기하면 이전 토큰으로 관리자 API 불가');
+  ok((await call(adminApi, { action: 'chat-migrate-status' }, newIp(), { authorization: 'Bearer ' + (await customToIdToken(MASTER_UID)) })).code === 200, '새로 로그인한 마스터 토큰은 정상');
+
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

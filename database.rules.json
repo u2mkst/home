@@ -8,7 +8,70 @@
       ],
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && ((auth.uid === $uid && data.exists() && newData.exists()) || auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')"
+        ".write": "auth != null && ((auth.uid === $uid && data.exists() && newData.exists()) || auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')",
+        "name": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "phone": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "studentPhone": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "mathflatId": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "mathflatPw": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "mathflatIdConfirmed": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "mathflatIdSnoozed": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "gradePromotionYear": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "mathGradeCode": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "u2mId": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "schoolName": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "schoolCode": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "schoolOfficeCode": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "schoolLevel": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "schoolClassNum": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "class": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "className": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "grade": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "teacher": {
+          ".validate": "(newData.isString() && newData.val().length <= 500) || newData.isNumber() || newData.isBoolean()"
+        },
+        "darkMode": {
+          ".validate": "newData.isBoolean()"
+        },
+        "$other": {
+          ".validate": "auth != null && (auth.uid === '9temrm7WfSXRKo5v5jJiz65t8yF2' || auth.uid === 'OUcTOJNMDVXaMwouAqUluSvd2nH2')"
+        }
       }
     },
     "public_students": {

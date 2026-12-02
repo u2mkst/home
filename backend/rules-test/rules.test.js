@@ -192,6 +192,53 @@ const db = (env, uid) => env.authenticatedContext(uid).database();
   await t('정해지지 않은 필드를 붙이면 막힘', () => assertFails(db(env, MASTER).ref('academyNews').push(news({ junk: 'x' }))));
   await t('시작·끝 날짜가 없으면 막힘', () => assertFails(db(env, MASTER).ref('academyNews').push({ text: '축하해요' })));
 
+  console.log('[학생 프로필] students/{uid} — 학생이 쓸 수 있는 칸·크기 제한');
+  const profile = { name: 'ENC_NAME', phone: 'ENC_PHONE', teacher: '김동진', schoolName: '가상중', grade: '중2', u2mId: 'ufes1', createdAt: 1700000000000, authMode: 'server' };
+  await reset({ 'students/stu1': profile, 'students/stu2': profile });
+  const me = db(env, 'stu1');
+  await t('실제 화면이 쓰는 값은 그대로 저장됨(다크모드·학년·매쓰플랫·진급·학교·반)', async () => {
+    await assertSucceeds(me.ref('students/stu1').update({ darkMode: true }));
+    await assertSucceeds(me.ref('students/stu1').update({ mathGradeCode: 'M2' }));
+    await assertSucceeds(me.ref('students/stu1').update({ mathflatId: 'ENC1', mathflatPw: 'ENC2', studentPhone: 'ENC1' }));
+    await assertSucceeds(me.ref('students/stu1').update({ studentPhone: 'ENC3', mathflatId: '01012345678', mathflatIdConfirmed: '01012345678', mathflatIdSnoozed: null }));
+    await assertSucceeds(me.ref('students/stu1').update({ name: 'ENC_NEW', schoolName: '새중', schoolCode: 'B123', schoolOfficeCode: 'J10', schoolLevel: '중학교', schoolClassNum: 3, class: '3반', className: '3반', grade: '중3', teacher: '이주희', phone: 'ENC_P2' }));
+    await assertSucceeds(me.ref('students/stu1').update({ gradePromotionYear: 2026, u2mId: 'ufes9' }));
+    await assertSucceeds(me.ref('students/stu1/mathflatIdSnoozed').set('1234'));
+  });
+  await t('프로필에 없는 칸을 새로 만들 수 없음(isAdmin·role 등)', async () => {
+    await assertFails(me.ref('students/stu1').update({ isAdmin: true }));
+    await assertFails(me.ref('students/stu1').update({ role: 'admin' }));
+    await assertFails(me.ref('students/stu1/points').set(99999));
+    await assertFails(me.ref('students/stu1').update({ darkMode: true, hacked: 'x' }));
+  });
+  await t('칸 하나에 거대한 값을 넣을 수 없음(500자 초과)', async () => {
+    await assertFails(me.ref('students/stu1').update({ name: 'a'.repeat(501) }));
+    await assertFails(me.ref('students/stu1/mathflatPw').set('b'.repeat(100000)));
+    await assertSucceeds(me.ref('students/stu1/name').set('c'.repeat(500)));
+  });
+  await t('칸에 객체·배열을 통째로 넣을 수 없음', async () => {
+    await assertFails(me.ref('students/stu1').update({ name: { a: 1 } }));
+    await assertFails(me.ref('students/stu1').update({ teacher: ['김동진'] }));
+  });
+  await t('다크모드는 true/false만', () => assertFails(me.ref('students/stu1').update({ darkMode: 'yes' })));
+  await t('남의 프로필은 읽지도 쓰지도 못함', async () => {
+    await assertFails(me.ref('students/stu2/teacher').set('내가바꿈'));
+    await assertFails(me.ref('students/stu2').get());
+    await assertFails(db(env, 'stu2').ref('students').get());
+  });
+  await t('프로필 전체를 지우거나, 없는 프로필을 만들 수 없음', async () => {
+    await assertFails(me.ref('students/stu1').remove());
+    await assertFails(db(env, 'stuNew').ref('students/stuNew').set({ name: 'x' }));
+  });
+  await t('선생님(관리자)·마스터는 목록에 없는 칸도 쓸 수 있음(서버·관리 기능용)', async () => {
+    await assertSucceeds(db(env, ADMIN).ref('students/stu1/legacyAuth').set(true));
+    await assertSucceeds(db(env, MASTER).ref('students/stu1').update({ note: '메모', teacher: '김광수' }));
+  });
+  await t('학생은 칸을 바꿔도 서버가 넣은 칸(createdAt 등)은 건드리지 못함', async () => {
+    await assertFails(me.ref('students/stu1/createdAt').set(1));
+    await assertFails(me.ref('students/stu1/authMode').set('legacy'));
+  });
+
   await env.cleanup();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

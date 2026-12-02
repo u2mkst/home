@@ -4,7 +4,7 @@ const { encryptOne } = require("../lib/aes");
 const { ADMIN_UIDS } = require("../lib/adminUids");
 const { hashPin, verifyPin, isValidPin } = require("../lib/pin");
 const { purgeStudentData } = require("../lib/purge");
-const { normalizeLoginId, beginAttempt, clearLockout } = require("../lib/guard");
+const { normalizeLoginId, beginAttempt, clearLockout, rejectIfUserRateLimited } = require("../lib/guard");
 
 // 로그인한 학생 본인의 계정 관리(PIN 변경 / 회원 탈퇴).
 // ※ Vercel 무료(Hobby) 플랜은 서버 함수를 12개까지만 배포할 수 있어서 한 파일로 묶었다.
@@ -60,10 +60,13 @@ module.exports = async (req, res) => {
     if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
     try {
-        const decoded = await requireAuth(req);
+        // 정지·폐기된 계정의 이미 발급된 토큰으로는 PIN 변경·탈퇴를 못 하게 폐기 여부까지 확인한다.
+        const decoded = await requireAuth(req, { checkRevoked: true });
         if (ADMIN_UIDS.has(decoded.uid)) return res.status(403).json({ error: "forbidden" });
 
         const body = req.body || {};
+        // PIN 변경은 정상적으로는 몇 번 쓰지 않으므로 10분에 10번까지만(탈퇴는 PIN 잠금이 따로 있다).
+        if (body.action === "set-pin" && await rejectIfUserRateLimited(res, decoded.uid, "set-pin", 10, 10 * 60 * 1000)) return;
         if (body.action === "set-pin") return await setPin(decoded, body, res);
         if (body.action === "delete") return await deleteAccount(decoded, body, res);
         return res.status(400).json({ error: "bad_action" });

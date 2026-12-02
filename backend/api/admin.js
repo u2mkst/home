@@ -585,7 +585,7 @@ module.exports = async (req, res) => {
     if (applyCors(req, res)) return;
     if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
     try {
-        const decoded = await requireAuth(req);
+        const decoded = await requireAuth(req, { checkRevoked: true });
         if (!MASTER_UIDS.has(decoded.uid)) return res.status(403).json({ error: "forbidden" });
         const body = req.body || {};
         const fn = Object.prototype.hasOwnProperty.call(ACTIONS, body.action) ? ACTIONS[body.action] : null;

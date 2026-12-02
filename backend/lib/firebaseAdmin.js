@@ -12,7 +12,9 @@ if (!admin.apps.length) {
 
 // Verifies the "Authorization: Bearer <idToken>" header. Throws if missing
 // or invalid; callers should catch and respond 401.
-async function requireAuth(req) {
+// checkRevoked: 계정을 정지·삭제했거나 로그인 정보를 폐기(revokeRefreshTokens)한 경우, 이미 발급된 토큰(최대 1시간 유효)도
+// 즉시 거부한다. Firebase Auth를 한 번 더 조회하므로 호출이 잦은 API(암복호화 등)에는 쓰지 않고, 마스터·계정 변경 같은 민감한 API에만 켠다.
+async function requireAuth(req, { checkRevoked = false } = {}) {
     const header = req.headers.authorization || "";
     const token = header.startsWith("Bearer ") ? header.slice(7) : null;
     if (!token) {
@@ -21,7 +23,7 @@ async function requireAuth(req) {
         throw err;
     }
     try {
-        return await admin.auth().verifyIdToken(token);
+        return await admin.auth().verifyIdToken(token, checkRevoked);
     } catch (e) {
         const err = new Error("Invalid or expired token");
         err.statusCode = 401;
