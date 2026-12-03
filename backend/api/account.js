@@ -63,7 +63,7 @@ module.exports = async (req, res) => {
     try {
         const body = req.body || {};
         // 동의 전 사용자도 동의 상태 확인·동의 저장 액션만 수행할 수 있다.
-        const isConsentAction = body.action === "consent-status" || body.action === "consent-accept";
+        const isConsentAction = body.action === "consent-status" || body.action === "consent-accept" || body.action === "delete";
         const decoded = await requireAuth(req, { checkRevoked: true, allowUnconsented: isConsentAction });
         if (ADMIN_UIDS.has(decoded.uid)) {
             if (body.action === "consent-status") return res.status(200).json({ required: false, admin: true });
