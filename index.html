@@ -1977,7 +1977,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 // 동의 확인이 끝나기 전에는 학생 데이터 조회나 서비스 기능을 초기화하지 않는다.
                 try {
                     const token = await getIdToken();
-                    const consentRes = await fetch(`${BACKEND_URL}/api/consent`, { headers: { Authorization: `Bearer ${token}` } });
+                    const consentRes = await fetch(`${BACKEND_URL}/api/account`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ action: "consent-status" }) });
                     if (!consentRes.ok) throw new Error("consent_check_failed");
                     const consentState = await consentRes.json();
                     if (consentState.required) { window.location.replace("./consent.html"); return; }
