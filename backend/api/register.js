@@ -4,6 +4,7 @@ const { encryptOne } = require("../lib/aes");
 const { hashPin, isValidPin } = require("../lib/pin");
 const { randomAuthPassword } = require("../lib/authPassword");
 const { toLoginEmail, isBotSuspected, consumeIpQuota } = require("../lib/guard");
+const { TERMS_VERSION, PRIVACY_VERSION } = require("../lib/consent");
 
 // 🔒 학생 회원가입. 예전엔 클라이언트가 createUserWithEmailAndPassword(아이디, "00"+PIN)로 계정을
 // 만들어서 가입 직후 계정이 4자리 비밀번호를 갖고 있었고, 가입 API(Firebase REST)가 공개돼 있어
@@ -48,6 +49,8 @@ module.exports = async (req, res) => {
         if (await isBotSuspected(b.recaptchaToken, "register")) {
             return res.status(403).json({ error: "bot" });
         }
+
+        if (b.policyConsent !== true) throw badRequest("이용약관 및 개인정보 처리방침 동의가 필요합니다.");
 
         const id = String(b.id || "").trim().toLowerCase();
         if (!/^ufes\d{1,12}$/.test(id)) throw badRequest("유투엠 아이디 형식이 올바르지 않습니다.");
@@ -107,6 +110,7 @@ module.exports = async (req, res) => {
             },
             [`public_students/${user.uid}`]: { name: encName, schoolName, teacher: b.teacher },
             [`loginSecrets/${user.uid}`]: { ...hashPin(b.pin), randomized: true, migratedAt: ts },
+            [`consents/${user.uid}`]: { termsAgreed: true, privacyAgreed: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, agreedAt: ts, method: "registration" },
         });
 
         return res.status(200).json({ ok: true });
