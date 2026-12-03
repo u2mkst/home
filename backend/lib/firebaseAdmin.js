@@ -22,26 +22,27 @@ async function requireAuth(req, { checkRevoked = false, allowUnconsented = false
         err.statusCode = 401;
         throw err;
     }
+    let decoded;
     try {
-        const decoded = await admin.auth().verifyIdToken(token, checkRevoked);
-        if (!allowUnconsented) {
-            const { ADMIN_UIDS } = require("./adminUids");
-            if (!ADMIN_UIDS.has(decoded.uid)) {
-                const { hasCurrentConsent } = require("./consent");
-                const accepted = await hasCurrentConsent(admin.database(), decoded.uid);
-                if (!accepted) {
-                    const err = new Error("consent_required");
-                    err.statusCode = 403;
-                    throw err;
-                }
-            }
-        }
-        return decoded;
+        decoded = await admin.auth().verifyIdToken(token, checkRevoked);
     } catch (e) {
         const err = new Error("Invalid or expired token");
         err.statusCode = 401;
         throw err;
     }
+    if (!allowUnconsented) {
+        const { ADMIN_UIDS } = require("./adminUids");
+        if (!ADMIN_UIDS.has(decoded.uid)) {
+            const { hasCurrentConsent } = require("./consent");
+            const accepted = await hasCurrentConsent(admin.database(), decoded.uid);
+            if (!accepted) {
+                const err = new Error("consent_required");
+                err.statusCode = 403;
+                throw err;
+            }
+        }
+    }
+    return decoded;
 }
 
 module.exports = { admin, requireAuth };
