@@ -1290,7 +1290,8 @@
                 schoolClassNum: document.getElementById('registerClass').value.trim(),
                 teacher: document.getElementById('registerTeacher').value,
                 mathflatPhone: document.getElementById('registerMathflatPhone').value.trim().replace(/[^0-9]/g, ''),
-                mathflatPw: document.getElementById('registerMathflatPw').value.trim()
+                mathflatPw: document.getElementById('registerMathflatPw').value.trim(),
+                policyConsent: true
             };
 
             isRegisterSubmitting = true;
@@ -1380,7 +1381,7 @@
                     await auth.signInWithCustomToken(data.token);
                     // 아이디만 기억한다(비밀번호/PIN은 어디에도 저장하지 않는다).
                     localStorage.setItem('u2m_id', u2mId.split('@')[0]);
-                    window.location.href = './index.html';
+                    window.location.href = './consent.html';
                     return;
                 }
 
