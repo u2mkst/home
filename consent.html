@@ -58,7 +58,7 @@ function updateButton(){accept.disabled=!(terms.checked&&privacy.checked)}
 terms.addEventListener("change",updateButton);privacy.addEventListener("change",updateButton);
 async function requestConsent(user){
   const token=await user.getIdToken();
-  const res=await fetch(BACKEND_URL+"/api/consent",{headers:{Authorization:"Bearer "+token}});
+  const res=await fetch(BACKEND_URL+"/api/account",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action:"consent-status"})});
   if(!res.ok)throw new Error("동의 상태를 확인하지 못했습니다.");
   const state=await res.json();
   if(!state.required)location.replace("./index.html");
@@ -73,7 +73,7 @@ accept.addEventListener("click",async()=>{
   accept.disabled=true;statusEl.textContent="동의 내용을 안전하게 저장하고 있습니다.";
   try{
     const token=await user.getIdToken(true);
-    const res=await fetch(BACKEND_URL+"/api/consent",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({termsAgreed:terms.checked,privacyAgreed:privacy.checked})});
+    const res=await fetch(BACKEND_URL+"/api/account",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action:"consent-accept",termsAgreed:terms.checked,privacyAgreed:privacy.checked})});
     if(!res.ok)throw new Error("저장 실패");
     location.replace("./index.html");
   }catch(e){statusEl.textContent="저장하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.";updateButton();}
