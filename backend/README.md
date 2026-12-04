@@ -8,7 +8,7 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 |---|---|---|
 | `POST /api/student-login` | 없음(reCAPTCHA·락아웃·IP 한도) | 아이디+PIN을 서버가 검증하고 Firebase 커스텀 토큰 발급 |
 | `POST /api/register` | 없음(reCAPTCHA·IP 한도) | 학생 가입(계정 생성·암호화·DB 기록을 서버가 수행) |
-| `POST /api/account` | ID 토큰 | `set-pin`(로그인 PIN 변경) / `delete`(PIN 확인 후 회원 탈퇴, 관련 기록 전부 삭제) |
+| `POST /api/account` | ID 토큰(`consent-status`/`consent-accept`/`delete`는 동의 전에도 호출 가능) | `set-pin`(로그인 PIN 변경) / `delete`(PIN 확인 후 회원 탈퇴, 관련 기록 전부 삭제) / `consent-status`(현재 약관·개인정보 버전에 동의했는지) / `consent-accept`(동의 저장) |
 | `POST /api/admin` | ID 토큰(마스터 UID만) | 마스터 운영 도구: `locks`/`unlock`, `reset-pin`, `students`, `set-disabled`, `delete-student`, `attendance-get`/`attendance-set`, `status`, `lotto-resync`/`lotto-set-draw`/`lotto-clear-predictions` |
 | `POST /api/attendance` | ID 토큰 | 서버 시각 기준 오늘 출석 기록 + 랭킹용 횟수 + 출석 업적 |
 | `POST /api/lotto` | ID 토큰 | `status`(당첨번호·회차·접수 가능 여부) / `submit`(예측 제출) |
@@ -49,7 +49,7 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 `academyNews/{id}` = `text`(1~120자) · `icon`(8자 이하) · `startAt`/`endAt`(ms, 끝 ≥ 시작) · `createdAt`. **읽기는 누구나(로그인 전 포함), 쓰기는 마스터만**(선생님 페이지에는 올리는 화면이 없다). 올리는 곳: 마스터 페이지 → 공지 & 전광판 → 🎉 학원 소식. 글은 화면에서 `textContent`로만 넣어 HTML이 실행되지 않는다. 게시 순서: `database.rules.json`을 먼저 게시해야 마스터 페이지에서 올릴 수 있다(안 올리면 "올리지 못했어요").
 
 ### 검증
-- 규칙: `cd backend/rules-test && npm test`(110개) · `npm run test:auth`(이전·복호화·사진 정리·토큰 폐기·랭킹 이름 포함 110개) · `node backend/lib/chatMigration.test.js`(19개).
+- 규칙: `cd backend/rules-test && npm test`(110개) · `npm run test:auth`(이전·복호화·사진 정리·토큰 폐기·랭킹 이름·정책 동의 포함 123개) · `node backend/lib/chatMigration.test.js`(19개).
 - 화면 e2e(진짜 규칙 + Playwright): `npm run test:e2e`(학생 46 · 선생님 48 · 선생님 페이지 통합 35 · 학원 소식(로그인 화면+마스터) 22). 스크린샷은 `SHOT_DIR`(없으면 임시 폴더)에 저장.
 
 ## 로그인 보안 (무차별 대입 방어)
@@ -67,9 +67,26 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 - **옛 학생 계정 일괄 보호:** 로그인하지 않은 옛 계정은 Firebase 비밀번호가 `"00"+PIN` 그대로라 직접 대입에 노출된다. 마스터 화면의 "🛡️ 옛 학생 계정 보호" 버튼(또는 `scripts/migrate-student-auth.js`)으로 한꺼번에 전환한다(`lib/authMigration.js`). 저장된 PIN과 실제 비밀번호가 다른 계정은 건드리지 않고 목록으로 알려 준다(그 학생이 한 번 로그인하면 서버가 전환한다).
 - **잠금 풀기:** 마스터 화면 "로그인 잠금" 목록(관리자 계정은 `admin:이메일`로 보임). 마스터 로그인 자체가 안 될 때는 `scripts/reset-admin-login.js`(서비스 계정 키 필요)로 비밀번호를 새로 정하고 잠금을 푼다.
 - **알려진 한계:** 존재하지 않는 학생 아이디는 잠금 기록을 만들지 않아서, 같은 아이디에 3번 틀렸을 때 "잠김" 응답이 오느냐로 아이디가 존재하는지 짐작할 수 있다(아이디 형식이 `ufes숫자`로 정해져 있어 위험은 낮다). 누군가 일부러 틀려서 특정 학생을 잠글 수도 있다 — 마스터 화면에서 풀어 준다.
-- **검증:** `cd backend/rules-test && npm install && npm run test:auth` — 실제 Auth·Database 에뮬레이터 위에서 핸들러를 직접 호출해 55개 시나리오(30일 분산 공격 시뮬레이션, 스프레이, 같은 와이파이의 정상 로그인, 관리자 전환·무차별 대입·잠금 해제, 옛 계정 직접 대입 차단)를 돌린다.
+- **검증:** `cd backend/rules-test && npm install && npm run test:auth` — 실제 Auth·Database 에뮬레이터 위에서 핸들러를 직접 호출해 123개 시나리오(30일 분산 공격 시뮬레이션, 스프레이, 같은 와이파이의 정상 로그인, 관리자 전환·무차별 대입·잠금 해제, 옛 계정 직접 대입 차단, 토큰 폐기, 새 대화 복호화 권한, 랭킹 이름, 정책 동의)를 돌린다.
 
 > **규칙 파일 위치:** `database.rules.json`은 2026-12-02에 소유자가 공개 저장소에서 삭제했다(Firebase 콘솔의 규칙이 실제 기준). 규칙 테스트·e2e는 `RULES_FILE=경로` 또는 `backend/rules-test/database.rules.json`(git 무시 사본)을 쓴다. 이 문서의 "`database.rules.json`을 게시"는 "최신 규칙을 Firebase 콘솔에 게시"로 읽는다. ⚠️ 파일을 지워도 **과거 커밋에는 남아 있어** 누구나 볼 수 있다(규칙은 비밀이 아니라 서버가 강제하는 것).
+
+## 정책 동의 (이용약관·개인정보 처리방침)
+
+2026-12에 추가된 필수 동의 절차(**이 변경은 이 세션이 아니라 다른 작업에서 이루어졌다** — `backend/lib/consent.js`, `consent.html`, `terms.html`, `privacy.html`, 그리고 `requireAuth`에 추가된 동의 검사가 전부 해당). 구조:
+
+- `backend/lib/consent.js`: `TERMS_VERSION`/`PRIVACY_VERSION`(날짜 문자열) 상수와 `hasCurrentConsent(database, uid)`. `consents/{uid}`에 `termsAgreed`·`privacyAgreed`·`termsVersion`·`privacyVersion`이 전부 현재 값과 같아야 동의한 것으로 본다. 약관을 고치면 이 버전 문자열을 올려서 전원 재동의를 요구할 수 있다.
+- `backend/lib/firebaseAdmin.js`의 `requireAuth(req, { checkRevoked, allowUnconsented })`: **`allowUnconsented`를 안 주면(기본값 false)** 토큰 검증 후 `ADMIN_UIDS`(관리자·마스터)가 아닌 사용자는 `hasCurrentConsent`를 확인하고, 동의가 없으면 `403 { error: "consent_required" }`로 막는다. **즉 `requireAuth(req)`를 쓰는 모든 API(encrypt, decrypt, attendance, lotto, health, account의 set-pin)는 기본적으로 동의를 강제한다.** 동의 전에도 호출돼야 하는 액션(`account.js`의 `consent-status`/`consent-accept`/`delete`)만 `allowUnconsented: true`를 명시한다. 관리자·마스터 UID는 이 검사 자체를 건너뛴다.
+- `POST /api/account`:
+  - `consent-status` → `{ required, termsVersion, privacyVersion }`(관리자면 `{ required:false, admin:true }`)
+  - `consent-accept` `{ termsAgreed:true, privacyAgreed:true }` → 둘 다 `true`가 아니면 `400 both_required`. 통과하면 `consents/{uid}`에 현재 버전과 `agreedAt`(서버 시각)·`method:"authenticated_web"`을 저장.
+- `backend/api/register.js`: 가입 시점에 `consents/{uid}`를 `method:"registration"`으로 함께 저장(새로 가입하는 학생은 가입 화면 자체가 동의를 포함하므로 추가 동의 화면을 보지 않음).
+- `consent.html`: 로그인은 됐지만 동의가 없는 학생이 오는 화면. `consent-status`를 불러 이미 동의했으면 바로 `index.html`로 보내고, 아니면 이용약관·개인정보 처리방침(각각 `terms.html`/`privacy.html`로 링크) 체크박스 두 개를 모두 체크해야 `consent-accept`를 호출한다. "동의하지 않음"을 누르면 로그아웃하고 `login.html`로 보낸다.
+- 어디서 `consent.html`로 보내는가: `index.html`의 로그인 초기화 흐름이 `consent-status`를 확인해 필요하면 리다이렉트한다(정확한 위치는 `index.html`에서 `consent.html` 검색).
+
+**이게 뜻하는 것(중요):** 기존에 이미 가입돼 있던 학생은 이 기능이 배포된 뒤 **한 번은 반드시 `consent.html`을 통과해야** 대화·출석·암복호화가 필요한 모든 기능이 다시 동작한다. 동의 전에는 멀쩡해 보이던 화면에서 복호화가 전부 실패(빈 문자열/오류)하거나 출석이 안 눌릴 수 있다 — **버그가 아니라 의도된 차단**이다. 새 API를 추가할 때 이 문서를 모르고 `requireAuth(req)`만 쓰면 자동으로 이 제약이 걸리니, 동의 없이도 불러야 하는 API라면 꼭 `allowUnconsented: true`를 명시할 것.
+
+**검증:** `backend/rules-test/auth.test.js`의 `[16] 정책 동의` 구간(동의 전 전부 차단 → 반쪽 동의 거부 → 동의 저장 → 동의 후 정상 → 버전이 바뀌면 다시 차단 → 탈퇴는 예외 → 관리자·마스터는 면제, 13개 시나리오). ⚠️ 이 테스트는 이번 점검에서 새로 추가한 것이다 — 동의 기능 자체가 배포될 때는 이 검사를 검증하는 자동 테스트가 전혀 없었고, 그래서 `[13]`/`[14]`/`[15]` 구간(새 대화 복호화·토큰 폐기·랭킹 이름 테스트)이 전부 `consent_required`로 조용히 깨져 있었다(테스트 계정에 동의 기록이 없었으므로). 지금은 그 세 구간 모두 테스트 계정에 `consents/{uid}`를 미리 심어 두도록 고쳤다.
 
 ## 보안 점검 기록 (2026-12)
 전체 코드를 읽고 로컬 에뮬레이터에서 테스트로 확인했다(운영 서버에 실제 공격은 하지 않음).

@@ -5,6 +5,7 @@ const login = require(h.BACKEND + '/api/student-login');
 const adminApi = require(h.BACKEND + '/api/admin');
 const { hashPin, verifyPin } = require(h.BACKEND + '/lib/pin');
 const { encryptOne, decryptOne, getDecryptKeys } = require(h.BACKEND + '/lib/aes');
+const { TERMS_VERSION, PRIVACY_VERSION } = require(h.BACKEND + '/lib/consent');
 const ADMIN_UID = '9temrm7WfSXRKo5v5jJiz65t8yF2', MASTER_UID = 'OUcTOJNMDVXaMwouAqUluSvd2nH2';
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ FAIL: ' + m); } };
@@ -274,6 +275,11 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   h.setNow(h.realNow());
   const suA = await admin.auth().createUser({ email: 'ufesd1@kst.com', password: 'Zx9!qA' }), suB = await admin.auth().createUser({ email: 'ufesd2@kst.com', password: 'Zx9!qA' });
   const tokA = await customToIdToken(suA.uid), tokB = await customToIdToken(suB.uid);
+  // 정책 동의가 없으면 모든 인증 API가 막히므로(consent_required), 이 구간에서 쓸 학생 계정은 동의를 미리 해 둔다.
+  await db().ref().update({
+    [`consents/${suA.uid}`]: { termsAgreed: true, privacyAgreed: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION },
+    [`consents/${suB.uid}`]: { termsAgreed: true, privacyAgreed: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION },
+  });
   await db().ref().update({
     [`chatMsgs/${suA.uid}/idStudent1`]: { from: 'student', text: encryptOne(K, '3번 모르겠어요'), at: 1 },
     [`chatMsgs/${suA.uid}/idTeacher1`]: { from: 'teacher', teacher: '김동진', text: encryptOne(K, '어디까지 풀었니?'), at: 2 },
@@ -302,6 +308,7 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   const accountApi = require(h.BACKEND + '/api/account');
   const suC = await admin.auth().createUser({ email: 'ufesr1@kst.com', password: 'Zx9!qA' });
   const tokC = await customToIdToken(suC.uid);
+  await db().ref(`consents/${suC.uid}`).set({ termsAgreed: true, privacyAgreed: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION });
   const setPinC = (t) => call(accountApi, { action: 'set-pin', pin: '4321' }, newIp(), { authorization: 'Bearer ' + t });
   ok((await setPinC(tokC)).code === 200, '정상 계정의 토큰은 PIN 변경이 됨');
   await new Promise((r) => setTimeout(r, 1500));   // 토큰 발급 시각(초 단위)보다 뒤에 폐기해야 구분된다
@@ -322,6 +329,10 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   console.log('[15] 랭킹 이름 복호화: 프로필을 다시 저장해 암호문이 달라져도 "학생"으로 떨어지지 않음');
   const suR = await admin.auth().createUser({ email: 'ufesn1@kst.com', password: 'Zx9!qA' }), suV = await admin.auth().createUser({ email: 'ufesn2@kst.com', password: 'Zx9!qA' });
   const tokV = await customToIdToken(suV.uid);                       // V = 랭킹을 보는 다른 학생
+  await db().ref().update({
+    [`consents/${suR.uid}`]: { termsAgreed: true, privacyAgreed: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION },
+    [`consents/${suV.uid}`]: { termsAgreed: true, privacyAgreed: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION },
+  });
   const nameC1 = encryptOne(K, '김철수'), nameC2 = encryptOne(K, '김철수');   // 같은 이름이어도 암호화할 때마다 암호문이 다르다
   ok(nameC1 !== nameC2, '(전제) 같은 이름도 암호화할 때마다 암호문이 달라짐');
   await db().ref().update({
@@ -343,6 +354,42 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   await db().ref(`public_students/${suR.uid}`).remove();
   rk = await dec(tokV, [{ text: nameC1, ownerUid: suR.uid }]);
   ok(rk.body.results[0] === '', '공개 이름 기록이 없으면 낡은 암호문은 풀리지 않음(최신 students 쪽과만 일치할 때 허용)');
+
+  console.log('[16] 정책 동의(이용약관·개인정보) — 동의 전에는 인증 API가 전부 막힘');
+  const encryptApi = require(h.BACKEND + '/api/encrypt');
+  const attendanceApi = require(h.BACKEND + '/api/attendance');
+  const suD = await admin.auth().createUser({ email: 'ufesc9@kst.com', password: 'Zx9!qA' });
+  await db().ref(`students/${suD.uid}`).set({ u2mId: 'ufesc9', name: encryptOne(K, '동의전학생') });
+  const tokD = await customToIdToken(suD.uid);
+  const statusD = () => call(accountApi, { action: 'consent-status' }, newIp(), { authorization: 'Bearer ' + tokD });
+  let st = await statusD();
+  ok(st.code === 200 && st.body.required === true && st.body.termsVersion === TERMS_VERSION && st.body.privacyVersion === PRIVACY_VERSION, '동의 전: required=true, 현재 버전 번호를 알려줌: ' + JSON.stringify(st.body));
+  const encD = await call(encryptApi, { texts: ['x'] }, newIp(), { authorization: 'Bearer ' + tokD });
+  ok(encD.code === 403 && encD.body.error === 'consent_required', '동의 전에는 encrypt도 막힘: ' + encD.code);
+  const attD = await call(attendanceApi, {}, newIp(), { authorization: 'Bearer ' + tokD });
+  ok(attD.code === 403 && attD.body.error === 'consent_required', '동의 전에는 attendance도 막힘: ' + attD.code);
+  const setPinD = await call(accountApi, { action: 'set-pin', pin: '1234' }, newIp(), { authorization: 'Bearer ' + tokD });
+  ok(setPinD.code === 403 && setPinD.body.error === 'consent_required', '동의 전에는 PIN 변경도 막힘(탈퇴 제외): ' + setPinD.code);
+  const halfD = await call(accountApi, { action: 'consent-accept', termsAgreed: true, privacyAgreed: false }, newIp(), { authorization: 'Bearer ' + tokD });
+  ok(halfD.code === 400 && halfD.body.error === 'both_required', '둘 다 동의해야 함(하나만 보내면 거부): ' + halfD.code);
+  const acceptD = await call(accountApi, { action: 'consent-accept', termsAgreed: true, privacyAgreed: true }, newIp(), { authorization: 'Bearer ' + tokD });
+  ok(acceptD.code === 200, '둘 다 동의하면 저장됨: ' + acceptD.code);
+  const storedD = (await db().ref(`consents/${suD.uid}`).get()).val();
+  ok(storedD.termsAgreed === true && storedD.privacyAgreed === true && storedD.termsVersion === TERMS_VERSION && storedD.privacyVersion === PRIVACY_VERSION && typeof storedD.agreedAt === 'number', '저장된 동의 기록: ' + JSON.stringify(storedD));
+  st = await statusD();
+  ok(st.code === 200 && st.body.required === false, '동의 후에는 required=false');
+  const encD2 = await call(encryptApi, { texts: ['x'] }, newIp(), { authorization: 'Bearer ' + tokD });
+  ok(encD2.code === 200, '동의 후에는 encrypt가 다시 됨');
+  await db().ref(`consents/${suD.uid}/termsVersion`).set('2000-01-01');
+  const encD3 = await call(encryptApi, { texts: ['x'] }, newIp(), { authorization: 'Bearer ' + tokD });
+  ok(encD3.code === 403 && encD3.body.error === 'consent_required', '약관 버전이 올라가면(옛 버전 동의) 다시 막힘: ' + encD3.code);
+  await db().ref(`consents/${suD.uid}/termsVersion`).set(TERMS_VERSION);
+  const delNoConsent = await call(accountApi, { action: 'delete', pin: '0000' }, newIp(), { authorization: 'Bearer ' + tokD });
+  ok(delNoConsent.code !== 403 || delNoConsent.body.error !== 'consent_required', '탈퇴(delete)는 동의 여부와 무관하게 처리됨(여기선 PIN 불일치로 401): ' + delNoConsent.code);
+  const statusAdmin = await call(accountApi, { action: 'consent-status' }, newIp(), { authorization: 'Bearer ' + (await customToIdToken(ADMIN_UID)) });
+  ok(statusAdmin.code === 200 && statusAdmin.body.required === false && statusAdmin.body.admin === true, '관리자 계정은 동의 여부를 안 따짐: ' + JSON.stringify(statusAdmin.body));
+  const mtok2 = await customToIdToken(MASTER_UID);
+  ok((await call(adminApi, { action: 'chat-migrate-status' }, newIp(), { authorization: 'Bearer ' + mtok2 })).code === 200, '마스터도 동의 기록 없이 관리자 API 사용 가능(consents 없음)');
 
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
