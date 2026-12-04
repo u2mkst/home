@@ -137,9 +137,9 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         const client = makeClient({ exams: [{ id: "d1", name: "중2 중복 시험", grade: "중2", date: "2026-11-20" }], scores: { d1: flow } });
         const out = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
         const g = out.grades[0];
-        ok(g.ranking.map((r) => r.nickname + r.score).join() === "원숭이20,손19,제우스 ①16,제우스 ②16,별14", "다른 두 제우스는 남고(①②로 구분) 같은 학생의 중복만 빠짐: " + g.ranking.map((r) => r.nickname + r.score).join());
-        ok(g.exam.participants === 5, "응시 인원은 중복 입력만 뺀 수: " + g.exam.participants);
-        ok(g.ranking.map((r) => r.rank).join() === "1,2,3,3,5", "등수: " + g.ranking.map((r) => r.rank).join());
+        ok(g.exams[0].ranking.map((r) => r.nickname + r.score).join() === "원숭이20,손19,제우스 ①16,제우스 ②16,별14", "다른 두 제우스는 남고(①②로 구분) 같은 학생의 중복만 빠짐: " + g.exams[0].ranking.map((r) => r.nickname + r.score).join());
+        ok(g.exams[0].exam.participants === 5, "응시 인원은 중복 입력만 뺀 수: " + g.exams[0].exam.participants);
+        ok(g.exams[0].ranking.map((r) => r.rank).join() === "1,2,3,3,5", "등수: " + g.exams[0].ranking.map((r) => r.rank).join());
     }
 
     console.log("[같은 이름의 서로 다른 학생은 ①②로 구분]");
@@ -162,7 +162,7 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         ];
         const client = makeClient({ exams: [{ id: "n1", name: "중2 동명 시험", grade: "중2", date: "2026-11-20" }], scores: { n1: flow } });
         const res = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
-        ok(res.grades[0].ranking.map((x) => x.nickname).join() === "원숭이,손,제우스 ①,제우스 ②,제우스 ③,별", "실제 흐름: 이름이 같은 세 학생에게 ①②③: " + res.grades[0].ranking.map((x) => x.nickname).join());
+        ok(res.grades[0].exams[0].ranking.map((x) => x.nickname).join() === "원숭이,손,제우스 ①,제우스 ②,제우스 ③,별", "실제 흐름: 이름이 같은 세 학생에게 ①②③: " + res.grades[0].exams[0].ranking.map((x) => x.nickname).join());
     }
 
     console.log("[학년 칸이 이름과 달라도 이름의 학년 탭으로]");
@@ -179,8 +179,62 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         const out = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
         const g1 = out.grades.find((g) => g.grade === "중1"), g2 = out.grades.find((g) => g.grade === "중2");
         ok(out.grades.map((g) => g.grade).join() === "중1,중2", "탭은 중1·중2 두 개뿐: " + out.grades.map((g) => g.grade).join());
-        ok(g1 && g1.exam.name === "중1-2 이매중(2022) 기말 기출 유사", "중1 탭에는 이름에 중1이 든 가장 최근 시험: " + (g1 && g1.exam.name));
-        ok(g2 && g2.exam.name === "중2-2 기말 기출 유사", "'중1-2' 시험이 중2 탭에 끼지 않음: " + (g2 && g2.exam.name));
+        ok(g1 && g1.exams[0].exam.name === "중1-2 이매중(2022) 기말 기출 유사", "중1 탭에는 이름에 중1이 든 가장 최근 시험: " + (g1 && g1.exams[0].exam.name));
+        ok(g2 && g2.exams[0].exam.name === "중2-2 기말 기출 유사", "'중1-2' 시험이 중2 탭에 끼지 않음: " + (g2 && g2.exams[0].exam.name));
+    }
+
+    console.log("[같은 학년·같은 날 시험은 함께 묶기(실력별로 나눠 본 시험)]");
+    {
+        const five = (p) => [1, 2, 3, 4, 5].map((i) => ({ nick: p + i, total: 20, wrong: i, real: p + "실명" + i }));
+        const client = makeClient({
+            exams: [
+                { id: "s-up", name: "중2 기말(상위반)", grade: "중2", date: "2026-11-20" },
+                { id: "s-low", name: "중2 기말(하위반)", grade: "중2", date: "2026-11-20" },
+                { id: "s-prev", name: "중2 지난 시험", grade: "중2", date: "2026-10-01" },
+            ],
+            scores: { "s-up": five("u"), "s-low": five("l"), "s-prev": five("p") },
+        });
+        const out = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
+        const g = out.grades.find((x) => x.grade === "중2");
+        ok(out.grades.map((x) => x.grade).join() === "중2", "학년 탭은 하나(중2)뿐: " + out.grades.map((x) => x.grade).join());
+        ok(g.exams.length === 2, "같은 날 시험 두 개가 한 학년 탭 안에 함께 들어감: " + g.exams.length);
+        ok(g.exams.every((x) => x.exam.date === "2026-11-20"), "둘 다 같은 날짜: " + g.exams.map((x) => x.exam.date).join());
+        ok(g.exams.map((x) => x.exam.name).join() === "중2 기말(상위반),중2 기말(하위반)", "이름 순서로 나열(가나다순): " + g.exams.map((x) => x.exam.name).join());
+        ok(g.exams.every((x) => x.exam.participants === 5), "시험마다 참여 인원이 따로 집계됨: " + g.exams.map((x) => x.exam.participants).join());
+        const nicksUp = g.exams[0].ranking.map((r) => r.nickname).join(), nicksLow = g.exams[1].ranking.map((r) => r.nickname).join();
+        ok(/^u/.test(nicksUp) && /^l/.test(nicksLow), "두 시험의 순위가 서로 섞이지 않음(각자 자기 반 학생만): " + nicksUp + ' / ' + nicksLow);
+        ok(g.exams[0].ranking[0].rank === 1 && g.exams[1].ranking[0].rank === 1, "등수도 시험마다 따로 1등부터 매겨짐");
+        ok(!out.grades.some((x) => x.exams.some((e) => e.exam.name === "중2 지난 시험")), "지난 시험(다른 날)은 함께 묶이지 않고 아예 제외됨(더 최근 날짜가 있으므로)");
+
+        console.log("  (한쪽 인원이 기준 미달이면 그 시험만 빠짐)");
+        const client2 = makeClient({
+            exams: [
+                { id: "t-up", name: "중3 기말(상위반)", grade: "중3", date: "2026-11-20" },
+                { id: "t-low", name: "중3 기말(하위반·2명뿐)", grade: "중3", date: "2026-11-20" },
+            ],
+            scores: { "t-up": five("u"), "t-low": [1, 2].map((i) => ({ nick: "l" + i, total: 20, wrong: i, real: "l실명" + i })) },
+        });
+        const out2 = await N.getExamRankings(client2, N.DEFAULTS, { now: NOW });
+        const g3 = out2.grades.find((x) => x.grade === "중3");
+        ok(g3.exams.length === 1 && g3.exams[0].exam.name === "중3 기말(상위반)", "인원이 모자란 쪽은 그 시험만 조용히 빠짐(기존 5명 기준 그대로 적용): " + JSON.stringify(g3.exams.map((e) => e.exam.name)));
+
+        console.log("  (최신 날짜가 둘 다 기준 미달이면 그 전 날짜로)");
+        const client3 = makeClient({
+            exams: [
+                { id: "u-up", name: "중1 기말(상위반·입력중)", grade: "중1", date: "2026-11-24" },
+                { id: "u-low", name: "중1 기말(하위반·입력중)", grade: "중1", date: "2026-11-24" },
+                { id: "u-prevA", name: "중1 중간(A)", grade: "중1", date: "2026-10-10" },
+                { id: "u-prevB", name: "중1 중간(B)", grade: "중1", date: "2026-10-10" },
+            ],
+            scores: {
+                "u-up": [1, 2].map((i) => ({ nick: "x" + i, total: 20, wrong: i, real: "x실명" + i })),
+                "u-low": [1, 2].map((i) => ({ nick: "y" + i, total: 20, wrong: i, real: "y실명" + i })),
+                "u-prevA": five("a"), "u-prevB": five("b"),
+            },
+        });
+        const out3 = await N.getExamRankings(client3, N.DEFAULTS, { now: NOW });
+        const g4 = out3.grades.find((x) => x.grade === "중1");
+        ok(g4.exams.length === 2 && g4.exams.every((x) => x.exam.date === "2026-10-10"), "최신 날짜(입력 중, 둘 다 2명)는 건너뛰고 그 전 날짜 두 시험이 함께 들어옴: " + JSON.stringify(g4.exams.map((e) => [e.exam.name, e.exam.date])));
     }
 
     console.log("[학년별 최근 시험 순위: 실제 흐름]");
@@ -216,14 +270,14 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
 
         ok(out.grades.map((g) => g.grade).join() === "중1,중2", "점수가 충분한 학년만(중3은 2명뿐 → 제외): " + out.grades.map((g) => g.grade).join());
         const g2 = out.grades.find((g) => g.grade === "중2");
-        ok(g2.exam.name === "중2-2 중간 가상A", "입력 중(2명)인 최신 시험은 건너뛰고 그 전 시험: " + g2.exam.name);
-        ok(g2.exam.participants === 5, "참여 수는 유효한 행만(삭제·이상값 제외): " + g2.exam.participants);
-        ok(g2.ranking.map((r) => r.nickname).join() === "하늘,구름,최*명,바다,별", "닉네임 순위(닉네임 없으면 가린 실명): " + g2.ranking.map((r) => r.nickname).join());
-        ok(g2.ranking.map((r) => r.rank).join() === "1,2,2,4,5", "동점 같은 등수: " + g2.ranking.map((r) => r.rank).join());
-        const top = g2.ranking[0];
+        ok(g2.exams[0].exam.name === "중2-2 중간 가상A", "입력 중(2명)인 최신 시험은 건너뛰고 그 전 시험: " + g2.exams[0].exam.name);
+        ok(g2.exams[0].exam.participants === 5, "참여 수는 유효한 행만(삭제·이상값 제외): " + g2.exams[0].exam.participants);
+        ok(g2.exams[0].ranking.map((r) => r.nickname).join() === "하늘,구름,최*명,바다,별", "닉네임 순위(닉네임 없으면 가린 실명): " + g2.exams[0].ranking.map((r) => r.nickname).join());
+        ok(g2.exams[0].ranking.map((r) => r.rank).join() === "1,2,2,4,5", "동점 같은 등수: " + g2.exams[0].ranking.map((r) => r.rank).join());
+        const top = g2.exams[0].ranking[0];
         ok(top.score === 24 && top.total === 24 && top.rate === 100, "점수=맞은 문항 수, 정답률: " + JSON.stringify(top));
-        ok(g2.ranking[1].score === 21 && g2.ranking[1].rate === 87.5, "21/24 = 87.5%: " + JSON.stringify(g2.ranking[1]));
-        ok(g2.exam.maxRate === 100 && g2.exam.minRate === 50 && g2.exam.avgRate === 78.3, "시험 최고/최저/평균 정답률: " + JSON.stringify(g2.exam));
+        ok(g2.exams[0].ranking[1].score === 21 && g2.exams[0].ranking[1].rate === 87.5, "21/24 = 87.5%: " + JSON.stringify(g2.exams[0].ranking[1]));
+        ok(g2.exams[0].exam.maxRate === 100 && g2.exams[0].exam.minRate === 50 && g2.exams[0].exam.avgRate === 78.3, "시험 최고/최저/평균 정답률: " + JSON.stringify(g2.exams[0].exam));
 
         const nameCalls = client.calls.filter((c) => c.endpoint === "syncRecordValuesMain");
         ok(nameCalls.length === 1 && nameCalls[0].body.requests.length === 14, "성적표의 모든 학생 이름을 한 번에 조회(다른 학생 실명 대조용): " + nameCalls.map((c) => c.body.requests.length).join());
@@ -256,7 +310,7 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         ];
         const client = makeClient({ exams: [{ id: "x1", name: "중2 시험", grade: "중2", date: "2026-10-05" }], scores: { x1: rows }, hideNames: ["숨김실명", "숨김실명2"] });
         const out = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
-        const rk = out.grades[0].ranking;
+        const rk = out.grades[0].exams[0].ranking;
         ok(rk.map((r) => r.nickname).join() === "김*명,박*명,하늘,최*명,바다,익명,익명", "실명 닉네임은 가리고 무관한 닉네임은 유지: " + rk.map((r) => r.nickname).join());
         ok(!/김실명|박실명|최실명|이실명|정실명|숨김실명|실명이/.test(JSON.stringify(out)), "응답에 실명 전체나 실명을 담은 닉네임이 없다");
         const lookups = client.calls.filter((c) => c.endpoint === "syncRecordValuesMain");
@@ -278,7 +332,7 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         const rows = Array.from({ length: 12 }, (_, i) => ({ nick: i < 9 ? "닉" + i : "", total: 24, wrong: i, real: i < 9 ? "다른" + i : ["가나다", "라마바", "사아자"][i - 9] }));
         const client = makeClient({ exams: [{ id: "x1", name: "중2 시험", grade: "중2", date: "2026-10-05" }], scores: { x1: rows } });
         const out = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
-        const rk = out.grades[0].ranking;
+        const rk = out.grades[0].exams[0].ranking;
         ok(rk.length === 10 && rk[9].nickname === "가*다", "상위 10명, 10위(닉네임 없음)는 가린 이름: " + rk[9].nickname);
         const req = client.calls.find((c) => c.endpoint === "syncRecordValuesMain").body.requests;
         ok(req.length === 12, "성적표의 모든 학생(12명)의 이름을 조회: " + req.length);
@@ -300,7 +354,7 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
             },
         });
         const out = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
-        const rk = out.grades[0].ranking.map((r) => r.nickname);
+        const rk = out.grades[0].exams[0].ranking.map((r) => r.nickname);
         ok(rk.slice(0, 2).join() === "하늘,구름", "이번 닉네임이 비면 가장 최근 시험의 닉네임: " + rk.slice(0, 2).join());
         ok(rk[2] === "직접적은닉", "이번 시험에 직접 적은 닉네임이 우선: " + rk[2]);
         ok(rk.slice(3).every((x) => /\*/.test(x)), "어느 시험에도 닉네임이 없으면 가린 이름: " + rk.slice(3).join());
@@ -314,7 +368,7 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
             },
         });
         const o3 = await N.getExamRankings(c3, N.DEFAULTS, { now: NOW });
-        const r3 = o3.grades[0].ranking.map((r) => r.nickname);
+        const r3 = o3.grades[0].exams[0].ranking.map((r) => r.nickname);
         ok(r3[0] === "김*상" && !JSON.stringify(o3).includes("김가상"), "이어 쓸 닉네임이 실명이면 가린다: " + r3[0]);
         ok(r3.slice(1).join() === "닉1,닉2,닉3,닉4", "나머지는 이어 쓴 닉네임: " + r3.slice(1).join());
     }
@@ -331,7 +385,7 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         ];
         const client = makeClient({ exams: [{ id: "x", name: "중2 시험", grade: "중2", date: "2026-10-05" }], scores: { x: rows } });
         const out = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
-        const rk = out.grades[0].ranking.map((r) => r.nickname);
+        const rk = out.grades[0].exams[0].ranking.map((r) => r.nickname);
         ok(rk.join() === "김*명,박,지우개,하늘,구름,달", "다른 학생 실명은 가리고 나머지(한 글자 성 포함)는 유지: " + rk.join());
         ok(!/엄태윤|김실명|박가상/.test(JSON.stringify(out)), "응답에 실명이 없다");
     }

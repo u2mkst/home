@@ -348,47 +348,58 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
         byGrade.get(exam.grade).push(exam);
     }
 
+    // 학년마다 "가장 최근에 충분한 인원이 입력된 날"을 고르고, 그 날 본 시험을 전부 묶는다.
+    // 실력별로 같은 날 시험을 둘(상위반/하위반 등)로 나눠 보는 경우가 있어서, 날짜가 같으면 같은 학년 탭 안에
+    // 여러 시험으로 들어간다(모든 학생을 한 순위표에 섞지 않고, 탭 안에서 시험별로 따로 순위를 매긴다).
     const picked = [];
     for (const grade of [...byGrade.keys()].sort((a, b) => gradeSortKey(a) - gradeSortKey(b) || a.localeCompare(b, "ko"))) {
         const candidates = byGrade.get(grade).sort((a, b) => b.date.localeCompare(a.date));
-        const exam = candidates.find((e) => (byExam.get(e.id) || []).length >= minParticipants);
-        if (exam) picked.push({ grade, exam, entries: byExam.get(exam.id) });
+        const qualifies = (e) => (byExam.get(e.id) || []).length >= minParticipants;
+        const anchor = candidates.find(qualifies);
+        if (!anchor) continue;
+        const sameDay = candidates.filter((e) => e.date === anchor.date && qualifies(e)).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+        picked.push({ grade, exams: sameDay.map((exam) => ({ exam, entries: byExam.get(exam.id) })) });
     }
 
     // 닉네임이 없거나 실명(본인·다른 학생)을 담은 경우 가린 이름으로 바꾼다.
     // 닉네임이 다른 학생의 실명일 수도 있어서, 성적표에 나오는 모든 학생의 이름을 읽어 대조한다(요청 처리 중에만 쓰고 버린다).
     const rosterIds = scoresDb.rows.map((r) => relationIds(r.props[scoresDb.keys["학생이름"]])[0]);
-    const titles = await studentTitles(client, scoresDb.spaceId, [...rosterIds, ...picked.flatMap((p) => p.entries.map((e) => e.studentPageId))]);
+    const titles = await studentTitles(client, scoresDb.spaceId, [...rosterIds, ...picked.flatMap((p) => p.exams.flatMap((x) => x.entries.map((e) => e.studentPageId)))]);
     const otherNames = [...titles.values()].map((t) => normalizeForCompare(String(t).replace(/[(\[（].*?[)\]）]/g, ""))).filter((n) => n.length >= 3);
 
-    // 같은 학생의 같은 점수 중복 줄을 먼저 정리한 뒤 순위·참여 수·평균을 계산한다.
-    const rankings = picked.map((p) => {
-        const entries = dedupeEntries(p.entries);
-        return { ...p, entries, ranked: buildRanking(entries, topN) };
-    });
+    // 같은 학생의 같은 점수 중복 줄을 먼저 정리한 뒤, 시험별로 각각 순위·참여 수·평균을 계산한다(시험끼리 섞지 않음).
+    const rankings = picked.map((p) => ({
+        grade: p.grade,
+        exams: p.exams.map(({ exam, entries: rawEntries }) => {
+            const entries = dedupeEntries(rawEntries);
+            return { exam, entries, ranked: buildRanking(entries, topN) };
+        }),
+    }));
 
-    const grades = rankings.map(({ grade, exam, entries, ranked }) => {
-        const shownNames = numberSameNames(ranked.map((e) => ({ name: displayName(e, titles, otherNames), studentPageId: e.studentPageId })));
-        const rates = entries.map((e) => e.rate);
-        return {
-            grade,
-            exam: {
-                name: exam.name,
-                date: exam.date,
-                participants: entries.length,
-                avgRate: Math.round((rates.reduce((a, b) => a + b, 0) / rates.length) * 10) / 10,
-                maxRate: Math.max(...rates),
-                minRate: Math.min(...rates),
-            },
-            ranking: ranked.map((e, i) => ({
-                rank: e.rank,
-                nickname: shownNames[i],
-                score: e.score,
-                total: e.total,
-                rate: e.rate,
-            })),
-        };
-    });
+    const grades = rankings.map(({ grade, exams }) => ({
+        grade,
+        exams: exams.map(({ exam, entries, ranked }) => {
+            const shownNames = numberSameNames(ranked.map((e) => ({ name: displayName(e, titles, otherNames), studentPageId: e.studentPageId })));
+            const rates = entries.map((e) => e.rate);
+            return {
+                exam: {
+                    name: exam.name,
+                    date: exam.date,
+                    participants: entries.length,
+                    avgRate: Math.round((rates.reduce((a, b) => a + b, 0) / rates.length) * 10) / 10,
+                    maxRate: Math.max(...rates),
+                    minRate: Math.min(...rates),
+                },
+                ranking: ranked.map((e, i) => ({
+                    rank: e.rank,
+                    nickname: shownNames[i],
+                    score: e.score,
+                    total: e.total,
+                    rate: e.rate,
+                })),
+            };
+        }),
+    }));
     return { updatedAt: now.getTime(), grades };
 }
 
