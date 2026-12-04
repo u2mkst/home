@@ -349,8 +349,8 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
     }
 
     // 학년마다 "가장 최근에 충분한 인원이 입력된 날"을 고르고, 그 날 본 시험을 전부 묶는다.
-    // 실력별로 같은 날 시험을 둘(상위반/하위반 등)로 나눠 보는 경우가 있어서, 날짜가 같으면 같은 학년 탭 안에
-    // 여러 시험으로 들어간다(모든 학생을 한 순위표에 섞지 않고, 탭 안에서 시험별로 따로 순위를 매긴다).
+    // 실력별로 같은 날 시험을 둘(상위반/하위반 등)로 나눠 보는 경우가 있어서, 탭을 나누지 않고
+    // 한 순위표에 함께 넣는다 — 각 줄에 그 학생이 어느 시험을 봤는지만 같이 표시한다(실제 화면 표시).
     const picked = [];
     for (const grade of [...byGrade.keys()].sort((a, b) => gradeSortKey(a) - gradeSortKey(b) || a.localeCompare(b, "ko"))) {
         const candidates = byGrade.get(grade).sort((a, b) => b.date.localeCompare(a.date));
@@ -358,48 +358,47 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
         const anchor = candidates.find(qualifies);
         if (!anchor) continue;
         const sameDay = candidates.filter((e) => e.date === anchor.date && qualifies(e)).sort((a, b) => a.name.localeCompare(b.name, "ko"));
-        picked.push({ grade, exams: sameDay.map((exam) => ({ exam, entries: byExam.get(exam.id) })) });
+        picked.push({ grade, exams: sameDay });
     }
 
     // 닉네임이 없거나 실명(본인·다른 학생)을 담은 경우 가린 이름으로 바꾼다.
     // 닉네임이 다른 학생의 실명일 수도 있어서, 성적표에 나오는 모든 학생의 이름을 읽어 대조한다(요청 처리 중에만 쓰고 버린다).
     const rosterIds = scoresDb.rows.map((r) => relationIds(r.props[scoresDb.keys["학생이름"]])[0]);
-    const titles = await studentTitles(client, scoresDb.spaceId, [...rosterIds, ...picked.flatMap((p) => p.exams.flatMap((x) => x.entries.map((e) => e.studentPageId)))]);
+    const titles = await studentTitles(client, scoresDb.spaceId, [...rosterIds, ...picked.flatMap((p) => p.exams.flatMap((exam) => (byExam.get(exam.id) || []).map((e) => e.studentPageId)))]);
     const otherNames = [...titles.values()].map((t) => normalizeForCompare(String(t).replace(/[(\[（].*?[)\]）]/g, ""))).filter((n) => n.length >= 3);
 
-    // 같은 학생의 같은 점수 중복 줄을 먼저 정리한 뒤, 시험별로 각각 순위·참여 수·평균을 계산한다(시험끼리 섞지 않음).
-    const rankings = picked.map((p) => ({
-        grade: p.grade,
-        exams: p.exams.map(({ exam, entries: rawEntries }) => {
-            const entries = dedupeEntries(rawEntries);
-            return { exam, entries, ranked: buildRanking(entries, topN) };
-        }),
-    }));
+    // 중복 줄 정리는 "같은 시험" 안에서만 한다(서로 다른 시험 문서가 우연히 같은 점수를 가진 건 중복이 아니다).
+    // 정리가 끝난 뒤에는 같은 날 시험을 전부 합쳐 하나의 순위로 매긴다(상위 10명은 시험을 가리지 않고 정답률 기준).
+    const rankings = picked.map((p) => {
+        const merged = p.exams.flatMap((exam) => dedupeEntries(byExam.get(exam.id) || []).map((e) => ({ ...e, examName: exam.name })));
+        return { grade: p.grade, exams: p.exams, entries: merged, ranked: buildRanking(merged, topN) };
+    });
 
-    const grades = rankings.map(({ grade, exams }) => ({
-        grade,
-        exams: exams.map(({ exam, entries, ranked }) => {
-            const shownNames = numberSameNames(ranked.map((e) => ({ name: displayName(e, titles, otherNames), studentPageId: e.studentPageId })));
-            const rates = entries.map((e) => e.rate);
-            return {
-                exam: {
-                    name: exam.name,
-                    date: exam.date,
-                    participants: entries.length,
-                    avgRate: Math.round((rates.reduce((a, b) => a + b, 0) / rates.length) * 10) / 10,
-                    maxRate: Math.max(...rates),
-                    minRate: Math.min(...rates),
-                },
-                ranking: ranked.map((e, i) => ({
-                    rank: e.rank,
-                    nickname: shownNames[i],
-                    score: e.score,
-                    total: e.total,
-                    rate: e.rate,
-                })),
-            };
-        }),
-    }));
+    const grades = rankings.map(({ grade, exams, entries, ranked }) => {
+        const shownNames = numberSameNames(ranked.map((e) => ({ name: displayName(e, titles, otherNames), studentPageId: e.studentPageId })));
+        const rates = entries.map((e) => e.rate);
+        return {
+            grade,
+            exam: {
+                // 같은 날 시험이 여럿이면 이름을 모두 이어 붙인다(예: "중2 기말(상위반) · 중2 기말(하위반)").
+                name: exams.map((e) => e.name).join(" · "),
+                date: exams[0].date,
+                participants: entries.length,
+                avgRate: Math.round((rates.reduce((a, b) => a + b, 0) / rates.length) * 10) / 10,
+                maxRate: Math.max(...rates),
+                minRate: Math.min(...rates),
+            },
+            ranking: ranked.map((e, i) => ({
+                rank: e.rank,
+                nickname: shownNames[i],
+                score: e.score,
+                total: e.total,
+                rate: e.rate,
+                // 같은 날 시험이 둘 이상일 때만 뜻이 있어서, 그때만 화면이 줄마다 보여 준다(단일 시험이면 매 줄이 어차피 같은 이름).
+                examName: e.examName,
+            })),
+        };
+    });
     return { updatedAt: now.getTime(), grades };
 }
 
