@@ -1971,9 +1971,20 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     }
 
     function checkUserAuth() {
-        auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged(async (user) => {
             if (user) {
                 currentUserUid = user.uid;
+                // 동의 확인이 끝나기 전에는 학생 데이터 조회나 서비스 기능을 초기화하지 않는다.
+                try {
+                    const token = await getIdToken();
+                    const consentRes = await fetch(`${BACKEND_URL}/api/account`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ action: "consent-status" }) });
+                    if (!consentRes.ok) throw new Error("consent_check_failed");
+                    const consentState = await consentRes.json();
+                    if (consentState.required) { window.location.replace("./consent.html"); return; }
+                } catch (e) {
+                    document.body.innerHTML = '<main style="max-width:480px;margin:15vh auto;padding:24px;font-family:sans-serif;text-align:center"><h2>이용 동의 확인이 필요합니다</h2><p>동의 상태를 확인하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 로그인해 주세요.</p><a href="./login.html">로그인 화면으로</a></main>';
+                    return;
+                }
                 startIdleTracking();
                 recordMonthlyAttendance(user.uid);
 

@@ -4,6 +4,7 @@ const { encryptOne } = require("../lib/aes");
 const { ADMIN_UIDS } = require("../lib/adminUids");
 const { hashPin, verifyPin, isValidPin } = require("../lib/pin");
 const { purgeStudentData } = require("../lib/purge");
+const { TERMS_VERSION, PRIVACY_VERSION } = require("../lib/consent");
 const { normalizeLoginId, beginAttempt, clearLockout, rejectIfUserRateLimited } = require("../lib/guard");
 
 // 로그인한 학생 본인의 계정 관리(PIN 변경 / 회원 탈퇴).
@@ -60,11 +61,32 @@ module.exports = async (req, res) => {
     if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
     try {
-        // 정지·폐기된 계정의 이미 발급된 토큰으로는 PIN 변경·탈퇴를 못 하게 폐기 여부까지 확인한다.
-        const decoded = await requireAuth(req, { checkRevoked: true });
-        if (ADMIN_UIDS.has(decoded.uid)) return res.status(403).json({ error: "forbidden" });
-
         const body = req.body || {};
+        // 동의 전 사용자도 동의 상태 확인·동의 저장 액션만 수행할 수 있다.
+        const isConsentAction = body.action === "consent-status" || body.action === "consent-accept" || body.action === "delete";
+        const decoded = await requireAuth(req, { checkRevoked: true, allowUnconsented: isConsentAction });
+        if (ADMIN_UIDS.has(decoded.uid)) {
+            if (body.action === "consent-status") return res.status(200).json({ required: false, admin: true });
+            return res.status(403).json({ error: "forbidden" });
+        }
+
+        if (body.action === "consent-status") {
+            const snap = await admin.database().ref(`consents/${decoded.uid}`).once("value");
+            const v = snap.val() || {};
+            const accepted = v.termsAgreed === true && v.privacyAgreed === true
+                && v.termsVersion === TERMS_VERSION && v.privacyVersion === PRIVACY_VERSION;
+            return res.status(200).json({ required: !accepted, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION });
+        }
+        if (body.action === "consent-accept") {
+            if (body.termsAgreed !== true || body.privacyAgreed !== true) return res.status(400).json({ error: "both_required" });
+            const student = await admin.database().ref(`students/${decoded.uid}`).once("value");
+            if (!student.exists()) return res.status(404).json({ error: "student_not_found" });
+            await admin.database().ref(`consents/${decoded.uid}`).set({
+                termsAgreed: true, privacyAgreed: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION,
+                agreedAt: admin.database.ServerValue.TIMESTAMP, method: "authenticated_web"
+            });
+            return res.status(200).json({ ok: true });
+        }
         // PIN 변경은 정상적으로는 몇 번 쓰지 않으므로 10분에 10번까지만(탈퇴는 PIN 잠금이 따로 있다).
         if (body.action === "set-pin" && await rejectIfUserRateLimited(res, decoded.uid, "set-pin", 10, 10 * 60 * 1000)) return;
         if (body.action === "set-pin") return await setPin(decoded, body, res);
