@@ -185,6 +185,7 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 - `backfill-public-students.js`: 랭킹용 공개 노드 채우기(일회성)
 - `migrate-student-auth.js`: 기존 학생 계정을 서버 PIN 검증 방식으로 이전(미리보기 → `--apply`). 마스터 화면 버튼과 같은 코드(`lib/authMigration.js`)를 쓴다
 - `reset-admin-login.js`: 관리자·마스터 로그인 복구(새 비밀번호 지정 + 잠금 해제)
+- `rotate-aes-key.js`: AES 키 교체(DB 전체의 암호문을 새 키로 다시 암호화). 기본은 미리보기, `--apply`로 실행, `--restore 백업파일`로 되돌림. `AES_KEY`를 바꿀 때만 쓴다(평소엔 안 씀).
 
 환경변수 목록은 `.env.example` 참고.
 
