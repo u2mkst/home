@@ -1,88 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f9fc">
-<title>필수 약관 동의 | KST HUB</title>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-<style>
-:root{color-scheme:light;--ink:#182230;--muted:#667085;--line:#e5eaf1;--blue:#2563eb;--bg:#f7f9fc}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.65;min-height:100vh;display:grid;place-items:center;padding:22px}
-main{width:min(100%,520px);background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 12px 40px #1822300d}
-.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.08em}
-h1{font-size:25px;letter-spacing:-.7px;margin:7px 0 8px}.sub{color:var(--muted);font-size:14px;margin:0 0 22px}
-.policy{border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
-.policy strong{display:block;margin-bottom:4px}.policy p{font-size:13px;color:var(--muted);margin:0 0 10px}
-a{color:var(--blue);font-size:13px;font-weight:700;text-decoration:none}
-.check{display:flex;align-items:flex-start;gap:10px;padding:14px 2px;font-size:14px;font-weight:650}
-.check input{width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:var(--blue)}
-.guardian{font-size:12px;color:var(--muted);padding:0 0 12px 29px}
-.actions{display:flex;gap:10px;margin-top:10px}
-button{border:0;border-radius:12px;padding:14px 16px;font-weight:750;font-size:14px;cursor:pointer}
-#accept{background:var(--blue);color:white;flex:1}#accept:disabled{opacity:.45;cursor:not-allowed}
-#decline{background:#f2f4f7;color:#475467}
-#status{font-size:13px;color:var(--muted);min-height:22px;margin-top:12px}
-@media(max-width:420px){main{padding:23px}.actions{flex-direction:column-reverse}#decline{width:100%}}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KST HUB</title>
+    <script>window.location.replace('./index.html');</script>
 </head>
 <body>
-<main>
-<div class="eyebrow">K&amp;P WITH KST</div>
-<h1>서비스 이용을 위해<br>동의가 필요해요</h1>
-<p class="sub">이용약관 및 개인정보 처리방침이 적용됩니다. 내용을 확인한 뒤 두 항목에 모두 동의해야 KST HUB를 이용할 수 있습니다.</p>
-<section class="policy">
-<strong>이용약관 (필수)</strong>
-<p>계정 이용, 학습·출석 기능, 서비스 이용 규칙 및 이용자의 권리·의무에 관한 내용입니다.</p>
-<a href="./terms.html" target="_blank" rel="noopener">이용약관 전문 확인 ↗</a>
-</section>
-<section class="policy">
-<strong>개인정보 처리방침 확인 (필수)</strong>
-<p>계정·학교 정보, 인증정보, 학습·출석 기록, 서비스 이용 및 보안 기록의 처리 목적과 보유기간을 안내합니다.</p>
-<a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문 확인 ↗</a>
-</section>
-<label class="check"><input id="terms" type="checkbox"> 이용약관에 동의합니다. (필수)</label>
-<label class="check"><input id="privacy" type="checkbox"> 개인정보 처리방침을 확인하고 개인정보 처리에 동의합니다. (필수)</label>
-<p class="guardian">만 14세 미만 이용자는 법정대리인의 동의가 필요합니다. 법정대리인과 함께 내용을 확인해 주세요.</p>
-<div class="actions"><button id="decline" type="button">동의하지 않음</button><button id="accept" type="button" disabled>동의하고 계속하기</button></div>
-<div id="status" role="status" aria-live="polite">동의 상태를 확인하고 있습니다.</div>
-</main>
-<script>
-const BACKEND_URL="https://kst-backend-yhwings21-4601s-projects.vercel.app";
-const firebaseConfig={apiKey:"AIzaSyD-F55blgdfzEygJ9-OUEqw22_EHKOhggg",authDomain:"ksthome-76889.firebaseapp.com",databaseURL:"https://ksthome-76889-default-rtdb.firebaseio.com",projectId:"ksthome-76889",storageBucket:"ksthome-76889.firebasestorage.app",messagingSenderId:"411945142173",appId:"1:411945142173:web:c6fdb499040b2a5a4f9174",measurementId:"G-72TJ0364MJ"};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-const terms=document.getElementById("terms"), privacy=document.getElementById("privacy"), accept=document.getElementById("accept"), statusEl=document.getElementById("status");
-function updateButton(){accept.disabled=!(terms.checked&&privacy.checked)}
-terms.addEventListener("change",updateButton);privacy.addEventListener("change",updateButton);
-async function requestConsent(user){
-  const token=await user.getIdToken();
-  const res=await fetch(BACKEND_URL+"/api/account",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action:"consent-status"})});
-  if(!res.ok)throw new Error("동의 상태를 확인하지 못했습니다.");
-  const state=await res.json();
-  if(!state.required)location.replace("./index.html");
-  else statusEl.textContent="두 문서를 확인하고 필수 항목에 동의해 주세요.";
-}
-auth.onAuthStateChanged(user=>{
-  if(!user){location.replace("./login.html");return;}
-  requestConsent(user).catch(()=>{statusEl.textContent="동의 상태 확인에 실패했습니다. 새로고침하거나 다시 로그인해 주세요.";});
-});
-accept.addEventListener("click",async()=>{
-  const user=auth.currentUser;if(!user)return;
-  accept.disabled=true;statusEl.textContent="동의 내용을 안전하게 저장하고 있습니다.";
-  try{
-    const token=await user.getIdToken(true);
-    const res=await fetch(BACKEND_URL+"/api/account",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action:"consent-accept",termsAgreed:terms.checked,privacyAgreed:privacy.checked})});
-    if(!res.ok)throw new Error("저장 실패");
-    location.replace("./index.html");
-  }catch(e){statusEl.textContent="저장하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.";updateButton();}
-});
-document.getElementById("decline").addEventListener("click",async()=>{
-  statusEl.textContent="동의하지 않아 로그아웃합니다.";
-  await auth.signOut().catch(()=>{});
-  location.replace("./login.html?consent=declined");
-});
-</script>
+    <main><a href="./index.html">KST HUB로 이동</a></main>
 </body>
 </html>

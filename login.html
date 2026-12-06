@@ -1386,7 +1386,7 @@
                     await auth.signInWithCustomToken(data.token);
                     // 아이디만 기억한다(비밀번호/PIN은 어디에도 저장하지 않는다).
                     localStorage.setItem('u2m_id', u2mId.split('@')[0]);
-                    window.location.href = './consent.html';
+                    window.location.href = './index.html';
                     return;
                 }
 
