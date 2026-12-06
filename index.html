@@ -949,59 +949,97 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     <link rel="stylesheet" href="css/chat.css">
     <style>
         #policyConsentDialog {
-            width: min(520px, calc(100% - 32px));
-            max-height: calc(100% - 32px);
+            width: min(500px, calc(100% - 24px));
+            max-height: calc(100% - 24px);
             margin: auto;
-            padding: clamp(18px, 4vw, 28px);
+            padding: clamp(14px, 3.5vw, 20px);
             overflow: auto;
             overscroll-behavior: contain;
             border: 1px solid var(--kst-border, #e5eaf1);
-            border-radius: 24px;
+            border-radius: 20px;
             background: var(--kst-surface, #fff);
             color: var(--text-main, #182230);
-            box-shadow: 0 20px 60px rgb(15 23 42 / 24%);
+            box-shadow: 0 18px 55px rgb(15 23 42 / 24%);
+            font-size: 13px;
+            line-height: 1.5;
         }
-        #policyConsentDialog::backdrop { background: rgb(15 23 42 / 52%); }
+        #policyConsentDialog::backdrop { background: rgb(15 23 42 / 50%); }
         body:has(#loadingOverlay:not(.hidden)):not(:has(#policyConsentDialog[open]))
             > :not(#loadingOverlay, #kstMaintenanceGate) { visibility: hidden; }
         body:has(#policyConsentDialog[open]) { overflow: hidden; }
         body:has(#policyConsentDialog[open]) #loadingOverlay { visibility: hidden; }
-        #policyConsentDialog h2 { margin: 0 0 10px; font-size: 24px; font-weight: 750; line-height: 1.3; }
-        #policyConsentDialog p { margin: 0 0 14px; color: var(--text-muted, #667085); }
+        #policyConsentDialog h2 { margin: 0 0 4px; font-size: 20px; font-weight: 750; line-height: 1.3; }
+        #policyConsentDialog p { margin: 0 0 8px; color: var(--text-muted, #667085); }
         #policyConsentDialog .policy-consent-item {
-            margin: 10px 0;
-            padding: 12px 14px;
+            margin: 8px 0 0;
+            padding: 9px 11px 6px;
             border: 1px solid var(--kst-border, #e5eaf1);
-            border-radius: 14px;
+            border-radius: 12px;
         }
-        #policyConsentDialog label { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
-        #policyConsentDialog input { width: 18px; height: 18px; flex: none; margin-top: 1px; accent-color: #2563eb; }
-        #policyConsentDialog h3 { margin: 0 0 8px; font-size: 16px; font-weight: 750; }
-        #policyConsentDialog .policy-consent-summary { margin: 0 0 12px; font-size: 17px; line-height: 1.55; }
-        #policyConsentDialog .policy-consent-summary dt { margin-top: 6px; font-weight: 750; }
+        #policyConsentDialog .policy-consent-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 3px 10px;
+            margin-bottom: 5px;
+        }
+        #policyConsentDialog h3 { margin: 0; font-size: 14px; font-weight: 750; }
+        #policyConsentDialog a { color: var(--kst-blue, #2563eb); font-size: 12px; text-decoration: underline; }
+        #policyConsentDialog label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 36px;
+            padding: 4px 0;
+            font-weight: 650;
+            cursor: pointer;
+        }
+        #policyConsentDialog input { width: 17px; height: 17px; flex: none; margin: 0; accent-color: #2563eb; }
+        #policyConsentDialog .policy-consent-summary {
+            display: grid;
+            grid-template-columns: minmax(68px, 5.6em) minmax(0, 1fr);
+            gap: 5px 9px;
+            margin: 0 0 7px;
+            padding: 8px 9px;
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--kst-surface, #fff) 93%, var(--kst-blue, #2563eb));
+            font-size: 14.5px;
+            line-height: 1.42;
+            overflow-wrap: anywhere;
+        }
+        #policyConsentDialog .policy-consent-summary dt { font-weight: 750; }
         #policyConsentDialog .policy-consent-summary dd { margin: 0; }
         #policyConsentDialog .policy-consent-document {
-            max-height: clamp(120px, 24vh, 200px);
+            max-height: clamp(88px, 17vh, 132px);
             overflow: auto;
             scrollbar-gutter: stable;
-            padding: 10px 12px;
+            padding: 7px 9px;
+            background: var(--bg-page, #f8fafc);
             border: 1px solid var(--kst-border, #e5eaf1);
-            border-radius: 10px;
-            font-size: 14px;
-            line-height: 1.6;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.55;
             overflow-wrap: anywhere;
         }
         #policyConsentDialog .policy-consent-document:focus-visible { outline: 2px solid var(--kst-blue, #2563eb); }
-        #policyConsentDialog .policy-consent-document p { margin: 0 0 10px; color: inherit; }
-        #policyConsentDialog .policy-consent-document h4 { margin: 12px 0 4px; font-weight: 750; }
+        #policyConsentDialog .policy-consent-document p { margin: 0 0 6px; color: inherit; }
+        #policyConsentDialog .policy-consent-document h4 { margin: 8px 0 3px; font-weight: 750; }
         #policyConsentDialog .policy-consent-document ul,
-        #policyConsentDialog .policy-consent-document ol { margin: 0 0 10px; padding-left: 20px; }
+        #policyConsentDialog .policy-consent-document ol { margin: 0 0 6px; padding-left: 16px; }
         #policyConsentDialog .policy-consent-document ul { list-style: disc; }
         #policyConsentDialog .policy-consent-document ol { list-style: decimal; }
-        #policyConsentDialog .policy-consent-document table { width: 100%; margin: 6px 0 10px; table-layout: fixed; }
+        #policyConsentDialog .policy-consent-document table { width: 100%; margin: 5px 0 8px; table-layout: fixed; }
         #policyConsentDialog .policy-consent-document :is(th, td) { border: 1px solid var(--kst-border, #e5eaf1); padding: 4px; text-align: left; vertical-align: top; }
-        #policyConsentDialog a { display: inline-block; margin: 6px 0 10px; color: var(--kst-blue, #2563eb); text-decoration: underline; }
-        #policyConsentDialog .policy-consent-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+        #policyConsentDialog .policy-consent-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        #policyConsentDialog .policy-consent-actions .kst-btn { min-height: 38px; padding: 6px 12px; font-size: 13px; }
+        #policyConsentStatus:not(:empty) { margin: 8px 0 0; }
         #policyConsentDialog [hidden] { display: none; }
         #policyConsentStatus:empty { display: none; }
     </style>
@@ -1689,16 +1727,21 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     <dialog id="policyConsentDialog" aria-labelledby="policyConsentTitle" aria-describedby="policyConsentStatus">
         <h2 id="policyConsentTitle" tabindex="-1" autofocus>서비스 이용에 필요한 동의</h2>
         <div id="policyConsentFields" hidden>
-            <p>아래 상자에서 각 문서의 전문을 스크롤해 읽을 수 있습니다.</p>
+            <p>각 문서는 상자 안에서 스크롤해 읽을 수 있습니다.</p>
             <section class="policy-consent-item" aria-labelledby="policyTermsTitle">
-                <h3 id="policyTermsTitle">이용약관</h3>
+                <div class="policy-consent-header">
+                    <h3 id="policyTermsTitle">이용약관</h3>
+                    <a href="./terms.html" target="_blank" rel="noopener" aria-label="이용약관 전체 화면으로 보기">전체 보기 ↗</a>
+                </div>
                 <p><strong>주요 내용</strong> · 계정의 안전한 관리, 계정 도용이나 약관 위반 시 이용 제한, 탈퇴 및 기록 삭제</p>
                 <div id="policyTermsDocument" class="policy-consent-document" role="region" aria-label="이용약관 전문" tabindex="0"></div>
-                <a href="./terms.html" target="_blank" rel="noopener">이용약관 전체 화면으로 보기 ↗</a>
                 <label><input id="policyTermsAgreed" type="checkbox">이용약관에 동의합니다. (필수)</label>
             </section>
             <section class="policy-consent-item" aria-labelledby="policyPrivacyTitle">
-                <h3 id="policyPrivacyTitle">개인정보 수집·이용 동의</h3>
+                <div class="policy-consent-header">
+                    <h3 id="policyPrivacyTitle">개인정보 수집·이용 동의</h3>
+                    <a href="./privacy.html" target="_blank" rel="noopener" aria-label="개인정보 처리방침 전체 화면으로 보기">전체 보기 ↗</a>
+                </div>
                 <dl class="policy-consent-summary">
                     <dt>수집·이용 목적</dt>
                     <dd>학생 계정과 로그인 관리, 출석·학습 지원, 학생·교사 소통, 서비스 보안</dd>
@@ -1710,10 +1753,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                     <dd>동의를 거부할 수 있습니다. 필수 정보의 처리에 동의하지 않으면 학생 계정으로 서비스를 이용할 수 없습니다. 선택 사항인 매쓰플랫 연동 정보를 입력하지 않아도 기본 서비스를 이용할 수 있습니다.</dd>
                 </dl>
                 <div id="policyPrivacyDocument" class="policy-consent-document" role="region" aria-label="개인정보 처리방침 전문" tabindex="0"></div>
-                <a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전체 화면으로 보기 ↗</a>
                 <label><input id="policyPrivacyAgreed" type="checkbox">필수 개인정보 수집·이용에 동의합니다.</label>
             </section>
-            <p><strong>만 14세 미만 이용자</strong>는 이 화면에서 혼자 동의하기 전에 학원에 법정대리인 동의 및 확인 절차를 문의해 주세요.</p>
         </div>
         <p id="policyConsentStatus" role="status"></p>
         <div class="policy-consent-actions">
