@@ -158,7 +158,14 @@
         }
         .dash-tab.active, .dash-tab.active:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
         .dash-exam { padding-top: 14px; border-top: 1.5px solid var(--lg-border); }
-        .dash-exam-name { font-size: var(--fs-md); font-weight: 800; color: var(--text-main); word-break: keep-all; }
+        .dash-exam-name { font-size: var(--fs-md); font-weight: 800; color: var(--text-main); overflow-wrap: anywhere; }
+        .dash-exam-details { margin-top: 7px; color: var(--text-main); font-size: var(--fs-xs); }
+        .dash-exam-details summary { width: fit-content; color: var(--primary); font-weight: 700; cursor: pointer; }
+        .dash-exam-details ol {
+            max-height: 100px; overflow: auto; margin: 6px 0 0; padding: 7px 10px 7px 28px; list-style: decimal;
+            border-radius: var(--radius-md); background: var(--input-bg); line-height: 1.45; overflow-wrap: anywhere;
+        }
+        .dash-exam-details li + li { margin-top: 4px; }
         .dash-rank { position: relative; flex: 1 1 auto; min-height: 0; list-style: none; margin: 16px 0 0; padding: 0 0 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 8px; }
         /* 목록이 패널보다 길어 아래에 더 있을 때만 아래쪽이 서서히 사라져, 스크롤할 수 있다는 걸 알려 준다. */
         .dash-rank.more-below { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); }
@@ -177,8 +184,7 @@
         .dash-rank li.r1 .rt { font-size: calc(var(--fs-lg) * 1.15); }
         .dash-rank .rt small { margin-left: 1px; font-size: 0.68em; font-weight: 800; opacity: 0.8; }
         .dash-rank .cnt { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); }
-        /* 같은 학년·같은 날 시험이 여러 개(실력별로 나눠 봄)일 때만 보이는, 그 학생이 본 시험 이름. */
-        .dash-rank .examtag { display: block; margin-top: 2px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-2xs); font-weight: 700; color: var(--text-muted); }
+        .dash-rank .examtag { display: block; margin-top: 2px; white-space: nowrap; font-size: var(--fs-2xs); font-weight: 700; color: var(--text-muted); }
         /* 상태 화면: 불러오는 중(스켈레톤) / 최근 시험 없음 / 불러오지 못함 */
         .dash-empty, .dash-error, .dash-skeleton { display: none; }
         .dash-empty, .dash-error { flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px 0 64px; text-align: center; }
@@ -512,6 +518,10 @@
             <div class="dash-exam">
                 <div class="dash-exam-name" id="dashExamName"></div>
                 <div class="dash-exam-meta" id="dashExamMeta"></div>
+                <details class="dash-exam-details" id="dashExamDetails" hidden>
+                    <summary>시험지 이름 보기</summary>
+                    <ol id="dashExamNames"></ol>
+                </details>
             </div>
             <ol class="dash-rank" id="dashRankList"></ol>
         </div>
@@ -899,7 +909,15 @@
 
             function renderRanking() {
                 const g = data.grades[active];
-                document.getElementById('dashExamName').textContent = g.exam.name;
+                const examNames = g.exam.names || [...new Set(g.ranking.map(r => r.examName).filter(Boolean))];
+                const multiExam = examNames.length > 1;
+                const examNumbers = new Map(examNames.map((name, i) => [name, i + 1]));
+                document.getElementById('dashExamName').textContent = multiExam ? `시험지 ${examNames.length}종` : g.exam.name;
+                const details = document.getElementById('dashExamDetails');
+                details.hidden = !multiExam;
+                details.open = false;
+                document.getElementById('dashExamNames').innerHTML = multiExam
+                    ? examNames.map(name => `<li>${escapeHTML(name)}</li>`).join('') : '';
                 // 문제 수는 같은 시험이면 모두 같으므로 시험 이름 아래에 한 번만 보여 주고, 학생마다 다를 때만 줄마다 보여 준다.
                 // (맞은 문제 수는 보여 주지 않는다.)
                 const totals = [...new Set(g.ranking.map(r => r.total))];
@@ -916,12 +934,12 @@
                 else if (examDate) metaParts.push(`${examDate} 시험`);
                 if (uniform) metaParts.push(`총 ${totals[0]}문제`);
                 document.getElementById('dashExamMeta').textContent = metaParts.join(' · ');
-                const multiExam = (g.exam.names || [...new Set(g.ranking.map(r => r.examName))]).length > 1;
                 const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
                 const list = document.getElementById('dashRankList');
                 list.innerHTML = g.ranking.map((r, i) => {
                     // 메달권이 아닌데 바로 위 줄과 순위가 같으면(공동) 숫자를 흐리게 보여 준다.
                     const tie = i > 0 && !medals[r.rank] && g.ranking[i - 1].rank === r.rank;
+                    const examNumber = examNumbers.get(r.examName);
                     return `
                     <li class="${r.rank <= 3 ? 'r' + r.rank : ''}">
                         <span class="rk${tie ? ' tie' : ''}" ${tie ? `aria-label="공동 ${r.rank}위"` : ''}>${medals[r.rank] || r.rank}</span>
@@ -929,7 +947,7 @@
                         <span class="stat">
                             <span class="rt">${Number.isInteger(r.rate) ? r.rate : r.rate.toFixed(1)}<small>%</small></span>
                             ${uniform ? '' : `<span class="cnt">${r.total}문제</span>`}
-                            ${multiExam && r.examName ? `<span class="examtag" title="${escapeHTML(r.examName)}">${escapeHTML(r.examName)}</span>` : ''}
+                            ${multiExam && examNumber ? `<span class="examtag" title="${escapeHTML(r.examName)}" aria-label="시험지 ${examNumber}, ${escapeHTML(r.examName)}">시험지 ${examNumber}</span>` : ''}
                         </span>
                     </li>`;
                 }).join('');

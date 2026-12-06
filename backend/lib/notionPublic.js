@@ -26,7 +26,7 @@ const ANONYMOUS_NICKNAME = "익명";
 const MAX_NICKNAME_LENGTH = 12;
 const TOP_N = 10;
 const MIN_PARTICIPANTS = 5; // 같은 학년의 해당 일정에 유효한 성적이 합계 5건 이상일 때 표시한다.
-const MAX_EXAM_AGE_DAYS = 90; // 이보다 오래된 성적 입력은 순위에서 제외한다.
+const MAX_EXAM_AGE_DAYS = 10; // 오늘을 포함해 최근 10일 동안 입력된 성적만 표시한다.
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const MAX_ROWS = 20000;
@@ -303,9 +303,12 @@ function examSessions(exam, scoresByDate) {
     const sessions = [];
     while (dates.length) {
         const endDate = dates.shift();
-        const previousDay = new Date(Date.parse(endDate) - DAY_MS).toISOString().slice(0, 10);
-        // 가장 최근 성적부터 묶고, 같은 시험지여도 사흘 연속 이어 붙이지 않는다.
-        const startDate = dates[0] === previousDay ? dates.shift() : endDate;
+        const endDay = new Date(endDate);
+        const weekday = endDay.getUTCDay(); // endDate는 한국 시간 기준 달력 날짜다.
+        const previousDay = new Date(endDay.getTime() - DAY_MS).toISOString().slice(0, 10);
+        // 같은 시험지의 월·화와 수·목만 이틀 일정으로 묶는다.
+        const joinsPreviousDay = (weekday === 2 || weekday === 4) && dates[0] === previousDay;
+        const startDate = joinsPreviousDay ? dates.shift() : endDate;
         const entries = scoresByDate.get(endDate);
         sessions.push({
             exam, startDate, endDate,
@@ -323,19 +326,17 @@ function pickRecentSessions(sessions, minParticipants) {
         if (seenWindows.has(windowKey)) continue;
         seenWindows.add(windowKey);
 
-        // 기준 시험과 날짜가 겹치는 같은 학년 시험을 전부 포함한다.
-        // 같은 시험지를 여러 번 썼다면 겹치는 일정 중 최신 것만 고른다.
-        const matching = new Map();
-        for (const session of sessions) {
-            if (session.startDate > anchor.endDate || session.endDate < anchor.startDate) continue;
-            if (!matching.has(session.exam.id)) matching.set(session.exam.id, session);
-        }
-        const combined = [...matching.values()];
+        // 같은 학년의 다른 시험도 기준 일정 안에 있는 성적만 합친다.
+        const combined = sessions.filter((session) => session.startDate >= anchor.startDate && session.endDate <= anchor.endDate);
         if (combined.reduce((count, s) => count + s.entries.length, 0) >= minParticipants) {
             return { examDate: anchor.exam.date || anchor.endDate, sessions: combined.sort((a, b) => a.exam.name.localeCompare(b.exam.name, "ko")) };
         }
     }
     return null;
+}
+
+function oldestRankingDate(today, maxAgeDays = MAX_EXAM_AGE_DAYS) {
+    return new Date(Date.parse(today) - (maxAgeDays - 1) * DAY_MS).toISOString().slice(0, 10);
 }
 
 async function getExamRankings(client, config = DEFAULTS, { now = new Date(), topN = TOP_N, minParticipants = MIN_PARTICIPANTS, maxAgeDays = MAX_EXAM_AGE_DAYS } = {}) {
@@ -346,7 +347,7 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
     if (scoresDb.truncated) console.error("exam ranking: score rows truncated at", MAX_ROWS);
 
     const today = kstToday(now);
-    const oldestDate = new Date(Date.parse(today) - maxAgeDays * DAY_MS).toISOString().slice(0, 10);
+    const oldestDate = oldestRankingDate(today, maxAgeDays);
     const exams = new Map();
     const examDates = new Map();
     for (const r of examsDb.rows) {
@@ -457,6 +458,7 @@ module.exports = {
     dedupeEntries,
     numberSameNames,
     kstToday,
+    oldestRankingDate,
     getExamRankings,
     leaksRealName,
     leaksOtherRealName,
