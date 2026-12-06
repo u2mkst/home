@@ -976,7 +976,31 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         }
         #policyConsentDialog label { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
         #policyConsentDialog input { width: 18px; height: 18px; flex: none; margin-top: 1px; accent-color: #2563eb; }
-        #policyConsentDialog a { display: inline-block; margin: 6px 0 0 28px; color: var(--kst-blue, #2563eb); text-decoration: underline; }
+        #policyConsentDialog h3 { margin: 0 0 8px; font-size: 16px; font-weight: 750; }
+        #policyConsentDialog .policy-consent-summary { margin: 0 0 12px; font-size: 17px; line-height: 1.55; }
+        #policyConsentDialog .policy-consent-summary dt { margin-top: 6px; font-weight: 750; }
+        #policyConsentDialog .policy-consent-summary dd { margin: 0; }
+        #policyConsentDialog .policy-consent-document {
+            max-height: clamp(120px, 24vh, 200px);
+            overflow: auto;
+            scrollbar-gutter: stable;
+            padding: 10px 12px;
+            border: 1px solid var(--kst-border, #e5eaf1);
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+        #policyConsentDialog .policy-consent-document:focus-visible { outline: 2px solid var(--kst-blue, #2563eb); }
+        #policyConsentDialog .policy-consent-document p { margin: 0 0 10px; color: inherit; }
+        #policyConsentDialog .policy-consent-document h4 { margin: 12px 0 4px; font-weight: 750; }
+        #policyConsentDialog .policy-consent-document ul,
+        #policyConsentDialog .policy-consent-document ol { margin: 0 0 10px; padding-left: 20px; }
+        #policyConsentDialog .policy-consent-document ul { list-style: disc; }
+        #policyConsentDialog .policy-consent-document ol { list-style: decimal; }
+        #policyConsentDialog .policy-consent-document table { width: 100%; margin: 6px 0 10px; table-layout: fixed; }
+        #policyConsentDialog .policy-consent-document :is(th, td) { border: 1px solid var(--kst-border, #e5eaf1); padding: 4px; text-align: left; vertical-align: top; }
+        #policyConsentDialog a { display: inline-block; margin: 6px 0 10px; color: var(--kst-blue, #2563eb); text-decoration: underline; }
         #policyConsentDialog .policy-consent-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
         #policyConsentDialog [hidden] { display: none; }
         #policyConsentStatus:empty { display: none; }
@@ -1665,16 +1689,31 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     <dialog id="policyConsentDialog" aria-labelledby="policyConsentTitle" aria-describedby="policyConsentStatus">
         <h2 id="policyConsentTitle" tabindex="-1" autofocus>서비스 이용에 필요한 동의</h2>
         <div id="policyConsentFields" hidden>
-            <p>이용약관과 개인정보 처리방침을 확인한 뒤 두 항목에 모두 동의해 주세요.</p>
-            <div class="policy-consent-item">
+            <p>아래 상자에서 각 문서의 전문을 스크롤해 읽을 수 있습니다.</p>
+            <section class="policy-consent-item" aria-labelledby="policyTermsTitle">
+                <h3 id="policyTermsTitle">이용약관</h3>
+                <p><strong>주요 내용</strong> · 계정의 안전한 관리, 계정 도용이나 약관 위반 시 이용 제한, 탈퇴 및 기록 삭제</p>
+                <div id="policyTermsDocument" class="policy-consent-document" role="region" aria-label="이용약관 전문" tabindex="0"></div>
+                <a href="./terms.html" target="_blank" rel="noopener">이용약관 전체 화면으로 보기 ↗</a>
                 <label><input id="policyTermsAgreed" type="checkbox">이용약관에 동의합니다. (필수)</label>
-                <a href="./terms.html" target="_blank" rel="noopener">이용약관 전문 확인 ↗</a>
-            </div>
-            <div class="policy-consent-item">
-                <label><input id="policyPrivacyAgreed" type="checkbox">개인정보 처리방침을 확인하고 개인정보 처리에 동의합니다. (필수)</label>
-                <a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문 확인 ↗</a>
-            </div>
-            <p>만 14세 미만 이용자는 법정대리인의 동의가 필요합니다. 법정대리인과 함께 내용을 확인해 주세요.</p>
+            </section>
+            <section class="policy-consent-item" aria-labelledby="policyPrivacyTitle">
+                <h3 id="policyPrivacyTitle">개인정보 수집·이용 동의</h3>
+                <dl class="policy-consent-summary">
+                    <dt>수집·이용 목적</dt>
+                    <dd>학생 계정과 로그인 관리, 출석·학습 지원, 학생·교사 소통, 서비스 보안</dd>
+                    <dt>수집 항목</dt>
+                    <dd>학생 이름, 유투엠 아이디, 학교·학년·반·담당 교사, 계정 식별값, 로그인용 PIN과 인증 기록, IP 기반 접속·기기·보안 정보, 이용한 기능의 출석·학습·업적·순위·로또 예측·소통 기록</dd>
+                    <dt>보유·이용 기간</dt>
+                    <dd>회원 탈퇴 또는 계정 삭제 시까지. 법령에 따른 보존 항목은 해당 기간 동안 별도 보관합니다. 백업과 보안 로그의 처리는 아래 방침에 안내합니다.</dd>
+                    <dt>동의 거부 권리와 영향</dt>
+                    <dd>동의를 거부할 수 있습니다. 필수 정보의 처리에 동의하지 않으면 학생 계정으로 서비스를 이용할 수 없습니다. 선택 사항인 매쓰플랫 연동 정보를 입력하지 않아도 기본 서비스를 이용할 수 있습니다.</dd>
+                </dl>
+                <div id="policyPrivacyDocument" class="policy-consent-document" role="region" aria-label="개인정보 처리방침 전문" tabindex="0"></div>
+                <a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전체 화면으로 보기 ↗</a>
+                <label><input id="policyPrivacyAgreed" type="checkbox">필수 개인정보 수집·이용에 동의합니다.</label>
+            </section>
+            <p><strong>만 14세 미만 이용자</strong>는 이 화면에서 혼자 동의하기 전에 학원에 법정대리인 동의 및 확인 절차를 문의해 주세요.</p>
         </div>
         <p id="policyConsentStatus" role="status"></p>
         <div class="policy-consent-actions">
@@ -2045,6 +2084,36 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         }
     }
 
+    async function readPolicyDocument(path, signal) {
+        const response = await fetch(path, { signal, redirect: 'error' });
+        if (!response.ok) throw new Error('policy_document_unavailable');
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const meta = page.querySelector('.hero .meta');
+        const paper = page.querySelector('main article.paper');
+        if (!meta || !paper || !paper.textContent.trim()) throw new Error('invalid_policy_document');
+
+        const fragment = document.createDocumentFragment();
+        const date = document.createElement('p');
+        date.textContent = meta.textContent;
+        fragment.appendChild(date);
+
+        const safeTags = new Set(['P', 'H2', 'H3', 'UL', 'OL', 'LI', 'STRONG', 'EM', 'DIV', 'BR', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD']);
+        function appendContents(source, destination) {
+            for (const child of source.childNodes) {
+                if (child.nodeType === Node.TEXT_NODE) {
+                    destination.appendChild(document.createTextNode(child.textContent));
+                } else if (safeTags.has(child.tagName)) {
+                    const tag = child.tagName === 'H2' ? 'h4' : child.tagName.toLowerCase();
+                    const element = document.createElement(tag);
+                    appendContents(child, element);
+                    destination.appendChild(element);
+                }
+            }
+        }
+        appendContents(paper, fragment);
+        return fragment;
+    }
+
     function checkUserAuth() {
         const dialog = document.getElementById('policyConsentDialog');
         const fields = document.getElementById('policyConsentFields');
@@ -2055,10 +2124,12 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const retry = document.getElementById('policyConsentRetry');
         const status = document.getElementById('policyConsentStatus');
         let busy = false;
+        let documentsReady = false;
 
         function updateActions() {
-            terms.disabled = privacy.disabled = decline.disabled = retry.disabled = busy;
-            accept.disabled = busy || fields.hidden || !terms.checked || !privacy.checked;
+            terms.disabled = privacy.disabled = busy || !documentsReady;
+            decline.disabled = retry.disabled = busy;
+            accept.disabled = terms.disabled || fields.hidden || !terms.checked || !privacy.checked;
         }
 
         function showConsent(required, message = '') {
@@ -2068,6 +2139,34 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             status.textContent = message;
             if (!dialog.open) dialog.showModal();
             updateActions();
+        }
+
+        async function showRequiredConsent(user) {
+            showConsent(true);
+            if (documentsReady) return;
+
+            status.textContent = '이용약관과 개인정보 처리방침을 불러오고 있습니다.';
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 12000);
+            try {
+                const [termsDocument, privacyDocument] = await Promise.all([
+                    readPolicyDocument('./terms.html', controller.signal),
+                    readPolicyDocument('./privacy.html', controller.signal)
+                ]);
+                if (auth.currentUser !== user) return;
+                document.getElementById('policyTermsDocument').replaceChildren(termsDocument);
+                document.getElementById('policyPrivacyDocument').replaceChildren(privacyDocument);
+                documentsReady = true;
+                status.textContent = '';
+            } catch {
+                if (auth.currentUser !== user) return;
+                retry.hidden = false;
+                status.textContent = '전문을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+            } finally {
+                clearTimeout(timeout);
+                controller.abort();
+                if (auth.currentUser === user) updateActions();
+            }
         }
 
         function continueToHome(user) {
@@ -2095,7 +2194,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 }
             }
             if (auth.currentUser !== user) return;
-            if (state.required) showConsent(true);
+            if (state.required) await showRequiredConsent(user);
             else continueToHome(user);
         }
 
