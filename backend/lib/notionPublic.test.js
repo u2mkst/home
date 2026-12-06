@@ -35,7 +35,7 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         for (const r of rows) {
             const id = "row-" + (n++);
             const sid = "stu-" + (r.real || "none");
-            scoreBlocks[id] = { value: { value: { alive: r.alive !== false, properties: { s1: rel(examId), s2: rel(sid), s3: txt(r.nick || ""), s4: txt(r.total), s5: txt(r.wrong), s6: txt("실명반_" + (r.real || "x")) } } } };
+            scoreBlocks[id] = { value: { value: { alive: r.alive !== false, created_time: r.createdAt, properties: { s1: rel(examId), s2: rel(sid), s3: txt(r.nick || ""), s4: txt(r.total), s5: txt(r.wrong), s6: txt("실명반_" + (r.real || "x")) } } } };
             if (r.real && !hideNames.includes(r.real)) studentBlocks[sid] = { value: { value: { properties: { title: txt(r.real) } } } };
         }
     }
@@ -207,7 +207,7 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
             "줄마다 어느 시험을 봤는지 나오고, 정답률 순서와도 맞음: " + g.ranking.map((r) => r.examName).join());
         ok(!out.grades.some((x) => x.exam.name.includes("중2 지난 시험")), "지난 시험(다른 날)은 함께 묶이지 않고 아예 제외됨(더 최근 날짜가 있으므로)");
 
-        console.log("  (한쪽 인원이 기준 미달이면 그 시험만 빠짐)");
+        console.log("  (같은 날 다른 시험은 인원이 적어도 함께 집계)");
         const client2 = makeClient({
             exams: [
                 { id: "t-up", name: "중3 기말(상위반)", grade: "중3", date: "2026-11-20" },
@@ -217,8 +217,8 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         });
         const out2 = await N.getExamRankings(client2, N.DEFAULTS, { now: NOW });
         const g3 = out2.grades.find((x) => x.grade === "중3");
-        ok(g3.exam.name === "중3 기말(상위반)", "인원이 모자란 쪽은 제목에도 안 끼고 조용히 빠짐(기존 5명 기준 그대로 적용): " + g3.exam.name);
-        ok(g3.exam.participants === 5 && g3.ranking.every((r) => r.examName === "중3 기말(상위반)"), "순위에도 그 시험 학생만 남음");
+        ok(g3.exam.names.length === 2, "같은 날 학년 전체가 기준을 채우면 2명인 시험도 제목에 포함");
+        ok(g3.exam.participants === 7 && g3.ranking.some((r) => r.examName === "중3 기말(하위반·2명뿐)"), "순위에도 소규모 시험의 성적이 포함");
 
         console.log("  (최신 날짜가 둘 다 기준 미달이면 그 전 날짜로)");
         const client3 = makeClient({
@@ -262,6 +262,38 @@ function makeClient({ exams = [], scores = {}, hideNames = [], dropExamColumn = 
         ok(g5.exam.participants === 9, "d-up의 진짜 중복(같은 시험 안)만 한 줄 빠지고 나머지는 합산(4+5=9): " + g5.exam.participants);
         ok(g5.ranking.filter((r) => r.nickname.startsWith("손") || r.nickname.startsWith("제우스")).length === 2,
             "서로 다른 시험 문서의 우연히 같은 점수는 중복으로 보지 않고 둘 다 남음");
+    }
+
+    console.log("[생성 일시 기준: 연속 이틀의 같은 시험지와 겹치는 날의 학년별 시험 합치기]");
+    {
+        const rows = (prefix, createdAt, count) => Array.from({ length: count }, (_, i) => ({
+            nick: prefix + i, real: prefix + "이름" + i, total: 20, wrong: i, createdAt
+        }));
+        const client = makeClient({
+            exams: [
+                { id: "split", name: "중1 시험 A", grade: "중1", date: "2026-09-01" },
+                { id: "other", name: "중1 시험 B", grade: "중1", date: "2026-11-01" },
+                { id: "newer-paper", name: "중1 시험 C", grade: "중1", date: "2026-11-25" },
+                { id: "different-grade", name: "중2 시험", grade: "중2", date: "2026-11-22" },
+            ],
+            scores: {
+                split: [
+                    ...rows("오래된", "2026-11-22T10:00:00+09:00", 5),
+                    ...rows("첫날", Date.parse("2026-11-23T14:59:00Z"), 2), // KST 월요일 23:59
+                    ...rows("둘째", "2026-11-23T15:01:00Z", 2), // KST 화요일 00:01
+                ],
+                other: rows("별도", "2026-11-23T15:00:00+09:00", 1),
+                "newer-paper": rows("시험지날짜", "2026-11-20T11:00:00+09:00", 5),
+                "different-grade": rows("다른학년", "2026-11-24T14:00:00+09:00", 5),
+            },
+        });
+        const { grades } = await N.getExamRankings(client, N.DEFAULTS, { now: NOW });
+        const [grade1, grade2] = grades;
+        ok(grade1.exam.names.join() === "중1 시험 A,중1 시험 B", "시험지 날짜가 오래돼도 최근 성적 입력 기준으로 선택하고, 겹치는 날의 같은 학년 시험도 묶음");
+        ok(grade1.exam.inputStartDate === "2026-11-23" && grade1.exam.inputEndDate === "2026-11-24", "UTC 날짜가 같아도 KST 자정 경계로 두 날짜 구분");
+        ok(grade1.exam.participants === 5 && !grade1.ranking.some((r) => r.nickname.startsWith("오래된")), "같은 시험지라도 3일 연속 이어 붙이지 않음");
+        ok(grade1.ranking.some((r) => r.examName === "중1 시험 B") && grade2.exam.name === "중2 시험", "다른 학년은 날짜가 겹쳐도 별도 탭");
+        ok(!JSON.stringify(grades).includes("createdAt"), "정확한 생성 시각은 공개 응답에 넣지 않음");
     }
 
     console.log("[학년별 최근 시험 순위: 실제 흐름]");

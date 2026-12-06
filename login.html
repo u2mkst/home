@@ -904,13 +904,19 @@
                 // (맞은 문제 수는 보여 주지 않는다.)
                 const totals = [...new Set(g.ranking.map(r => r.total))];
                 const uniform = totals.length === 1;
-                const dm = /^\d{4}-(\d{2})-(\d{2})/.exec(g.exam.date || '');
+                const shortDate = date => {
+                    const parts = /^\d{4}-(\d{2})-(\d{2})/.exec(date || '');
+                    return parts ? `${Number(parts[1])}/${Number(parts[2])}` : '';
+                };
+                const start = shortDate(g.exam.inputStartDate);
+                const end = shortDate(g.exam.inputEndDate);
+                const examDate = shortDate(g.exam.date);
                 const metaParts = [];
-                if (dm) metaParts.push(`${Number(dm[1])}/${Number(dm[2])} 시험`);
+                if (start && end) metaParts.push(`${start === end ? start : `${start}~${end}`} 성적 기준`);
+                else if (examDate) metaParts.push(`${examDate} 시험`);
                 if (uniform) metaParts.push(`총 ${totals[0]}문제`);
                 document.getElementById('dashExamMeta').textContent = metaParts.join(' · ');
-                // 같은 날 시험이 둘 이상 섞여 있을 때만(실력별로 나눠 봄) 학생마다 어느 시험인지 적어 준다.
-                const multiExam = new Set(g.ranking.map(r => r.examName)).size > 1;
+                const multiExam = (g.exam.names || [...new Set(g.ranking.map(r => r.examName))]).length > 1;
                 const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
                 const list = document.getElementById('dashRankList');
                 list.innerHTML = g.ranking.map((r, i) => {

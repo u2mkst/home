@@ -25,8 +25,10 @@ const GRADE_ORDER = ["중1", "중2", "중3", "고1", "고2", "고3"];
 const ANONYMOUS_NICKNAME = "익명";
 const MAX_NICKNAME_LENGTH = 12;
 const TOP_N = 10;
-const MIN_PARTICIPANTS = 5; // 이보다 적게 입력된 시험은 아직 입력 중이거나 일부만 본 시험으로 보고 건너뛴다
-const MAX_EXAM_AGE_DAYS = 90; // 이보다 오래전에 치른 시험은 순위에 쓰지 않는다(지난 시험이 계속 떠 있지 않게). 그 학년은 새 시험이 입력될 때까지 빠진다
+const MIN_PARTICIPANTS = 5; // 같은 학년의 해당 일정에 유효한 성적이 합계 5건 이상일 때 표시한다.
+const MAX_EXAM_AGE_DAYS = 90; // 이보다 오래된 성적 입력은 순위에서 제외한다.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const MAX_ROWS = 20000;
 const REQUEST_TIMEOUT_MS = 25000;
 const NAME_LOOKUP_BATCH = 100;
@@ -164,13 +166,15 @@ async function loadDatabase(client, pageHexId, requiredProps, label) {
     for (const id of result.blockIds) {
         const v = blockValue(blocks[id]);
         if (!v || v.alive === false || !v.properties) continue;
-        rows.push({ id, props: v.properties });
+        const createdAt = typeof v.created_time === "number" ? v.created_time : Date.parse(v.created_time);
+        const kstDate = new Date(createdAt + KST_OFFSET_MS);
+        rows.push({ id, props: v.properties, createdAt: Number.isFinite(kstDate.getTime()) ? createdAt : null });
     }
     return { keys, rows, spaceId: page.spaceId, truncated: result.hasMore === true };
 }
 
 function kstToday(now = new Date()) {
-    return new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    return new Date(now.getTime() + KST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
 // 점수 = 맞은 문항 수(총문항 − 오답), 정답률(%) = 맞은 수 ÷ 총문항 (소수 첫째 자리). 말이 안 되는 값은 건너뛴다.
@@ -294,6 +298,46 @@ function numberSameNames(rows) { // rows: [{ name, studentPageId }]
 }
 
 // ---------- 학년별 최근 시험 순위 ----------
+function examSessions(exam, scoresByDate) {
+    const dates = [...scoresByDate.keys()].sort().reverse();
+    const sessions = [];
+    while (dates.length) {
+        const endDate = dates.shift();
+        const previousDay = new Date(Date.parse(endDate) - DAY_MS).toISOString().slice(0, 10);
+        // 가장 최근 성적부터 묶고, 같은 시험지여도 사흘 연속 이어 붙이지 않는다.
+        const startDate = dates[0] === previousDay ? dates.shift() : endDate;
+        const entries = scoresByDate.get(endDate);
+        sessions.push({
+            exam, startDate, endDate,
+            entries: dedupeEntries(startDate === endDate ? entries : [...entries, ...scoresByDate.get(startDate)]),
+        });
+    }
+    return sessions;
+}
+
+function pickRecentSessions(sessions, minParticipants) {
+    sessions.sort((a, b) => b.endDate.localeCompare(a.endDate) || a.startDate.localeCompare(b.startDate));
+    const seenWindows = new Set();
+    for (const anchor of sessions) {
+        const windowKey = `${anchor.startDate}:${anchor.endDate}`;
+        if (seenWindows.has(windowKey)) continue;
+        seenWindows.add(windowKey);
+
+        // 기준 시험과 날짜가 겹치는 같은 학년 시험을 전부 포함한다.
+        // 같은 시험지를 여러 번 썼다면 겹치는 일정 중 최신 것만 고른다.
+        const matching = new Map();
+        for (const session of sessions) {
+            if (session.startDate > anchor.endDate || session.endDate < anchor.startDate) continue;
+            if (!matching.has(session.exam.id)) matching.set(session.exam.id, session);
+        }
+        const combined = [...matching.values()];
+        if (combined.reduce((count, s) => count + s.entries.length, 0) >= minParticipants) {
+            return { examDate: anchor.exam.date || anchor.endDate, sessions: combined.sort((a, b) => a.exam.name.localeCompare(b.exam.name, "ko")) };
+        }
+    }
+    return null;
+}
+
 async function getExamRankings(client, config = DEFAULTS, { now = new Date(), topN = TOP_N, minParticipants = MIN_PARTICIPANTS, maxAgeDays = MAX_EXAM_AGE_DAYS } = {}) {
     const [examsDb, scoresDb] = await Promise.all([
         loadDatabase(client, config.examsPageId, REQUIRED_EXAM_PROPS, "시험DB"),
@@ -302,87 +346,81 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
     if (scoresDb.truncated) console.error("exam ranking: score rows truncated at", MAX_ROWS);
 
     const today = kstToday(now);
-    const oldestDate = new Date(Date.parse(`${today}T00:00:00Z`) - maxAgeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const oldestDate = new Date(Date.parse(today) - maxAgeDays * DAY_MS).toISOString().slice(0, 10);
     const exams = new Map();
+    const examDates = new Map();
     for (const r of examsDb.rows) {
         const name = textOf(r.props[examsDb.keys["이름"]]).trim();
         const grade = gradeFromName(name, textOf(r.props[examsDb.keys["학년"]]).trim());
-        const date = dateOf(r.props[examsDb.keys["날짜"]]);
-        if (!grade || !name || !date || date > today || date < oldestDate) continue; // 학년/날짜가 없거나, 아직 치르지 않았거나, 너무 오래된 시험은 제외
+        const rawDate = dateOf(r.props[examsDb.keys["날짜"]]);
+        const date = rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) && Number.isFinite(Date.parse(rawDate)) ? rawDate : null;
+        examDates.set(r.id, date);
+        if (!grade || !name || (date && date > today)) continue;
         exams.set(r.id, { id: r.id, grade, name, date });
     }
 
-    // 닉네임은 학생의 고유 속성인데 시험마다 손으로 적혀서, 새 시험은 아직 비어 있는 경우가 많다.
-    // 그런 때는 같은 학생이 이전 시험에 적은 가장 최근 닉네임을 이어서 쓴다(실명 겹침 검사는 그대로 적용된다).
-    const examDateById = new Map();
-    for (const r of examsDb.rows) examDateById.set(r.id, dateOf(r.props[examsDb.keys["날짜"]]) || "");
-    const latestNick = new Map(); // 학생 페이지 id -> { date, nick }
-    for (const r of scoresDb.rows) {
-        const sid = relationIds(r.props[scoresDb.keys["학생이름"]])[0];
-        const nick = cleanNickname(textOf(r.props[scoresDb.keys["닉네임"]]));
-        if (!sid || !nick) continue;
-        const d = examDateById.get(relationIds(r.props[scoresDb.keys["시험지"]])[0]) || "";
-        const prev = latestNick.get(sid);
-        if (!prev || d > prev.date) latestNick.set(sid, { date: d, nick });
-    }
-
+    // 빈 닉네임에는 가장 최근 성적 행의 닉네임을 이어 쓴다.
+    const latestNick = new Map();
     const byExam = new Map();
+    const scoreKeys = scoresDb.keys;
     for (const r of scoresDb.rows) {
-        const examId = relationIds(r.props[scoresDb.keys["시험지"]])[0];
-        if (!examId || !exams.has(examId)) continue;
-        const result = computeResult(numberOf(r.props[scoresDb.keys["총문항"]]), numberOf(r.props[scoresDb.keys["오답"]]));
+        const examId = relationIds(r.props[scoreKeys["시험지"]])[0];
+        const examDate = examDates.get(examId);
+        const studentPageId = relationIds(r.props[scoreKeys["학생이름"]])[0] || null;
+        const nickname = cleanNickname(textOf(r.props[scoreKeys["닉네임"]]));
+        const createdDate = r.createdAt === null ? null : kstToday(new Date(r.createdAt));
+        const inputDate = createdDate || examDate;
+        if (studentPageId && nickname) {
+            const timestamp = r.createdAt ?? (examDate ? Date.parse(`${examDate}T00:00:00+09:00`) : 0);
+            const previous = latestNick.get(studentPageId);
+            if (!previous || timestamp > previous.timestamp) latestNick.set(studentPageId, { timestamp, nickname });
+        }
+
+        if (!exams.has(examId) || !inputDate || inputDate > today || inputDate < oldestDate) continue;
+        const result = computeResult(numberOf(r.props[scoreKeys["총문항"]]), numberOf(r.props[scoreKeys["오답"]]));
         if (!result) continue;
-        if (!byExam.has(examId)) byExam.set(examId, []);
-        const studentPageId = relationIds(r.props[scoresDb.keys["학생이름"]])[0] || null;
-        const own = cleanNickname(textOf(r.props[scoresDb.keys["닉네임"]]));
-        byExam.get(examId).push({
-            nickname: own || (studentPageId && latestNick.has(studentPageId) ? latestNick.get(studentPageId).nick : ""),
-            studentPageId,
-            ...result,
-        });
+        if (!byExam.has(examId)) byExam.set(examId, new Map());
+        const scoresByDate = byExam.get(examId);
+        if (!scoresByDate.has(inputDate)) scoresByDate.set(inputDate, []);
+        scoresByDate.get(inputDate).push({ nickname, studentPageId, ...result });
     }
 
     const byGrade = new Map();
-    for (const exam of exams.values()) {
+    for (const [examId, scoresByDate] of byExam) {
+        const exam = exams.get(examId);
         if (!byGrade.has(exam.grade)) byGrade.set(exam.grade, []);
-        byGrade.get(exam.grade).push(exam);
+        byGrade.get(exam.grade).push(...examSessions(exam, scoresByDate));
     }
 
-    // 학년마다 "가장 최근에 충분한 인원이 입력된 날"을 고르고, 그 날 본 시험을 전부 묶는다.
-    // 실력별로 같은 날 시험을 둘(상위반/하위반 등)로 나눠 보는 경우가 있어서, 탭을 나누지 않고
-    // 한 순위표에 함께 넣는다 — 각 줄에 그 학생이 어느 시험을 봤는지만 같이 표시한다(실제 화면 표시).
     const picked = [];
     for (const grade of [...byGrade.keys()].sort((a, b) => gradeSortKey(a) - gradeSortKey(b) || a.localeCompare(b, "ko"))) {
-        const candidates = byGrade.get(grade).sort((a, b) => b.date.localeCompare(a.date));
-        const qualifies = (e) => (byExam.get(e.id) || []).length >= minParticipants;
-        const anchor = candidates.find(qualifies);
-        if (!anchor) continue;
-        const sameDay = candidates.filter((e) => e.date === anchor.date && qualifies(e)).sort((a, b) => a.name.localeCompare(b.name, "ko"));
-        picked.push({ grade, exams: sameDay });
+        const selected = pickRecentSessions(byGrade.get(grade), minParticipants);
+        if (selected) picked.push({ grade, ...selected });
     }
 
-    // 닉네임이 없거나 실명(본인·다른 학생)을 담은 경우 가린 이름으로 바꾼다.
-    // 닉네임이 다른 학생의 실명일 수도 있어서, 성적표에 나오는 모든 학생의 이름을 읽어 대조한다(요청 처리 중에만 쓰고 버린다).
-    const rosterIds = scoresDb.rows.map((r) => relationIds(r.props[scoresDb.keys["학생이름"]])[0]);
-    const titles = await studentTitles(client, scoresDb.spaceId, [...rosterIds, ...picked.flatMap((p) => p.exams.flatMap((exam) => (byExam.get(exam.id) || []).map((e) => e.studentPageId)))]);
+    // 닉네임에 다른 학생의 실명이 있어도 가릴 수 있도록 성적표의 학생 이름을 대조한다.
+    const rosterIds = scoresDb.rows.map((r) => relationIds(r.props[scoreKeys["학생이름"]])[0]);
+    const titles = await studentTitles(client, scoresDb.spaceId, rosterIds);
     const otherNames = [...titles.values()].map((t) => normalizeForCompare(String(t).replace(/[(\[（].*?[)\]）]/g, ""))).filter((n) => n.length >= 3);
 
-    // 중복 줄 정리는 "같은 시험" 안에서만 한다(서로 다른 시험 문서가 우연히 같은 점수를 가진 건 중복이 아니다).
-    // 정리가 끝난 뒤에는 같은 날 시험을 전부 합쳐 하나의 순위로 매긴다(상위 10명은 시험을 가리지 않고 정답률 기준).
-    const rankings = picked.map((p) => {
-        const merged = p.exams.flatMap((exam) => dedupeEntries(byExam.get(exam.id) || []).map((e) => ({ ...e, examName: exam.name })));
-        return { grade: p.grade, exams: p.exams, entries: merged, ranked: buildRanking(merged, topN) };
-    });
-
-    const grades = rankings.map(({ grade, exams, entries, ranked }) => {
+    const grades = picked.map(({ grade, examDate, sessions }) => {
+        const entries = sessions.flatMap(({ exam, entries }) => entries.map((entry) => ({
+            ...entry,
+            nickname: entry.nickname || latestNick.get(entry.studentPageId)?.nickname || "",
+            examName: exam.name,
+        })));
+        const ranked = buildRanking(entries, topN);
         const shownNames = numberSameNames(ranked.map((e) => ({ name: displayName(e, titles, otherNames), studentPageId: e.studentPageId })));
         const rates = entries.map((e) => e.rate);
+        const names = sessions.map(({ exam }) => exam.name);
         return {
             grade,
             exam: {
-                // 같은 날 시험이 여럿이면 이름을 모두 이어 붙인다(예: "중2 기말(상위반) · 중2 기말(하위반)").
-                name: exams.map((e) => e.name).join(" · "),
-                date: exams[0].date,
+                name: names.join(" · "),
+                names,
+                date: examDate,
+                inputStartDate: sessions.map((s) => s.startDate).sort()[0],
+                inputEndDate: sessions.map((s) => s.endDate).sort().at(-1),
                 participants: entries.length,
                 avgRate: Math.round((rates.reduce((a, b) => a + b, 0) / rates.length) * 10) / 10,
                 maxRate: Math.max(...rates),
@@ -394,7 +432,6 @@ async function getExamRankings(client, config = DEFAULTS, { now = new Date(), to
                 score: e.score,
                 total: e.total,
                 rate: e.rate,
-                // 같은 날 시험이 둘 이상일 때만 뜻이 있어서, 그때만 화면이 줄마다 보여 준다(단일 시험이면 매 줄이 어차피 같은 이름).
                 examName: e.examName,
             })),
         };
