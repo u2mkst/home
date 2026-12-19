@@ -3627,21 +3627,25 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             updateWelcomeMessage();
             return;
         }
-        if (!examDate) {
-            ddayZone.innerText = "학사 일정 분석불가";
-            hasUpcomingExamForGreeting = false;
-            updateWelcomeMessage();
-            return;
-        }
-
-        const targetDate = new Date(examDate + "T00:00:00");
+        ddayZone.style.display = '';
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        targetDate.setHours(0, 0, 0, 0);
 
-        const diffTime = targetDate - today;
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        let schoolTag = currentStudentData.schoolName ? currentStudentData.schoolName.replace("대한민국", "").substring(0,5) : "학교";
+        // 교육부에서 발표한 수능 시행일. 날짜가 지난 수능은 자동으로 건너뛴다.
+        const csatDates = [
+            "2026-11-19", // 2027학년도
+            "2027-11-18", // 2028학년도
+            "2028-11-16"  // 2029학년도
+        ];
+        const schoolExamDate = examDate ? new Date(examDate + "T00:00:00") : null;
+        const hasSchoolExam = !!schoolExamDate && schoolExamDate >= today;
+        const targetDate = hasSchoolExam ? schoolExamDate :
+            csatDates.map(date => new Date(date + "T00:00:00")).find(date => date >= today);
+        const dayNumber = date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+        const diffDays = targetDate ? dayNumber(targetDate) - dayNumber(today) : null;
+        const schoolTag = currentStudentData?.schoolName ? currentStudentData.schoolName.replace("대한민국", "").substring(0,5) : "학교";
+        const label = hasSchoolExam ? `${schoolTag} [${examName}]` :
+            targetDate ? `${targetDate.getFullYear() + 1}학년도 수능` : "수능 일정 발표 대기";
 
         // 시험 이름 한 줄 + 한 줄 띄고 D-n (패널 안에서 두 줄로 읽히게 두 조각으로 그린다)
         const setDday = (name, n) => {
@@ -3653,11 +3657,11 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             if (n) { const b = document.createElement('span'); b.className = 'dd-n'; b.textContent = n; ddayZone.appendChild(b); }
             if (typeof fitDdayMarquee === 'function') fitDdayMarquee();
         };
-        if (diffDays > 0) { setDday(`${schoolTag} [${examName}]`, `D-${diffDays}`); }
-        else if (diffDays === 0) { setDday(`${schoolTag} [${examName}]`, 'D-DAY'); }
-        else { setDday("예정된 시험 없음"); }
+        if (diffDays > 0) { setDday(label, `D-${diffDays}`); }
+        else if (diffDays === 0) { setDday(label, 'D-DAY'); }
+        else { setDday(label); }
 
-        hasUpcomingExamForGreeting = diffDays >= 0;
+        hasUpcomingExamForGreeting = hasSchoolExam;
         updateWelcomeMessage();
     }
 
