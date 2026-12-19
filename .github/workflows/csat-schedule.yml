@@ -1,0 +1,38 @@
+name: Refresh official CSAT schedule
+
+on:
+  schedule:
+    - cron: '25 22 * * 0'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/csat-schedule.yml'
+      - 'scripts/refresh-csat-schedule.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: csat-schedule
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read official Ministry of Education announcements
+        run: python3 scripts/refresh-csat-schedule.py
+      - name: Save confirmed dates if changed
+        run: |
+          if git diff --quiet -- data/csat-schedule.json; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/csat-schedule.json
+          git commit -m "Refresh confirmed CSAT schedule"
+          git pull --rebase origin main
+          git push origin HEAD:main

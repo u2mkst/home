@@ -3618,7 +3618,51 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     // "화이팅!" 인사말은 실제로 다가오는/오늘인 시험이 있는 학생한테만 보여준다.
     let hasUpcomingExamForGreeting = false;
 
-    function renderDDayBadge(examDate, examName = "정기고사") {
+    let ddayRenderRequest = 0;
+    let csatSchedulePromise = null;
+
+    function loadCsatDates() {
+        if (!csatSchedulePromise) {
+            const parse = data => {
+                if (!Array.isArray(data?.exams) || !data.exams.length) throw new Error("Invalid CSAT schedule");
+                const dates = data.exams.map(exam => {
+                    const date = new Date(exam.date + "T00:00:00");
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(exam.date) || dateToYmd(date) !== exam.date.replaceAll("-", "") ||
+                        date.getFullYear() + 1 !== exam.academicYear) throw new Error("Invalid CSAT date");
+                    return exam.date;
+                });
+                return [...new Set(dates)].sort();
+            };
+            // 예약 갱신으로 저장소의 데이터가 바뀌면 Pages 재배포 없이 최신 일정이 조회된다.
+            const sources = [
+                "https://raw.githubusercontent.com/u2mkst/home/main/data/csat-schedule.json",
+                "./data/csat-schedule.json"
+            ];
+            csatSchedulePromise = (async () => {
+                const getSchedule = async url => {
+                    const controller = new AbortController();
+                    const timeout = setTimeout(() => controller.abort(), 5000);
+                    try {
+                        const res = await fetch(url, { cache: "no-cache", signal: controller.signal });
+                        if (!res.ok) throw new Error("CSAT schedule unavailable");
+                        return await res.json();
+                    } finally { clearTimeout(timeout); }
+                };
+                try {
+                    const data = await getSchedule(sources[0]);
+                    const dates = parse(data);
+                    try { localStorage.setItem("kst_csat_schedule", JSON.stringify(data)); } catch {}
+                    return dates;
+                } catch {}
+                try { return parse(JSON.parse(localStorage.getItem("kst_csat_schedule"))); } catch {}
+                try { return parse(await getSchedule(sources[1])); } catch { return []; }
+            })();
+        }
+        return csatSchedulePromise;
+    }
+
+    async function renderDDayBadge(examDate, examName = "정기고사") {
+        const requestId = ++ddayRenderRequest;
         const ddayZone = document.getElementById('ddayText');
         if (!ddayZone) return;
         if (currentStudentData && currentStudentData.schoolName && currentStudentData.schoolName.includes('초등')) {
@@ -3631,16 +3675,16 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        // 교육부에서 발표한 수능 시행일. 날짜가 지난 수능은 자동으로 건너뛴다.
-        const csatDates = [
-            "2026-11-19", // 2027학년도
-            "2027-11-18", // 2028학년도
-            "2028-11-16"  // 2029학년도
-        ];
         const schoolExamDate = examDate ? new Date(examDate + "T00:00:00") : null;
         const hasSchoolExam = !!schoolExamDate && schoolExamDate >= today;
-        const targetDate = hasSchoolExam ? schoolExamDate :
-            csatDates.map(date => new Date(date + "T00:00:00")).find(date => date >= today);
+        let targetDate = schoolExamDate;
+        if (!hasSchoolExam) {
+            hasUpcomingExamForGreeting = false;
+            updateWelcomeMessage();
+            const csatDates = await loadCsatDates();
+            if (requestId !== ddayRenderRequest) return;
+            targetDate = csatDates.map(date => new Date(date + "T00:00:00")).find(date => date >= today);
+        }
         const dayNumber = date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
         const diffDays = targetDate ? dayNumber(targetDate) - dayNumber(today) : null;
         const schoolTag = currentStudentData?.schoolName ? currentStudentData.schoolName.replace("대한민국", "").substring(0,5) : "학교";
