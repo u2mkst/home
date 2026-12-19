@@ -128,16 +128,15 @@
             justify-content: center;
         }
 
-        /* 📊 시험 순위 패널: 화면 왼쪽 가장자리에 붙어 항상 열려 있다(페이지가 열릴 때 왼쪽에서 한 번 튀어나온다).
-           로그인 카드는 이 패널을 피해 남은 공간의 가운데에 놓이고, 둘 다 동시에 쓸 수 있다.
-           폭이 좁아 나란히 둘 수 없는 화면(폰·세로 태블릿)에서는 로그인이 우선이라 패널을 숨긴다. */
+        /* 최근 시험 순위가 있을 때만 왼쪽 패널을 표시한다.
+           로그인 카드는 패널이 보일 때 남은 공간 중앙에 놓고, 좁은 화면에서는 패널을 숨긴다. */
         :root { --dash-w: clamp(320px, 30vw, 420px); }
         .login-dashboard { display: none; }
         @keyframes dashPop { 0% { transform: translateX(-105%); } 100% { transform: translateX(0); } }
         @media (min-width: 900px) {
-            body { padding-left: calc(var(--dash-w) + 16px); }
+            body.has-exam-ranking { padding-left: calc(var(--dash-w) + 16px); }
             /* 스프링 효과로 살짝 넘쳐도 빈틈이 안 보이게 40px 바깥으로 더 뻗어 있다. */
-            .login-dashboard {
+            body.has-exam-ranking .login-dashboard {
                 position: fixed; top: 0; bottom: 0; left: -40px; z-index: 50; display: flex; flex-direction: column;
                 width: calc(var(--dash-w) + 40px); padding: 28px 24px 20px 64px;
                 background: #fff; border-right: 1.5px solid var(--lg-border); box-shadow: 6px 0 24px rgba(15, 23, 42, 0.06);
@@ -186,71 +185,9 @@
             display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
             font-size: 10px; font-weight: 600; color: var(--text-muted);
         }
-        /* 상태 화면: 불러오는 중(스켈레톤) / 최근 시험 없음 / 불러오지 못함 */
-        .dash-empty, .dash-error, .dash-skeleton { display: none; }
-        .dash-empty, .dash-error { flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px 0 64px; text-align: center; }
-        .dash-empty svg, .dash-error svg { width: 64px; height: 64px; margin-bottom: 8px; color: var(--text-muted); opacity: 0.55; }
-        .dash-empty-title { font-size: var(--fs-lg); font-weight: 800; color: var(--text-main); }
-        .dash-empty-sub { font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.5; }
-        .dash-retry, .dash-retry:hover, .dash-retry:active { width: auto; margin-top: 12px; padding: 10px 22px; font-size: var(--fs-sm); transform: none; }
-        .dash-skeleton { flex-direction: column; gap: 14px; margin-top: 16px; }
-        .sk { background: linear-gradient(90deg, #EEF1F4 25%, #F7F8FA 50%, #EEF1F4 75%); background-size: 200% 100%; animation: dashShimmer 1.3s ease-in-out infinite; }
-        @keyframes dashShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-        .sk-tabs { display: flex; gap: 8px; }
-        .sk-tab { width: 64px; height: 34px; border-radius: 999px; }
-        .sk-name { width: 78%; height: 18px; border-radius: 8px; }
-        .sk-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
-        .sk-row { height: 44px; border-radius: var(--radius-md); }
         .dash-exam-meta { margin-top: 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-        .dash-school { display: none; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-        .dash-school-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-bottom: 14px; }
-        .dash-school-grades { --grade-offset: 2; position: relative; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #F2F5F9; }
-        .dash-school[data-grade="1"] .dash-school-grades { --grade-offset: 0; }
-        .dash-school[data-grade="2"] .dash-school-grades { --grade-offset: 1; }
-        .dash-school-grades::before {
-            content: ''; position: absolute; inset: 3px auto 3px 3px; width: calc((100% - 10px) / 3);
-            background: #fff; border-radius: 7px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
-            transform: translateX(calc((100% + 2px) * var(--grade-offset)));
-            transition: transform 280ms cubic-bezier(.22, .8, .2, 1); pointer-events: none;
-        }
-        .dash-school-grades .dash-tab { position: relative; flex: 1 1 0; min-width: 0; padding: 7px 4px; border: 0; border-radius: 7px; background: transparent; font-size: var(--fs-sm); transition: color 180ms ease, transform 140ms ease; }
-        .dash-school-grades .dash-tab.active, .dash-school-grades .dash-tab:hover { color: var(--primary); background: transparent; box-shadow: none; }
-        .dash-school-grades .dash-tab:active { transform: scale(0.96); }
-        .dash-school-region { position: relative; display: inline-flex; align-items: center; }
-        .dash-school-region select { appearance: none; width: 88px; min-width: 0; height: 36px; padding: 0 23px 0 11px; border: 1px solid var(--lg-border); border-radius: 9px; background: #fff; color: var(--text-main); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; transition: border-color 180ms ease, background-color 180ms ease; }
-        .dash-school-region select:hover { border-color: #B8CBE8; background-color: #F9FBFF; }
-        .dash-school-region::after { content: ''; position: absolute; right: 11px; top: calc(50% - 4px); width: 6px; height: 6px; border: solid var(--text-muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
-        .dash-school-grades .dash-tab:focus-visible, .dash-school-region select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-        .dash-school .dash-exam { margin-top: 0; padding-top: 13px; }
-        .dash-school .dash-exam-name { font-size: var(--fs-md); font-weight: 750; }
-        .dash-school .dash-exam-meta { font-size: 10px; font-weight: 600; line-height: 1.5; }
-        .dash-school .dash-rank { margin-top: 10px; gap: 3px; padding-bottom: 12px; }
-        @keyframes schoolRankEnter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .dash-school .dash-rank li { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 9px; margin-inline: 0; padding: 7px 9px; border-radius: 8px; background: transparent; border-bottom: 1px solid #F0F2F5; box-shadow: none; animation: schoolRankEnter 250ms cubic-bezier(.2, .72, .2, 1) both; animation-delay: calc(var(--rank-entry, 0) * 13ms); }
-        .dash-school .dash-rank li.r1 { background: #EDF4FF; border-bottom-color: transparent; }
-        .dash-school .dash-rank .rk { font-size: 11px; line-height: 24px; border-radius: 6px; font-weight: 700; }
-        .dash-school .dash-rank li.r1 .rk { background: #DCE9FF; color: var(--primary); }
-        .dash-school .dash-rank .nick { font-size: var(--fs-sm); }
-        .dash-school .dash-rank .rt { font-size: var(--fs-sm); font-weight: 800; }
-        .dash-school .dash-rank[hidden] { display: none; }
-        .dash-school .dash-school-note {
-            flex: none; margin: 0; padding-top: 6px; text-align: center;
-            font-size: 10px; line-height: 1.5; color: var(--text-muted);
-        }
-        .dash-school .dash-school-note a { color: inherit; text-decoration: underline; }
-        .dash-school-status { flex: 1; align-content: center; margin: 18px 6px; text-align: center; font-size: var(--fs-sm); line-height: 1.6; color: var(--text-muted); }
-        .dash-school-status:not([hidden]) { animation: schoolRankEnter 220ms ease-out both; }
-        .login-dashboard.is-loading .dash-body, .login-dashboard.is-empty .dash-body,
-        .login-dashboard.is-error .dash-body, .login-dashboard.is-school .dash-body { display: none; }
-        .login-dashboard.is-school .dash-school { display: flex; }
-        .login-dashboard.is-loading .dash-skeleton { display: flex; }
-        .login-dashboard.is-empty .dash-empty, .login-dashboard.is-error .dash-error { display: flex; }
         @media (prefers-reduced-motion: reduce) {
-            .sk { animation: none; }
             .login-dashboard { animation: none; }
-            .dash-school-grades::before, .dash-school-grades .dash-tab, .dash-school-region select { transition: none; }
-            .dash-school-grades .dash-tab:active { transform: none; }
-            .dash-school .dash-rank li, .dash-school-status:not([hidden]) { animation: none; }
         }
 
         @media (min-width: 700px) {
@@ -549,12 +486,12 @@
         </div>
     </div>
 
-    <!-- 📊 시험 순위 패널: 왼쪽 가장자리에 붙어 항상 열려 있다(학년별 최근 시험, 정답률·문제 수만). 폭이 좁으면 CSS로 숨긴다. -->
-    <aside class="login-dashboard is-loading" id="examDashboard" aria-label="시험 순위">
+    <!-- 최근 시험 순위가 있을 때만 표시하는 패널 -->
+    <aside class="login-dashboard" id="examDashboard" aria-label="시험 순위">
         <div class="dash-head">
             <div class="dash-title">
                 <span class="dash-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/></svg></span>
-                <span id="dashTitle">시험 순위</span>
+                <span>시험 순위</span>
             </div>
         </div>
         <div class="dash-body">
@@ -565,53 +502,6 @@
             </div>
             <ol class="dash-rank" id="dashRankList"></ol>
             <p class="dash-rank-limit">Top10만 표시됩니다</p>
-        </div>
-        <section class="dash-school" id="dashSchool" aria-label="중학교 수학 A 비율 순위">
-            <div class="dash-school-controls">
-                <div class="dash-school-grades" role="group" aria-label="학년">
-                    <button type="button" class="dash-tab" data-school-grade="1" aria-pressed="false">중1</button>
-                    <button type="button" class="dash-tab" data-school-grade="2" aria-pressed="false">중2</button>
-                    <button type="button" class="dash-tab" data-school-grade="3" aria-pressed="false">중3</button>
-                </div>
-                <label class="dash-school-region">
-                    <select id="dashSchoolRegion" aria-label="지역 선택">
-                        <option value="yeongtong">영통구</option>
-                        <option value="suwon">수원시</option>
-                        <option value="national">전국</option>
-                    </select>
-                </label>
-            </div>
-            <div class="dash-exam">
-                <div class="dash-exam-name">수학 A 비율 순위</div>
-                <div class="dash-exam-meta" id="dashSchoolPeriod"></div>
-            </div>
-            <p class="dash-school-status" id="dashSchoolStatus" role="status" hidden></p>
-            <ol class="dash-rank" id="dashSchoolList" aria-label="학교별 수학 A 비율"></ol>
-            <p class="dash-rank-limit" id="dashSchoolLimit" hidden>Top10만 표시됩니다 · 공동 순위 포함</p>
-            <p class="dash-school-note">
-                학교별 평가 기준이 다르며 조회된 학교 기준입니다.<br>
-                <a href="https://www.schoolinfo.go.kr/si/pi/pnsipi_a01_l1.do?searchYear=2026" target="_blank" rel="noopener">원자료 학교알리미</a> ·
-                <a id="dashSchoolSource" href="https://hakgyolab.com/data" target="_blank" rel="noopener">집계 학교랩</a>
-            </p>
-        </section>
-        <div class="dash-empty">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/></svg>
-            <div class="dash-empty-title">최근 시험이 없어요</div>
-            <div class="dash-empty-sub">새 시험 점수가 입력되면<br>이곳에 순위가 나타나요</div>
-        </div>
-        <div class="dash-error">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>
-            <div class="dash-empty-title">순위를 불러오지 못했어요</div>
-            <div class="dash-empty-sub">잠시 후 다시 시도해 주세요</div>
-            <button type="button" class="dash-retry" id="dashRetry">다시 시도</button>
-        </div>
-        <div class="dash-skeleton" aria-hidden="true">
-            <div class="sk-tabs"><div class="sk sk-tab"></div><div class="sk sk-tab"></div><div class="sk sk-tab"></div></div>
-            <div class="sk sk-name"></div>
-            <div class="sk-rows">
-                <div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div>
-                <div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div>
-            </div>
         </div>
     </aside>
 
@@ -961,28 +851,11 @@
             );
         }
 
-        // 📊 시험 순위 패널(왼쪽에 항상 열려 있음): 학년별 최근 시험의 순위를 닉네임·정답률·문제 수로만 보여 준다.
-        // 로그인 없이 부르는 공개 데이터이고, 페이지가 열릴 때 바로 받아 온다.
+        // 공개 시험 순위는 최근 성적이 있을 때만 로그인 화면에 표시한다.
         (function initExamDashboard() {
             const panel = document.getElementById('examDashboard');
-            const retryBtn = document.getElementById('dashRetry');
             if (!panel) return;
-            let data = null, active = 0, loading = false;
-            let schoolData = null, schoolGrade = '3', schoolRegion = 'yeongtong';
-            const schoolPanel = document.getElementById('dashSchool');
-            const schoolRegionSelect = document.getElementById('dashSchoolRegion');
-            const dashTitle = document.getElementById('dashTitle');
-
-            function setState(state) { // loading | ready | school | empty | error
-                const showingSchools = state === 'school';
-                panel.classList.toggle('is-school', showingSchools);
-                dashTitle.textContent = showingSchools ? '중학교 순위' : '시험 순위';
-                panel.setAttribute('aria-label', dashTitle.textContent);
-                panel.classList.toggle('is-loading', state === 'loading');
-                panel.classList.toggle('is-empty', state === 'empty');
-                panel.classList.toggle('is-error', state === 'error');
-                panel.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
-            }
+            let data = null, active = 0, loading = false, failed = false;
 
             function shortExamLabel(name) {
                 const title = name.trim().replace(/^(?:초|중|고)\s*[1-6](?:\s*[-–]\s*[12])?\s*/, '');
@@ -1053,93 +926,35 @@
                 }));
             }
 
-            function renderSchools() {
-                schoolPanel.dataset.grade = schoolGrade;
-                schoolPanel.querySelectorAll('[data-school-grade]').forEach(button => {
-                    const selected = button.dataset.schoolGrade === schoolGrade;
-                    button.classList.toggle('active', selected);
-                    button.setAttribute('aria-pressed', String(selected));
-                });
-                schoolRegionSelect.value = schoolRegion;
-                const term = schoolData.grades[schoolGrade];
-                const region = term?.regions[schoolRegion];
-                const period = document.getElementById('dashSchoolPeriod');
-                const status = document.getElementById('dashSchoolStatus');
-                const list = document.getElementById('dashSchoolList');
-                const isNational = schoolRegion === 'national';
-                const source = document.getElementById('dashSchoolSource');
-                source.href = isNational ? 'https://allinfo.today/education/middle-achievements?subject=%EC%88%98%ED%95%99&metric=a' : 'https://hakgyolab.com/data';
-                source.textContent = isNational ? '집계 올인포 투데이' : '집계 학교랩';
-                const termLabel = `${region?.year ?? term.year}학년도 ${region?.semester ?? term.semester}학기`;
-                period.textContent = region ? `${termLabel} · ${region.count.toLocaleString('ko-KR')}개교 비교 · ${region.coverage ?? (isNational ? '수집분' : '공시 자료')}` : termLabel;
-                status.hidden = Boolean(region?.schools.length);
-                status.textContent = status.hidden ? '' : isNational ? '올인포에서 이 학년의 수학 A 비율을 제공하지 않아요.' : '이 학년의 해당 학기 비교 자료가 없어요.';
-                list.hidden = !status.hidden;
-                document.getElementById('dashSchoolLimit').hidden = !status.hidden;
-                let rank = 0, previousRate = null;
-                list.innerHTML = (region?.schools ?? []).map(([name, rate], i) => {
-                    if (rate !== previousRate) rank = i + 1;
-                    previousRate = rate;
-                    return `<li class="${rank <= 3 ? 'r' + rank : ''}" style="--rank-entry: ${i}">
-                        <span class="rk"${i > 0 && rate === region.schools[i - 1][1] ? ` aria-label="공동 ${rank}위"` : ''}>${rank}</span>
-                        <span class="nick" title="${escapeHTML(name)}">${escapeHTML(name)}</span>
-                        <span class="stat"><span class="rt">${rate.toFixed(1)}<small>%</small></span></span>
-                    </li>`;
-                }).join('');
-                list.scrollTop = 0;
-            }
-
-            async function loadSchools() {
-                let response;
-                if (location.hostname === 'u2mkst.github.io') {
-                    try {
-                        response = await fetch('https://raw.githubusercontent.com/u2mkst/home/main/data/middle-school-math-a.json', { signal: AbortSignal.timeout(5000) });
-                    } catch (_) {}
-                }
-                if (!response?.ok) response = await fetch('./data/middle-school-math-a.json');
-                if (!response.ok) { setState('empty'); return; }
-                schoolData = await response.json();
-                renderSchools();
-                setState('school');
-            }
-
-            schoolPanel.addEventListener('click', event => {
-                const button = event.target.closest('[data-school-grade]');
-                if (!button || !schoolData || schoolGrade === button.dataset.schoolGrade) return;
-                schoolGrade = button.dataset.schoolGrade;
-                renderSchools();
-            });
-
-            schoolRegionSelect.addEventListener('change', () => {
-                if (!schoolData) return;
-                schoolRegion = schoolRegionSelect.value;
-                renderSchools();
-            });
-
             async function load() {
                 if (loading) return;
                 loading = true;
-                setState('loading');
+                failed = false;
                 try {
                     const res = await fetch(`${BACKEND_URL}/api/weather?data=exam-ranking`);
                     const json = res.ok ? await res.json() : null;
-                    if (!json || !Array.isArray(json.grades)) { setState('error'); return; }
-                    data = json;
+                    if (!json || !Array.isArray(json.grades)) throw new Error('Invalid exam ranking');
+                    const grades = json.grades.filter(grade => Array.isArray(grade?.ranking) && grade.ranking.length > 0);
+                    if (!grades.length) {
+                        document.body.classList.remove('has-exam-ranking');
+                        return;
+                    }
+                    data = { ...json, grades };
                     active = 0;
-                    if (!json.grades.length) { await loadSchools(); return; }
                     renderTabs();
                     renderRanking();
-                    setState('ready');
+                    document.body.classList.add('has-exam-ranking');
+                    updateFade();
                 } catch (e) {
-                    setState('error'); // 순위는 부가 정보라서 실패해도 로그인에는 영향이 없다
+                    // 순위 조회 오류도 로그인 화면에는 표시하지 않는다.
+                    failed = true;
+                    document.body.classList.remove('has-exam-ranking');
                 } finally {
                     loading = false;
                 }
             }
 
-            if (retryBtn) retryBtn.addEventListener('click', load);
-            // 인터넷이 끊겨서 못 불러왔다면, 연결이 돌아오는 순간 저절로 다시 불러온다.
-            window.addEventListener('online', () => { if (panel.classList.contains('is-error')) load(); });
+            window.addEventListener('online', () => { if (failed) load(); });
             load();
         })();
 
