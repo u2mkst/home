@@ -454,6 +454,87 @@
         .kst-loading-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #004bbf, #8FB8FA); animation: kstLoadingProgress 1.4s infinite ease-in-out; transform-origin: left; }
         @keyframes kstLoadingProgress { 0% { transform: scaleX(0); } 50% { transform: scaleX(0.7); } 100% { transform: scaleX(1); opacity: 0; } }
         .kst-loading-subtext { font-family: 'Paperlogy', -apple-system, sans-serif; font-size: var(--fs-sm); color: #86868b; font-weight: 600; }
+        @font-face{font-family:Paper;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2);font-display:swap}
+        .login-frame { display:contents }
+        .daily-study, .has-exam-ranking .daily-study { display:none }
+        body.login-view {
+            background:#f2f4f6; padding:28px 3%; color:#15233d;
+            font:14px Paper,var(--font-body); letter-spacing:-.35px;
+        }
+        .login-view .login-frame {
+            display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(980px,100%);
+            min-height:605px; background:white; border-radius:28px; padding:12px;
+            box-shadow:0 8px 32px #1835570c;
+        }
+        .login-view .tablet-shell { align-items:center; padding:16px 11% }
+        .login-view .container { max-width:350px }
+        .login-view .auth-shell { padding:0; border:0; animation:none }
+        .login-view #logoZone { margin:0 auto 18px }
+        .login-view:not(.has-exam-ranking) #logoZone { display:none }
+        .login-view .logo-wrapper { width:180px; height:42px; overflow:hidden; display:grid; place-content:center }
+        .login-view .logo-img { display:block; width:244px; height:auto }
+        #loginCard h1 { text-align:center; font:30px Paper,var(--font-body); margin:0 0 34px; letter-spacing:-1px }
+        #loginCard .form-group { margin:0 0 18px }
+        #loginCard label { font:13px Paper,var(--font-body); margin:0 0 8px }
+        #loginCard input { border:1px solid #d8e0ed; border-radius:12px; background:#fafbfd; height:50px; padding:0 15px; font:16px Paper,var(--font-body) }
+        #loginCard input:focus { border-color:var(--primary) }
+        #loginCard #loginPassword { padding-right:48px }
+        #loginSubmitBtn { height:51px; border-radius:12px; margin:6px 0 0; font:16px Paper,var(--font-body); background:var(--primary); box-shadow:none }
+        #loginSubmitBtn:hover { background:var(--primary-hover) }
+        #loginSwitchMode { font-size:13px; margin-top:20px }
+        .login-view .quick-link-card { margin-top:22px; padding-top:15px; border:0; border-top:1px solid #e6ebf3; border-radius:0 }
+        .login-view .quick-link-icon { display:none }
+        .login-view .quick-link-label { color:#43536b; font:14px Paper,var(--font-body) }
+        .login-view .quick-link-item::after { content:"↗"; color:var(--primary) }
+        .login-view .quick-link-item { border-radius:9px }
+        .login-view .page-footer { margin-top:16px }
+        @media(min-width:761px) {
+            .login-view .login-frame { min-height:630px }
+            .login-view .daily-study .long { font-size:clamp(20px,2.25vw,25px) }
+        }
+        .login-view:not(.has-exam-ranking) .daily-study {
+            position:relative; display:flex; flex-direction:column; justify-content:center;
+            padding:40px 10% 142px; border-radius:15px; overflow:hidden;
+            background:linear-gradient(155deg,#f7faff,var(--wash,#e4efff));
+        }
+        .daily-study::before {
+            content:""; position:absolute; inset:0; pointer-events:none;
+            background:linear-gradient(#004bbf12 1px,transparent 1px),linear-gradient(90deg,#004bbf12 1px,transparent 1px);
+            background-size:24px 24px; mask-image:radial-gradient(ellipse 95% 46% at 85% 100%,black,transparent);
+        }
+        .daily-study .header-zone { align-self:flex-start; margin:0 0 36px; mix-blend-mode:multiply }
+        .daily-study blockquote {
+            margin:0; font-size:clamp(24px,3.15vw,35px); letter-spacing:-1px; line-height:1.5;
+            color:#123563; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere;
+        }
+        .daily-study .long { font-size:clamp(21px,2.25vw,26px) }
+        .daily-study cite { font:13px/1.5 Paper,var(--font-body); color:#546986; margin-top:17px }
+        .construction { position:absolute; right:5%; bottom:2%; width:40%; max-width:178px; pointer-events:none }
+        .login-view.has-exam-ranking .login-dashboard {
+            display:flex; flex-direction:column; position:relative; inset:auto; z-index:auto;
+            width:100%; min-width:0; height:100%; min-height:581px; padding:24px 7% 14px;
+            background:#f5f8fc; border:0; border-radius:15px; box-shadow:none; animation:none;
+        }
+        .login-view .dash-head { padding-bottom:10px }
+        .login-view .dash-title { font-size:18px }
+        .login-view .dash-badge { display:none }
+        .login-view .dash-tabs { margin-bottom:10px }
+        .login-view .dash-rank { gap:3px; padding:0; flex-basis:0; height:0 }
+        .login-view .dash-rank li { padding:3px 8px; min-height:36px; border-radius:8px }
+        .login-view .dash-rank .nick { font-size:13px }
+        .login-view .dash-rank .rank-meta { font-size:10px }
+        @media(max-width:760px) {
+            body.login-view { padding:14px 3% }
+            .login-view .login-frame { grid-template-columns:minmax(0,1fr); max-width:460px; min-height:0 }
+            .login-view .tablet-shell { padding:32px 7% 26px }
+            .login-view.has-exam-ranking .tablet-shell { grid-row:1 }
+            .login-view:not(.has-exam-ranking) .daily-study { padding:24px 8% 64px }
+            .daily-study .header-zone { margin-bottom:16px }
+            .daily-study blockquote { font-size:22px }
+            .daily-study .long { font-size:18px }
+            .construction { width:82px; bottom:4px }
+            .login-view.has-exam-ranking .login-dashboard { height:590px; padding:20px 5% }
+        }
     </style>
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
@@ -464,7 +545,7 @@
         }
     </script>
 </head>
-<body>
+<body class="login-view">
 
     <div id="kstLoadingOverlay" class="kst-loading-overlay">
         <img src="assets/logo-stacked.png" alt="KST - Kind Strong Teacher">
@@ -487,6 +568,12 @@
     </div>
 
     <!-- 최근 시험 순위가 있을 때만 표시하는 패널 -->
+    <main class="login-frame">
+    <aside class="daily-study" aria-label="오늘의 명언">
+        <blockquote></blockquote>
+        <cite></cite>
+        <canvas class="construction" width="420" height="360" aria-hidden="true"></canvas>
+    </aside>
     <aside class="login-dashboard" id="examDashboard" aria-label="시험 순위">
         <div class="dash-head">
             <div class="dash-title">
@@ -529,14 +616,15 @@
         <div class="auth-shell">
         <!-- 학생 로그인 폼 카드 -->
         <div id="loginCard" class="card-body">
+            <h1>로그인</h1>
             <form onsubmit="handleStudentLogin(event)">
                 <div class="form-group">
-                    <label>유투엠 아이디</label>
+                    <label for="loginId">유투엠 아이디</label>
                     <input type="text" id="loginId" value="ufes" inputmode="numeric" oninput="handleFixedPrefix(this)" onkeydown="protectPrefix(event, this)" required>
                 </div>
 
                 <div class="form-group">
-                    <label>유투엠 비밀번호</label>
+                    <label for="loginPassword">유투엠 비밀번호</label>
                     <div class="input-pw-wrapper">
                         <input type="password" id="loginPassword" placeholder="숫자 4자리 입력" maxlength="4" inputmode="numeric" required>
                         <div class="eyes" onclick="togglePasswordVisibility('loginPassword', this)">
@@ -545,7 +633,7 @@
                     </div>
                 </div>
 
-                <button type="submit" id="loginSubmitBtn" style="margin-top: 8px;">로그인하고 입장하기</button>
+                <button type="submit" id="loginSubmitBtn">로그인</button>
             </form>
         </div>
 
@@ -738,7 +826,7 @@
 
         <!-- 🔗 네이버의 "아이디 찾기 | 비밀번호 찾기 | 회원가입" 링크 줄 자리 -->
         <div class="switch-mode" id="loginSwitchMode">
-            처음 왔나요? <span class="switch-link" onclick="toggleMode('register')">회원가입 하기</span>
+            처음 오셨나요? <span class="switch-link" onclick="toggleMode('register')">회원가입</span>
         </div>
         <div class="switch-mode hidden" id="registerSwitchMode">
             이미 계정이 있나요? <span class="switch-link" onclick="toggleMode('login')">로그인하러 가기</span>
@@ -765,6 +853,220 @@
         </div>
     </div>
     </div>
+
+    </main>
+    <script>
+        (() => {
+            const panel = document.querySelector('.daily-study');
+            const logo = document.getElementById('logoZone');
+            const copy = logo.cloneNode(true);
+            copy.removeAttribute('id');
+            copy.addEventListener('click', () => logo.click());
+            panel.prepend(copy);
+
+            const quotes = [
+                ["아는 사람은 좋아하는 사람만 못하고, 좋아하는 사람은 즐기는 사람만 못하다.","공자 · 논어〈옹야〉"],
+                ["작은 걸음을 쌓지 않으면 천 리에 이를 수 없다.","순자 · 권학〈군서치요〉"],
+                ["남이 한 번에 해내면 나는 백 번을 한다.","중용"],
+                ["아는 것을 안다고 하고 모르는 것을 모른다고 하는 것이 앎이다.","공자 · 논어〈위정〉"],
+                ["배워 본 뒤에야 자신의 부족함을 알고, 가르쳐 본 뒤에야 막히는 곳을 안다.","예기〈학기〉"],
+                ["배우고 때때로 익히니 즐겁지 않은가?","공자 · 논어〈학이〉"],
+                ["나는 열다섯에 배움에 뜻을 두었다.","공자 · 논어〈위정〉"],
+                ["옛것을 익혀 새것을 알면 스승이 될 수 있다.","공자 · 논어〈위정〉"],
+                ["배우기만 하고 생각하지 않으면 어둡고, 생각만 하고 배우지 않으면 위태롭다.","공자 · 논어〈위정〉"],
+                ["많이 듣되 의심스러운 것은 판단을 미뤄 두어라.","공자 · 논어〈위정〉"],
+                ["잘못을 고치기를 두려워하지 마라.","공자 · 논어〈학이〉"],
+                ["나는 전해 받은 것을 익혔는가?","증자 · 논어〈학이〉"],
+                ["어진 사람을 보면 그와 같아지기를 생각하고, 어질지 못한 사람을 보면 자신을 돌아보라.","공자 · 논어〈이인〉"],
+                ["그는 영민하고 배우기를 좋아하며 아랫사람에게 묻기를 부끄러워하지 않았다.","공자 · 논어〈공야장〉"],
+                ["힘이 부족한 사람은 가다가 중간에 그만둔다. 지금 너는 스스로 선을 긋고 있다.","공자 · 논어〈옹야〉"],
+                ["배울 때는 미처 따라가지 못할 듯이 하고, 배운 것은 잃어버릴까 두려워하라.","공자 · 논어〈태백〉"],
+                ["묵묵히 마음에 새기고, 배우는 데 싫증 내지 않으며, 가르치는 데 지치지 않는다.","공자 · 논어〈술이〉"],
+                ["배운 것을 깊이 탐구하지 않는 것이 나의 걱정이다.","공자 · 논어〈술이〉"],
+                ["나는 태어나면서부터 알았던 사람이 아니다. 옛것을 좋아해 부지런히 찾아온 사람이다.","공자 · 논어〈술이〉"],
+                ["세 사람이 함께 길을 가면 그중에 반드시 내 스승이 있다.","공자 · 논어〈술이〉"],
+                ["남의 좋은 점은 골라 따르고, 좋지 않은 점은 내게서 찾아 고친다.","공자 · 논어〈술이〉"],
+                ["많이 듣고 좋은 것을 골라 따르며, 많이 보고 기억한다.","공자 · 논어〈술이〉"],
+                ["분발하면 밥 먹는 것도 잊고, 즐거워서 걱정도 잊는다.","공자 · 논어〈술이〉"],
+                ["날마다 모르던 것을 알고 달마다 할 수 있던 것을 잊지 않으면 배움을 좋아한다고 할 만하다.","자하 · 논어〈자장〉"],
+                ["널리 배우고 뜻을 굳게 하며, 절실하게 묻고 가까운 데서 생각하라.","자하 · 논어〈자장〉"],
+                ["장인은 작업장에서 일을 이루고, 군자는 배움으로 도에 이른다.","자하 · 논어〈자장〉"],
+                ["선생님께서 어디에서인들 배우지 않으셨겠는가? 어찌 정해진 스승이 있었겠는가?","자공 · 논어〈자장〉"],
+                ["장인이 일을 잘하려면 먼저 연장을 날카롭게 갈아야 한다.","공자 · 논어〈위령공〉"],
+                ["모두가 싫어해도 반드시 살펴보고, 모두가 좋아해도 반드시 살펴보라.","공자 · 논어〈위령공〉"],
+                ["잘못하고도 고치지 않는 것이 진짜 잘못이다.","공자 · 논어〈위령공〉"],
+                ["온종일 먹지 않고 밤새 자지 않고 생각해 보았지만, 배우는 것만 못했다.","공자 · 논어〈위령공〉"],
+                ["가르침에는 차별이 없다.","공자 · 논어〈위령공〉"],
+                ["옥은 다듬어야 그릇이 되고, 사람은 배워야 도를 안다.","예기〈학기〉"],
+                ["좋은 음식도 먹어 봐야 맛을 알고, 훌륭한 도리도 배워 봐야 그 가치를 안다.","예기〈학기〉"],
+                ["자신의 부족함을 알아야 스스로 돌아볼 수 있다.","예기〈학기〉"],
+                ["가르침과 배움은 서로를 자라게 한다.","예기〈학기〉"],
+                ["배우는 데는 단계를 뛰어넘지 않는다.","예기〈학기〉"],
+                ["서로 지켜보며 좋은 점을 배우는 것을 갈고닦음이라 한다.","예기〈학기〉"],
+                ["혼자 배우며 벗이 없으면 견문이 좁아진다.","예기〈학기〉"],
+                ["길을 안내하되 끌고 가지 말고, 힘을 북돋되 억누르지 말라.","예기〈학기〉"],
+                ["실마리를 열어 주고 끝까지 다 설명하지 않으면 스스로 생각하게 된다.","예기〈학기〉"],
+                ["배우는 이의 마음을 알아야 그의 잘못을 바로잡을 수 있다.","예기〈학기〉"],
+                ["가르침이란 좋은 점을 키우고 잘못을 바로잡는 일이다.","예기〈학기〉"],
+                ["노래를 잘하는 사람은 남이 그 소리를 잇게 하고, 잘 가르치는 사람은 그 뜻을 잇게 한다.","예기〈학기〉"],
+                ["잘 배우는 사람은 스승의 수고를 덜고도 두 배의 성과를 거둔다.","예기〈학기〉"],
+                ["질문을 잘하는 사람은 단단한 나무를 다루듯 쉬운 곳부터 시작해 옹이로 나아간다.","예기〈학기〉"],
+                ["질문에 잘 답하는 사람은 종과 같다. 작게 두드리면 작게, 크게 두드리면 크게 울린다.","예기〈학기〉"],
+                ["배움을 좋아하면 지혜에 가까워진다.","중용"],
+                ["널리 배우고 자세히 묻고 신중히 생각하고 분명히 구별하고 착실하게 실천하라.","중용"],
+                ["배우기 시작했으면 할 수 있을 때까지 멈추지 마라.","중용"],
+                ["묻기 시작했으면 알 때까지 멈추지 마라.","중용"],
+                ["넓고 큰 데까지 이르면서도 아주 작은 데까지 살펴라.","중용"],
+                ["순임금은 묻기를 좋아하고 평범한 말도 자세히 살폈다.","중용"],
+                ["사물에는 근본과 말단이 있고 일에는 시작과 끝이 있다. 앞뒤를 알면 도에 가깝다.","대학"],
+                ["마음이 편안해진 뒤에야 깊이 생각할 수 있고, 생각한 뒤에야 얻을 수 있다.","대학"],
+                ["아무리 잘 자라는 것도 하루 볕을 쬐고 열흘 추위에 두면 자라지 못한다.","맹자 · 고자상"],
+                ["바둑은 작은 기술이지만 마음과 뜻을 집중하지 않으면 익힐 수 없다.","맹자 · 고자상"],
+                ["학문의 길은 잃어버린 마음을 찾는 데 있을 뿐이다.","맹자 · 고자상"],
+                ["마음의 역할은 생각하는 것이다. 생각하면 얻고 생각하지 않으면 얻지 못한다.","맹자 · 고자상"],
+                ["우물을 깊이 파고도 샘에 이르지 못하면 버린 우물과 같다.","맹자 · 진심상"],
+                ["천하의 인재를 얻어 가르치는 것이 세 번째 즐거움이다.","맹자 · 진심상"],
+                ["군자의 가르침에는 때맞춰 내리는 비처럼 사람을 변화시키는 것이 있다.","맹자 · 진심상"],
+                ["군자가 올바른 길을 따라 깊이 파고드는 까닭은 스스로 깨닫기 위해서다.","맹자 · 이루하"],
+                ["널리 배우고 자세히 설명하는 것은 다시 간결하게 말하기 위해서다.","맹자 · 이루하"],
+                ["《서경》을 전부 믿을 바에는 차라리 《서경》이 없는 편이 낫다.","맹자 · 진심하"],
+                ["장인은 자와 그림쇠를 남에게 줄 수 있지만, 그를 솜씨 좋게 만들어 줄 수는 없다.","맹자 · 진심하"],
+                ["스승은 도를 전하고 학업을 가르치며 의문을 풀어 주는 사람이다.","한유 · 사설"],
+                ["사람이 태어나면서부터 아는 것이 아닌데 누가 의문이 없겠는가?","한유 · 사설"],
+                ["나보다 늦게 태어났어도 나보다 먼저 도를 깨달았다면 그를 스승으로 삼는다.","한유 · 사설"],
+                ["성인에게는 정해진 스승이 없다.","한유 · 사설"],
+                ["제자가 꼭 스승보다 못한 것도 아니고, 스승이 꼭 제자보다 나은 것도 아니다.","한유 · 사설"],
+                ["도를 깨닫는 데에는 앞뒤가 있고 학문과 기술에는 저마다 전문 분야가 있다.","한유 · 사설"],
+                ["학업은 부지런함으로 깊어지고 놀기만 하면 황폐해진다.","한유 · 진학해"],
+                ["배움에는 고요함이 필요하고 재능에는 배움이 필요하다.","제갈량 · 계자서"],
+                ["배우지 않으면 재능을 넓힐 수 없고 뜻이 없으면 학문을 이룰 수 없다.","제갈량 · 계자서"],
+                ["마음이 고요하지 않으면 멀리 갈 수 없다.","제갈량 · 계자서"],
+                ["배움은 그쳐서는 안 된다.","순자 · 권학〈군서치요〉"],
+                ["푸른 물감은 쪽에서 나오지만 쪽보다 더 푸르다.","순자 · 권학〈군서치요〉"],
+                ["작은 물줄기를 모으지 않으면 강과 바다를 이룰 수 없다.","순자 · 권학〈군서치요〉"],
+                ["높은 산에 오르지 않으면 하늘이 얼마나 높은지 모른다.","순자 · 권학〈군서치요〉"],
+                ["깊이 마음에 남을 생각을 얻으려면 몇몇 뛰어난 사상가에게 오래 머물며 그들의 저작을 소화해야 한다.","세네카 · 루킬리우스에게 보내는 편지 2"],
+                ["여러 생각을 훑어본 뒤에는 그날 충분히 소화할 하나를 골라라.","세네카 · 루킬리우스에게 보내는 편지 2"],
+                ["사람은 가르치면서 배운다.","세네카 · 루킬리우스에게 보내는 편지 7"],
+                ["모르는 것이 있는 한 계속 배워야 한다. 삶이 끝날 때까지라도.","세네카 · 루킬리우스에게 보내는 편지 76"],
+                ["학문은 타고난 능력을 다듬고, 경험은 학문을 다듬는다.","프랜시스 베이컨 · 학문에 관하여"],
+                ["약삭빠른 사람은 학문을 얕보고, 순진한 사람은 학문에 감탄하고, 지혜로운 사람은 학문을 활용한다.","프랜시스 베이컨 · 학문에 관하여"],
+                ["반박하려고도, 무턱대고 믿으려고도, 이야깃거리를 찾으려고도 말고, 저울질하고 숙고하기 위해 읽어라.","프랜시스 베이컨 · 학문에 관하여"],
+                ["어떤 책은 맛보고, 어떤 책은 삼키고, 몇몇 책은 꼭꼭 씹어 소화해야 한다.","프랜시스 베이컨 · 학문에 관하여"],
+                ["독서는 사람을 충실하게 하고, 토론은 기민하게 하며, 글쓰기는 정확하게 한다.","프랜시스 베이컨 · 학문에 관하여"],
+                ["아무리 좋은 생각도 무비판적으로 받아들이면 해를 입고, 비판적으로 검토하면 더 잘 자란다.","조지 폴리아"],
+                ["유추는 우리의 모든 사고에 스며 있다.","조지 폴리아"],
+                ["주어진 문제가 풀리지 않으면 그와 관련된 더 쉬운 문제를 먼저 풀어 보라.","조지 폴리아"],
+                ["우리는 논리로 증명하고 직관으로 발견한다.","앙리 푸앵카레"],
+                ["모든 것을 의심하는 것과 모든 것을 믿는 것은 똑같이 편리하다. 둘 다 생각할 필요를 없애 주기 때문이다.","앙리 푸앵카레"],
+                ["수학자가 연구하는 것은 대상들 사이의 관계다.","앙리 푸앵카레"],
+                ["우리가 실제로 무언가 할 수 있다면 너무 작거나 하찮은 문제란 없다.","리처드 파인만"],
+                ["첫 번째 원칙은 자신을 속이지 않는 것이다. 가장 속이기 쉬운 사람이 바로 자신이다.","리처드 파인만"],
+                ["기하학에는 왕도가 없다.","에우클레이데스 · 프로클로스가 전한 일화"],
+                ["수학은 올바르게 보면 진리와 더불어 지극한 아름다움도 지니고 있다.","버트런드 러셀"],
+                ["의문을 품은 상태를 유지하며 체계적으로 끈기 있게 탐구하는 것이 생각의 핵심이다.","존 듀이"]
+            ];
+            const colors = ['#e4efff','#dff1f7','#e8eaff','#e2f2f1','#e0edfa','#eceafd','#e4f1ff'];
+            function drawGeometry(index) {
+              const ctx = document.querySelector('.construction').getContext('2d');
+              if (!ctx) return;
+              ctx.setTransform(2,0,0,2,210,180);
+              ctx.clearRect(-105,-90,210,180);
+              ctx.strokeStyle = '#004bbf65';
+              ctx.lineWidth = 1;
+              function circle(x,y,r) {
+                ctx.beginPath();
+                ctx.arc(x,y,r,0,2*Math.PI);
+                ctx.stroke();
+              }
+              function path(points, closed = false) {
+                ctx.beginPath();
+                for (const [x,y] of points) ctx.lineTo(x,y);
+                if (closed) {
+                  ctx.closePath();
+                  ctx.fillStyle = '#004bbf0d';
+                  ctx.fill();
+                }
+                ctx.stroke();
+                ctx.fillStyle = '#477ac9';
+                for (const [x,y] of points) {
+                  ctx.beginPath();
+                  ctx.arc(x,y,2.6,0,2*Math.PI);
+                  ctx.fill();
+                }
+              }
+              function polygon(n,r,angle) {
+                const vertices = Array.from({length:n},(_,i)=>{
+                  const theta = angle + i*2*Math.PI/n;
+                  return [r*Math.cos(theta),r*Math.sin(theta)];
+                });
+                path(vertices,true);
+              }
+              switch(index) {
+                case 0:
+                  ctx.rotate(-0.2);
+                  circle(0,0,68);
+                  path([[-68,0],[40.8,-54.4],[68,0]],true);
+                  break;
+                case 1:
+                  circle(-32,0,60);
+                  circle(32,0,60);
+                  path([[-32,0],[0,-Math.sqrt(2576)],[32,0],[0,Math.sqrt(2576)]],true);
+                  break;
+                case 2:
+                  polygon(4,76,Math.PI/4);
+                  polygon(4,76/Math.SQRT2,0);
+                  polygon(4,38,Math.PI/4);
+                  break;
+                case 3:
+                  path([[-90,33],[90,33]]);
+                  path([[0,-77],[0,65]]);
+                  ctx.beginPath();
+                  ctx.moveTo(-75,-65);
+                  ctx.quadraticCurveTo(0,175,75,-65);
+                  ctx.stroke();
+                  break;
+                case 4:
+                  circle(0,0,72);
+                  polygon(6,72,0);
+                  polygon(3,72,0);
+                  break;
+                case 5:
+                  for(let i=0;i<6;i++){
+                    const angle = i*Math.PI/3;
+                    circle(38*Math.cos(angle),38*Math.sin(angle),38);
+                  }
+                  circle(0,0,38);
+                  break;
+                case 6:
+                  path([[0,-75],[66,-37],[66,39],[0,77],[-66,39],[-66,-37]],true);
+                  path([[-66,-37],[0,1],[66,-37]]);
+                  path([[0,1],[0,77]]);
+              }
+            }
+            // 한국 시각 자정에 갱신하고, 절전 상태에서 돌아올 때도 날짜를 확인한다.
+            const dayMs = 86400000;
+            let timer;
+            function refresh() {
+                const now = Date.now() + 9 * 3600000;
+                const day = Math.floor(now / dayMs);
+                const [text, source] = quotes[day % quotes.length];
+                const quote = panel.querySelector('blockquote');
+                quote.textContent = text;
+                quote.classList.toggle('long', text.length > 40);
+                panel.querySelector('cite').textContent = source;
+                panel.style.setProperty('--wash', colors[day % colors.length]);
+                clearTimeout(timer);
+                timer = setTimeout(refresh, dayMs - now % dayMs + 50);
+                drawGeometry(day % 7);
+            }
+            refresh();
+            window.addEventListener('pageshow', refresh);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) refresh();
+            });
+        })();
+    </script>
 
     <!-- 토스트(Toast) 시스템 UI -->
     <div id="toast" class="toast-container">
@@ -1221,6 +1523,7 @@
         });
 
         function toggleMode(mode) {
+            document.body.classList.toggle('login-view', mode !== 'register');
             const quickLinkCard = document.getElementById('quickLinkCard');
             const loginSwitch = document.getElementById('loginSwitchMode');
             const registerSwitch = document.getElementById('registerSwitchMode');
