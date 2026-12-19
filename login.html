@@ -535,6 +535,50 @@
             .construction { width:82px; bottom:4px }
             .login-view.has-exam-ranking .login-dashboard { height:590px; padding:20px 5% }
         }
+        body.register-view { padding:28px 3%; background:#f2f4f6; color:#15233d; font:14px Paper,var(--font-body); letter-spacing:-.35px }
+        .signup-map, .register-view .login-dashboard, .register-view #logoZone { display:none }
+        .register-view .login-frame { width:min(980px,100%); display:grid; grid-template-columns:42% 58%; padding:12px; min-height:630px; background:white; border-radius:28px; box-shadow:0 8px 32px #1835570c }
+        .register-view .signup-map { display:flex; flex-direction:column; justify-content:center; position:relative; background:#eef5ff; border-radius:16px; padding:10% 12%; overflow:hidden }
+        .signup-map::after { content:""; position:absolute; inset:0; background:linear-gradient(#004bbf12 1px,transparent 1px),linear-gradient(90deg,#004bbf12 1px,transparent 1px); background-size:24px 24px; mask-image:radial-gradient(ellipse 95% 46% at 85% 100%,black,transparent); pointer-events:none }
+        .signup-map .header-zone { align-self:flex-start; margin:0; mix-blend-mode:multiply }
+        .signup-map .logo-wrapper { width:180px; height:42px; display:grid; place-content:center }
+        .signup-map .logo-img { width:244px; height:auto }
+        .signup-map h1 { font-size:27px; font-weight:500; margin:34px 0 8px }
+        .signup-group { display:flex; align-items:center; gap:16px; margin-top:26px; color:#61728d; font-size:16px }
+        .signup-group b { font-weight:400; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:white; font-size:14px }
+        .signup-group small { display:block; font-size:12px; margin-top:6px; color:#667997 }
+        .signup-group[aria-current], .signup-group.done { color:var(--primary) }
+        .signup-group[aria-current] b, .signup-group.done b { background:var(--primary); color:white }
+        .register-view .tablet-shell { min-width:0; align-items:center; padding:32px 10% }
+        .register-view .container { max-width:375px }
+        .register-view .auth-shell { padding:0; border:0; animation:none }
+        .signup-line { display:flex; justify-content:space-between; align-items:center; color:var(--primary); font-size:13px; margin-bottom:11px }
+        #stepProgressLabel { margin:0; font:12px Paper,var(--font-body); color:inherit; letter-spacing:1px }
+        #stepProgressBar { height:5px; background:#eaf0fa; margin:0 0 26px }
+        #signupQuestion { font:26px/1.4 Paper,var(--font-body); color:#15233d; text-align:left; margin:0 0 24px; letter-spacing:-1px; text-wrap:balance; word-break:keep-all }
+        #registerForm label { font:13px Paper,var(--font-body); margin:0 0 9px; padding:0 }
+        #registerForm input:not([type=checkbox]), #registerForm select { min-width:0; height:50px; padding:0 14px; font:15px Paper,var(--font-body); background:#fafbfd; border:1px solid #d8e0ed; border-radius:12px }
+        #registerForm .input-pw-wrapper input { padding-right:46px }
+        #registerForm [aria-invalid] { outline:2px solid #c64549; outline-offset:1px }
+        #signupError { color:#b42332; line-height:1.55; font-size:13px; margin:0 0 14px; word-break:keep-all }
+        #signupError:empty { display:none }
+        #registerForm button:not(.btn-sub-action) { height:51px; padding:0 8px; border-radius:12px; font:16px Paper,var(--font-body); box-shadow:none }
+        #registerForm button:not(.btn-sub-action):not(.btn-prev) { background:var(--primary) }
+        #registerForm .btn-prev { background:#eff3fa; border:none; color:#456 }
+        #registerForm .form-group { margin-bottom:24px }
+        #registerSwitchMode { font-size:13px; margin-top:24px }
+        @media(max-width:790px) {
+            body.register-view { padding:14px 3% }
+            .register-view .login-frame { grid-template-columns:minmax(0,1fr); max-width:460px; min-height:0 }
+            .register-view .signup-map { padding:22px 6% }
+            .signup-map h1,.signup-group small { display:none }
+            .signup-groups { display:flex; justify-content:space-between }
+            .signup-group { flex-direction:column; gap:6px; margin-top:16px; font-size:12px }
+            .signup-group b { width:27px; height:27px; font-size:12px }
+            .register-view .tablet-shell { padding:30px 6% }
+            #signupQuestion { font-size:22px }
+            #registerForm .form-row { flex-wrap:wrap }
+        }
     </style>
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
@@ -569,6 +613,15 @@
 
     <!-- 최근 시험 순위가 있을 때만 표시하는 패널 -->
     <main class="login-frame">
+    <aside class="signup-map" aria-label="회원가입 진행 순서">
+        <h1>회원가입</h1>
+        <div class="signup-groups">
+            <div class="signup-group"><b>1</b><div>계정 정보<small>이름 · 아이디 · 비밀번호</small></div></div>
+            <div class="signup-group"><b>2</b><div>학교 정보<small>학교 · 학년 · 반</small></div></div>
+            <div class="signup-group"><b>3</b><div>학습 정보<small>담당 선생님 · 매쓰플랫</small></div></div>
+            <div class="signup-group"><b>4</b><div>가입 완료<small>약관 확인 및 동의</small></div></div>
+        </div>
+    </aside>
     <aside class="daily-study" aria-label="오늘의 명언">
         <blockquote></blockquote>
         <cite></cite>
@@ -639,9 +692,10 @@
 
         <!-- 학생 회원가입 폼 카드 — 네이버 회원가입처럼 한 화면에 한 항목씩 입력 -->
         <div id="registerCard" class="card-body hidden">
-            <div class="step-progress-label" id="stepProgressLabel">STEP 1 / 8</div>
-            <div class="step-progress-bar"><div class="step-progress-fill" id="stepProgressFill" style="width:12.5%;"></div></div>
-
+            <div class="signup-line"><span id="signupCategory"></span><span id="stepProgressLabel"></span></div>
+            <div class="step-progress-bar" id="stepProgressBar"><div class="step-progress-fill" id="stepProgressFill"></div></div>
+            <h2 id="signupQuestion" aria-live="polite"></h2>
+            <div id="signupError" role="alert"></div>
             <form id="registerForm" onsubmit="handleStudentRegister(event)">
                 <!-- STEP 1: 이름 -->
                 <div id="step1" class="step-content">
@@ -798,7 +852,7 @@
                 <!-- STEP 8: 약관 확인 및 동의 -->
 <div id="step8" class="step-content hidden">
     <div class="form-group">
-        <label>마지막으로, 약관을 확인해 주세요</label>
+        <label>이용약관 및 개인정보 처리방침</label>
         <div class="policy-summary">
             <p>KST HUB 및 K&P 수학입시학원 학습 관리 서비스 이용에 필요한 약관과 개인정보 처리 내용을 안내합니다.</p>
             <div class="policy-summary-links">
@@ -863,6 +917,9 @@
             copy.removeAttribute('id');
             copy.addEventListener('click', () => logo.click());
             panel.prepend(copy);
+            const signupLogo = copy.cloneNode(true);
+            signupLogo.addEventListener('click', () => logo.click());
+            document.querySelector('.signup-map').prepend(signupLogo);
 
             const quotes = [
                 ["아는 사람은 좋아하는 사람만 못하고, 좋아하는 사람은 즐기는 사람만 못하다.","공자 · 논어〈옹야〉"],
@@ -1279,7 +1336,9 @@
 
             let prefix = "초";
             let maxGrade = 6;
-            if (schoolName.includes("고등학교") || schoolName.endsWith("고")) {
+            if (schoolName.endsWith("초등학교")) {
+                prefix = "초";
+            } else if (schoolName.includes("고등학교") || schoolName.endsWith("고")) {
                 prefix = "고";
                 maxGrade = 3;
             } else if (schoolName.includes("중학교") || schoolName.includes("중")) {
@@ -1331,11 +1390,12 @@
         }
 
         function skipMathflat() {
+            if (isRegisterSubmitting || currentStep !== 7) return;
             isMathflatSkipped = true;
             document.getElementById('registerMathflatPhone').value = '';
             document.getElementById('registerMathflatPw').value = '';
             showToast('매쓰플랫 정보를 스킵하고 다음으로 이동합니다!', '💡');
-            updateStepView(currentStep + 1);
+            nextStep();
         }
 
         function resetMathflatSkip() {
@@ -1393,6 +1453,7 @@
         const TOTAL_REGISTER_STEPS = 8;
 
         function updateStepView(targetStep) {
+            cancelIdCheck();
             for (let i = 1; i <= TOTAL_REGISTER_STEPS; i++) {
                 document.getElementById(`step${i}`).classList.add('hidden');
             }
@@ -1402,63 +1463,160 @@
             document.getElementById('stepProgressFill').style.width = `${(targetStep / TOTAL_REGISTER_STEPS) * 100}%`;
 
             currentStep = targetStep;
+            clearSignupError();
+            const group = targetStep <= 3 ? 0 : targetStep <= 5 ? 1 : targetStep <= 7 ? 2 : 3;
+            document.getElementById('signupCategory').textContent = ['계정 정보','학교 정보','학습 정보','약관 동의'][group];
+            document.getElementById('signupQuestion').textContent = [
+                '학생 이름을 알려 주세요', '유투엠 아이디를 입력해 주세요', '유투엠 비밀번호를 입력해 주세요',
+                '어느 학교에 다니나요?', '학년과 반을 알려 주세요', '담당 선생님은 누구인가요?',
+                '매쓰플랫을 연결해 주세요', '약관을 확인해 주세요'
+            ][targetStep - 1];
+            document.querySelectorAll('.signup-group').forEach((el, i) => {
+                el.classList.toggle('done', i < group);
+                if (i === group) el.setAttribute('aria-current', 'step');
+                else el.removeAttribute('aria-current');
+                el.querySelector('b').textContent = i < group ? '✓' : i + 1;
+            });
         }
 
-        // 현재 단계(currentStep)의 입력값만 검증하고 통과하면 다음 단계로 이동한다.
-        function nextStep() {
-            if (currentStep === 1) {
-                const studentName = document.getElementById('registerName').value.trim();
-                if (!studentName) { showToast('학생 이름을 입력하세요.', '✍️'); return; }
-            }
+        const registration = document.getElementById('registerForm');
+        const signupError = document.getElementById('signupError');
+        const teacherNames = new Set(Array.from(document.getElementById('registerTeacher').options, o => o.value).filter(Boolean));
+        let selectedSchool = null;
+        let searchRevision = 0;
 
-            if (currentStep === 2) {
-                const u2mId = document.getElementById('registerId').value.trim().toLowerCase();
-                if (u2mId.length <= 4) { showToast('ufes 뒤에 숫자를 입력해 주세요.', '⚠️'); return; }
-            }
+        function clearSignupError() {
+            signupError.textContent = '';
+            registration.querySelectorAll('[aria-invalid]').forEach(field => {
+                field.removeAttribute('aria-invalid');
+                field.removeAttribute('aria-describedby');
+            });
+        }
+        registration.addEventListener('input', clearSignupError);
 
-            if (currentStep === 3) {
-                const phoneTail = document.getElementById('registerParentPhone').value.trim();
-                if (!/^\d{4}$/.test(phoneTail)) { showToast('유투엠 비밀번호는 숫자 4자리로 입력해주세요.', '🔑'); return; }
-            }
+        function rejectStep(step, id, message) {
+            if (currentStep !== step) updateStepView(step);
+            const field = document.getElementById(id);
+            signupError.textContent = message;
+            field.setAttribute('aria-invalid', 'true');
+            field.setAttribute('aria-describedby', 'signupError');
+            field.focus();
+            return false;
+        }
 
-            if (currentStep === 4) {
-                const schoolName = schoolInput.value.trim();
-                const schoolCode = schoolCodeInput.value.trim();
-                if (!schoolName || !schoolCode) { showToast('자동완성 리스트에서 학교를 선택해 주세요.', '🏫'); return; }
-            }
-
-            if (currentStep === 5) {
-                const studentGrade = gradeSelect.value;
-                if (!studentGrade) { showToast('학년을 선택해 주세요.', '🎓'); return; }
-            }
-
-            if (currentStep === 6) {
-                const selectedTeacher = document.getElementById('registerTeacher').value;
-                if (!selectedTeacher) { showToast('담당 선생님을 선택해 주세요.', '👨‍🏫'); return; }
-            }
-
-            if (currentStep === 7) {
-                if (!isMathflatSkipped) {
-                    const mathflatPhone = document.getElementById('registerMathflatPhone').value.trim();
-                    const mathflatPw = document.getElementById('registerMathflatPw').value.trim();
-
-                    if (!mathflatPhone || !mathflatPw) {
-                        showToast('매쓰플랫 정보를 입력하시거나,\n모르시는 경우 [잘 모르겠어요 💡] 버튼을 눌러주세요!', '⚠️', 3500);
-                        return;
-                    }
-
-                    if (mathflatPhone.replace(/[^0-9]/g, '').length < 10) {
-                        showToast('올바른 매쓰플랫 아이디(휴대폰 번호)를 입력해 주세요.', '📲');
-                        return;
-                    }
+        function validateStep(step) {
+            clearSignupError();
+            const value = id => document.getElementById(id).value.trim();
+            const fail = (id, message) => rejectStep(step, id, message);
+            switch (step) {
+                case 1: {
+                    const name = value('registerName').replace(/[\u0000-\u001f\u007f]/g, '').trim();
+                    if (!name || name.length > 30) return fail('registerName', '학생 이름을 1~30자로 입력해 주세요.');
+                    break;
                 }
+                case 2:
+                    if (!/^ufes\d{1,12}$/.test(value('registerId'))) return fail('registerId', 'ufes 뒤에 숫자 1~12자리를 입력해 주세요.');
+                    break;
+                case 3:
+                    if (!/^\d{4}$/.test(value('registerParentPhone'))) return fail('registerParentPhone', '유투엠 비밀번호는 숫자 4자리로 입력해 주세요.');
+                    break;
+                case 4:
+                    if (!selectedSchool || schoolInput.value !== selectedSchool.name || schoolCodeInput.value !== selectedSchool.code ||
+                        !schoolInput.value.trim() || schoolInput.value.trim().length > 60 || !/^[0-9A-Za-z]{3,12}$/.test(schoolCodeInput.value))
+                        return fail('registerSchool', '검색 결과에서 학교를 선택해 주세요.');
+                    break;
+                case 5:
+                    if (!/^(초[1-6]|[중고][1-3])$/.test(gradeSelect.value)) return fail('registerGrade', '학년을 선택해 주세요.');
+                    if (!/^\d{0,2}$/.test(value('registerClass'))) return fail('registerClass', '반을 다시 선택해 주세요.');
+                    break;
+                case 6:
+                    if (!teacherNames.has(value('registerTeacher'))) return fail('registerTeacher', '담당 선생님을 선택해 주세요.');
+                    break;
+                case 7: {
+                    const phone = value('registerMathflatPhone');
+                    const pw = value('registerMathflatPw');
+                    if (isMathflatSkipped && !phone && !pw) break;
+                    if (!/^[0-9 -]+$/.test(phone) || !/^\d{10,11}$/.test(phone.replace(/\D/g, '')))
+                        return fail('registerMathflatPhone', '휴대폰 번호 10~11자리를 입력하거나 ‘잘 모르겠어요’를 선택해 주세요.');
+                    if (!pw || pw.length > 64) return fail('registerMathflatPw', '매쓰플랫 비밀번호를 1~64자로 입력해 주세요.');
+                    break;
+                }
+                case 8:
+                    if (!document.getElementById('registerAgreement').checked) return fail('registerAgreement', '이용약관과 개인정보 처리방침에 동의해 주세요.');
+                    break;
+                default: return false;
             }
+            return true;
+        }
 
+        const idInput = document.getElementById('registerId');
+        const idNext = document.querySelector('#step2 .btn-group button:last-child');
+        let pendingIdCheck = null;
+
+        function cancelIdCheck() {
+            if (!pendingIdCheck) return;
+            pendingIdCheck.abort();
+            pendingIdCheck = null;
+            idNext.disabled = false;
+            idNext.textContent = '다음';
+        }
+        idInput.addEventListener('input', cancelIdCheck);
+
+        async function checkStudentId() {
+            const id = idInput.value;
+            const controller = new AbortController();
+            pendingIdCheck = controller;
+            idNext.disabled = true;
+            idNext.textContent = '확인 중…';
+            const fail = message => rejectStep(2, 'registerId', message);
+            const timer = setTimeout(() => {
+                if (pendingIdCheck !== controller) return;
+                cancelIdCheck();
+                fail('확인이 지연되고 있어요. 다시 시도해 주세요.');
+            }, 12000);
+            try {
+                const recaptchaToken = await getRecaptchaV3Token('register_id');
+                if (controller.signal.aborted) return;
+                const response = await fetch(`${BACKEND_URL}/api/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'checkId', id, recaptchaToken }),
+                    signal: controller.signal
+                });
+                const data = await response.json().catch(() => null);
+                if (controller.signal.aborted || idInput.value !== id || currentStep !== 2) return;
+                if (response.status === 429) return fail('확인 요청이 많아요. 잠시 후 다시 시도해 주세요.');
+                if (response.status === 403) return fail('보안 인증에 실패했어요. 다시 시도해 주세요.');
+                if (!response.ok || typeof data?.available !== 'boolean') throw new Error('ID check failed');
+                if (!data.available) return fail('이미 등록된 유투엠 아이디입니다. 아이디를 확인하거나 로그인해 주세요.');
+                updateStepView(3);
+            } catch {
+                if (!controller.signal.aborted) fail('아이디를 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+            } finally {
+                clearTimeout(timer);
+                if (pendingIdCheck === controller) cancelIdCheck();
+            }
+        }
+
+        function nextStep() {
+            if (isRegisterSubmitting || pendingIdCheck || currentStep >= TOTAL_REGISTER_STEPS || !validateStep(currentStep)) return;
+            if (currentStep === 2) return checkStudentId();
             updateStepView(currentStep + 1);
         }
 
         function prevStep() {
-            updateStepView(currentStep - 1);
+            if (!isRegisterSubmitting && currentStep > 1) updateStepView(currentStep - 1);
+        }
+
+        function validateRegistration() {
+            if (currentStep !== TOTAL_REGISTER_STEPS) {
+                nextStep();
+                return false;
+            }
+            for (let step = 1; step <= TOTAL_REGISTER_STEPS; step++) {
+                if (!validateStep(step)) return false;
+            }
+            return true;
         }
 
         let logoClickCount = 0;
@@ -1476,6 +1634,11 @@
         });
 
         schoolInput.addEventListener('input', function() {
+            const revision = ++searchRevision;
+            selectedSchool = null;
+            schoolCodeInput.value = '';
+            schoolList.replaceChildren();
+            schoolList.classList.add('hidden');
             const query = this.value.trim();
             updateGradeOptions(query);
 
@@ -1491,6 +1654,7 @@
             fetch(url)
                 .then(response => response.json())
                 .then(data => {
+                    if (revision !== searchRevision || query !== schoolInput.value.trim()) return;
                     schoolList.innerHTML = '';
                     if (data.schoolInfo && data.schoolInfo[1] && data.schoolInfo[1].row) {
                         const rows = data.schoolInfo[1].row;
@@ -1502,6 +1666,8 @@
                             div.addEventListener('click', () => {
                                 schoolInput.value = item.SCHUL_NM;
                                 schoolCodeInput.value = item.SD_SCHUL_CODE;
+                                selectedSchool = { name: schoolInput.value, code: schoolCodeInput.value };
+                                clearSignupError();
                                 updateGradeOptions(item.SCHUL_NM);
                                 schoolList.innerHTML = '';
                                 schoolList.classList.add('hidden');
@@ -1523,7 +1689,9 @@
         });
 
         function toggleMode(mode) {
+            cancelIdCheck();
             document.body.classList.toggle('login-view', mode !== 'register');
+            document.body.classList.toggle('register-view', mode === 'register');
             const quickLinkCard = document.getElementById('quickLinkCard');
             const loginSwitch = document.getElementById('loginSwitchMode');
             const registerSwitch = document.getElementById('registerSwitchMode');
@@ -1534,7 +1702,6 @@
                 if (quickLinkCard) quickLinkCard.classList.add('hidden');
                 if (loginSwitch) loginSwitch.classList.add('hidden');
                 if (registerSwitch) registerSwitch.classList.remove('hidden');
-                isMathflatSkipped = false;
                 updateStepView(1);
 
                 const regInput = document.getElementById('registerId');
@@ -1564,11 +1731,7 @@
             e.preventDefault();
             if (isRegisterSubmitting) return;
 
-            const isAgreed = document.getElementById('registerAgreement').checked;
-            if (!isAgreed) {
-                showToast('이용약관 및 개인정보처리방침에 동의하셔야 회원가입이 완료됩니다.', '📜');
-                return;
-            }
+            if (!validateRegistration()) return;
 
             const payload = {
                 id: document.getElementById('registerId').value.trim().toLowerCase(),
@@ -1600,12 +1763,16 @@
                 if (res.ok) {
                     showToast('회원가입 완료! 발급된 정보로 로그인해 주세요.', '🎉', 4000);
                     setTimeout(() => {
-                        document.getElementById('registerForm').reset();
+                        registration.reset();
+                        selectedSchool = null;
+                        schoolCodeInput.value = '';
+                        isMathflatSkipped = false;
+                        searchRevision++;
                         toggleMode('login');
                         document.getElementById('loginId').value = payload.id;
                     }, 1200);
                 } else if (res.status === 409) {
-                    showToast("이미 등록된 유투엠 아이디입니다.", "⚠️");
+                    rejectStep(2, 'registerId', '이미 등록된 유투엠 아이디입니다.');
                 } else if (res.status === 429) {
                     showToast("가입 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.", "⏳");
                 } else if (res.status === 403 && data.error === 'bot') {
