@@ -34,6 +34,16 @@ function cleanText(value, maxLen) {
     return text.length <= maxLen ? text : null;
 }
 
+async function isIdTaken(email) {
+    try {
+        await admin.auth().getUserByEmail(email);
+        return true;
+    } catch (err) {
+        if (err.code === "auth/user-not-found") return false;
+        throw err;
+    }
+}
+
 module.exports = async (req, res) => {
     if (applyCors(req, res)) return;
     if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
@@ -42,18 +52,25 @@ module.exports = async (req, res) => {
     try {
         const b = req.body || {};
 
-        const quota = await consumeIpQuota(req, "register", IP_REGISTER_LIMIT, IP_WINDOW_MS);
+        const checkingId = b.action === "checkId";
+        const action = checkingId ? "register_id" : "register";
+        if (checkingId) res.setHeader("Cache-Control", "no-store");
+        const quota = await consumeIpQuota(req, action, IP_REGISTER_LIMIT, IP_WINDOW_MS);
         if (!quota.allowed) {
             return res.status(429).json({ error: "ip_limited", retryAfterMs: quota.retryAfterMs });
         }
-        if (await isBotSuspected(b.recaptchaToken, "register")) {
+        if (await isBotSuspected(b.recaptchaToken, action)) {
             return res.status(403).json({ error: "bot" });
         }
 
-        if (b.policyConsent !== true) throw badRequest("이용약관 및 개인정보 처리방침 동의가 필요합니다.");
+        if (!checkingId && b.policyConsent !== true) throw badRequest("이용약관 및 개인정보 처리방침 동의가 필요합니다.");
 
         const id = String(b.id || "").trim().toLowerCase();
         if (!/^ufes\d{1,12}$/.test(id)) throw badRequest("유투엠 아이디 형식이 올바르지 않습니다.");
+        const email = toLoginEmail(id);
+        if (checkingId) {
+            return res.status(200).json({ available: !(await isIdTaken(email)) });
+        }
         if (!isValidPin(b.pin)) throw badRequest("전화번호 뒷자리는 숫자 4자리여야 합니다.");
 
         const name = cleanText(b.name, 30);
@@ -70,19 +87,19 @@ module.exports = async (req, res) => {
         if (!TEACHERS.has(b.teacher)) throw badRequest("담당 선생님을 선택해 주세요.");
         if (mathflatPhone.length > 11 || mathflatPw === null) throw badRequest("매쓰플랫 정보가 올바르지 않습니다.");
 
-        const email = toLoginEmail(id);
+        // 2단계 검사 이후 다른 학생이 같은 아이디로 가입할 수도 있다.
+        if (await isIdTaken(email)) return res.status(409).json({ error: "exists" });
+        let user;
         try {
-            await admin.auth().getUserByEmail(email);
-            return res.status(409).json({ error: "exists" });
-        } catch (e) {
-            if (e.code !== "auth/user-not-found") throw e;
+            user = await admin.auth().createUser({
+                email,
+                password: randomAuthPassword(),
+                displayName: name,
+            });
+        } catch (err) {
+            if (err.code === "auth/email-already-exists") return res.status(409).json({ error: "exists" });
+            throw err;
         }
-
-        const user = await admin.auth().createUser({
-            email,
-            password: randomAuthPassword(),
-            displayName: name,
-        });
         createdUid = user.uid;
 
         const key = process.env.AES_KEY;
