@@ -14,7 +14,7 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 | `POST /api/lotto` | ID 토큰 | `status`(당첨번호·회차·접수 가능 여부) / `submit`(예측 제출) |
 | `GET /api/lotto` | `CRON_SECRET` | Vercel 크론: 추첨 직후 당첨번호 저장 + 예측 판정 + 로또 업적 지급 |
 | `POST /api/encrypt`, `/api/decrypt` | ID 토큰 | AES 암복호화(복호화는 본인/검증된 이름/관리자만) |
-| `GET /api/neis`, `/api/comcigan`, `/api/weather` | 없음 | 외부 API 프록시. `GET /api/weather?data=exam-ranking`은 로그인 화면 대시보드용 시험 순위(아래 참고) |
+| `GET /api/neis`, `/api/weather` | 없음 | 외부 API 프록시. `GET /api/weather?data=exam-ranking`은 로그인 화면 대시보드용 시험 순위(아래 참고) |
 | `GET /api/health` | 없음(상세는 마스터 토큰) | 익명이면 `{ok:true}`만. 마스터 ID 토큰을 보내면 필수 환경변수 설정 여부를 true/false로 보여줌(값은 노출 안 함) |
 
 ## 새 대화(학생별 대화방) — 설계와 이전
@@ -100,7 +100,7 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 
 **점검했고 문제 없던 것**
 - 화면의 `innerHTML`: 사용자 글이 들어가는 곳은 모두 `escapeHTML`/`textContent`를 거침. 숫자만 들어가는 곳은 `typeof number` 확인.
-- 외부 요청(NEIS·컴시간·KMA·로또): 호스트가 코드에 고정돼 있어 SSRF 없음. NEIS는 허용 엔드포인트 목록 + 파라미터 정규식 + 서버 키 덮어쓰기.
+- 외부 요청(NEIS·KMA·로또): 호스트가 코드에 고정돼 있어 SSRF 없음. NEIS는 허용 엔드포인트 목록 + 파라미터 정규식 + 서버 키 덮어쓰기.
 - 출석·계정 변경: 토큰의 uid만 사용(다른 학생 uid를 넣는 방식의 접근 불가). 마스터 API는 맨 앞에서 마스터만 통과, 동작 이름은 `hasOwnProperty`로 조회.
 - 가입: IP 한도 + reCAPTCHA + 입력 허용 목록 + 이름 길이 제한. 탈퇴: PIN 잠금.
 - 저장소에 비밀키·서비스 계정·`.env` 없음(`.env.example`은 빈 칸). 클릭재킹 방지는 login/index/admin/master에 이미 있음.

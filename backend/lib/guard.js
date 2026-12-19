@@ -155,7 +155,7 @@ async function rejectIfUserRateLimited(res, uid, bucket, maxPerWindow, windowMs,
     return false;
 }
 
-// 로그인이 필요 없는 공개 프록시 API(NEIS/컴시간/날씨)의 남용을 막는 IP별 시간당 한도. DB 오류면 막지 않는다.
+// 로그인이 필요 없는 공개 프록시 API(NEIS/날씨)의 남용을 막는 IP별 시간당 한도. DB 오류면 막지 않는다.
 async function rejectIfRateLimited(req, res, bucket, maxPerWindow, windowMs) {
     try {
         const quota = await consumeIpQuota(req, bucket, maxPerWindow, windowMs);

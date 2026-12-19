@@ -1,0 +1,47 @@
+name: Refresh school math rankings
+
+on:
+  schedule:
+    - cron: '17 18 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/refresh-school-rankings.cjs'
+      - '.github/workflows/school-rankings.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: school-ranking-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Update rankings
+        id: refresh
+        continue-on-error: true
+        run: node scripts/refresh-school-rankings.cjs
+      - name: Publish validated data
+        run: |
+          git add data/middle-school-math-a.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "학교 수학 A 비율 순위 자동 갱신"
+          git push origin HEAD:main
+      - name: Report source failures
+        if: steps.refresh.outcome == 'failure'
+        run: exit 1

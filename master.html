@@ -238,21 +238,6 @@
         .panel-desc b { color: var(--text-main); }
         .adm-meta { font-size: .83rem; color: var(--text-sub); line-height: 1.6; word-break: break-word; }
 
-        /* 학교 검색 자동완성 */
-        .autocomplete-list {
-            position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 50;
-            background: #fff; border: 1px solid var(--kst-border); border-radius: var(--kst-radius-lg);
-            box-shadow: var(--kst-shadow-modal); max-height: 220px; overflow-y: auto; list-style: none; margin: 0; padding: 6px; text-align: left;
-        }
-        .autocomplete-item { padding: 10px 12px; border-radius: var(--kst-radius-sm); font-size: .9rem; color: var(--text-main); cursor: pointer; }
-        .autocomplete-item:hover { background: var(--kst-blue-soft); }
-        .autocomplete-item .school-region { font-size: .76rem; color: var(--text-sub); margin-left: 6px; }
-        .selected-school-badge {
-            display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 700;
-            color: var(--primary); background: var(--kst-blue-soft); padding: 6px 12px; border-radius: 999px;
-            margin: -6px 0 14px;
-        }
-
         /* 피드 리스트(알림 수신함 등) */
         .feed-container { display: flex; flex-direction: column; gap: 10px; }
         .feed-bulkbar { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -409,9 +394,6 @@
                 <div class="nav-item" data-section="section-notice" data-keywords="메인공지 전광판 공지예약 학원소식 로그인화면 축하" onclick="switchSection('section-notice')">
                     <span class="nav-icon">📢</span> 공지 &amp; 전광판
                 </div>
-                <div class="nav-item" data-section="section-comcigan" data-keywords="학교명등록 시간표" onclick="switchSection('section-comcigan')">
-                    <span class="nav-icon">🗓️</span> 컴시간 등록
-                </div>
                 <div class="nav-item" data-section="section-inbox" data-keywords="문의 건의사항" onclick="switchSection('section-inbox')">
                     <span class="nav-icon">📬</span> 알림 수신함
                     <span id="inboxNavBadge" class="nav-badge hidden">0</span>
@@ -469,15 +451,11 @@
                                 <div class="stat-label">📬 미확인 알림</div>
                                 <div class="stat-value" id="overviewInboxValue">0건</div>
                             </div>
-                            <div class="stat-card">
-                                <div class="stat-label">🗓️ 컴시간 등록 학교</div>
-                                <div class="stat-value" id="overviewComciganValue">0개</div>
-                            </div>
                         </div>
                         <div class="panel-card">
                             <h3>👋 오신 것을 환영합니다</h3>
                             <p class="panel-desc" style="margin-bottom:0;">
-                                왼쪽 메뉴에서 원하는 기능으로 이동하세요. 사이트 점검 모드, 공지/전광판, 컴시간 학교명 등록, 학생 문의 수신함, 그리고 Firebase 데이터베이스 전체 탐색기를 이 화면 하나에서 관리할 수 있습니다.
+                                왼쪽 메뉴에서 원하는 기능으로 이동하세요. 사이트 점검 모드, 공지/전광판, 학생 문의 수신함, 그리고 Firebase 데이터베이스 전체 탐색기를 이 화면 하나에서 관리할 수 있습니다.
                             </p>
                         </div>
                     </section>
@@ -557,34 +535,6 @@
                         </div>
                     </section>
 
-                    <!-- 컴시간 등록 -->
-                    <section id="section-comcigan" class="content-section">
-                        <div class="panel-card">
-                            <h3>🗓️ 컴시간 학교명 등록</h3>
-                            <p class="panel-desc">
-                                컴시간(comcigan)에 등록된 학교명이 NEIS 정식 명칭과 다른 경우, 학교를 검색해 컴시간 검색용 이름을 등록해두면 학생 시간표에 자동 반영됩니다.
-                            </p>
-
-                            <div class="form-group" style="position: relative;">
-                                <label for="comcigan-school-search">학교 검색 (NEIS)</label>
-                                <input type="text" id="comcigan-school-search" class="form-control" placeholder="예: 광교호수중학교" autocomplete="off">
-                                <ul id="comcigan-school-list" class="autocomplete-list hidden"></ul>
-                            </div>
-                            <input type="hidden" id="comcigan-school-code">
-                            <div id="comcigan-selected-school" class="selected-school-badge hidden"></div>
-
-                            <div class="form-group">
-                                <label for="comcigan-override-name">컴시간에 등록된 학교명</label>
-                                <input type="text" id="comcigan-override-name" class="form-control" placeholder="예: 호수중">
-                            </div>
-                            <button class="btn-block btn-purple" onclick="saveComciganOverride()">등록/수정 저장</button>
-
-                            <div style="height: 16px;"></div>
-                            <div id="comcigan-override-list" class="feed-container">
-                                <div class="no-data">등록된 매핑이 없습니다.</div>
-                            </div>
-                        </div>
-                    </section>
 
                     <!-- 알림 수신함 -->
                     <section id="section-inbox" class="content-section">
@@ -930,7 +880,6 @@
                 document.getElementById('welcome-bar').innerHTML = '<span class="dot"></span> 총관리자 연결됨';
 
                 initAdminDataFeed();
-                initComciganOverridePanel();
                 initNoticeSchedulePanel();
                 initNewsPanel();
                 initMathflatSwitch();
@@ -1083,115 +1032,6 @@
             if (overviewEl) overviewEl.textContent = `${count}건`;
         }
 
-        let comciganPanelBound = false;
-        function initComciganOverridePanel() {
-            renderComciganOverrideList();
-            if (comciganPanelBound) return;
-            comciganPanelBound = true;
-
-            const searchInput = document.getElementById('comcigan-school-search');
-            const searchList = document.getElementById('comcigan-school-list');
-            const codeInput = document.getElementById('comcigan-school-code');
-            const selectedBadge = document.getElementById('comcigan-selected-school');
-
-            searchInput.addEventListener('input', function () {
-                const query = this.value.trim();
-                codeInput.value = '';
-                selectedBadge.classList.add('hidden');
-                if (query.length < 2) {
-                    searchList.innerHTML = ''; searchList.classList.add('hidden');
-                    return;
-                }
-                const url = `${BACKEND_URL}/api/neis?endpoint=schoolInfo&Type=json&pIndex=1&pSize=20&SCHUL_NM=${encodeURIComponent(query)}`;
-                fetch(url).then(res => res.json()).then(data => {
-                    searchList.innerHTML = '';
-                    if (data.schoolInfo && data.schoolInfo[1] && data.schoolInfo[1].row) {
-                        const rows = data.schoolInfo[1].row;
-                        searchList.classList.remove('hidden');
-                        rows.forEach(item => {
-                            const li = document.createElement('li');
-                            li.className = 'autocomplete-item';
-                            li.innerHTML = `${escapeHTML(item.SCHUL_NM)} <span class="school-region">${escapeHTML(item.ATPT_OFCDC_SC_NM)}</span>`;
-                            li.addEventListener('click', () => {
-                                searchInput.value = item.SCHUL_NM;
-                                codeInput.value = item.SD_SCHUL_CODE;
-                                selectedBadge.textContent = `✅ 선택됨: ${item.SCHUL_NM} (${item.SD_SCHUL_CODE})`;
-                                selectedBadge.classList.remove('hidden');
-                                searchList.innerHTML = ''; searchList.classList.add('hidden');
-                            });
-                            searchList.appendChild(li);
-                        });
-                    } else {
-                        searchList.classList.add('hidden');
-                    }
-                }).catch(err => console.error(err));
-            });
-
-            document.addEventListener('click', (e) => {
-                if (e.target !== searchInput && e.target !== searchList) {
-                    searchList.innerHTML = ''; searchList.classList.add('hidden');
-                }
-            });
-        }
-
-        function renderComciganOverrideList() {
-            database.ref('comciganOverrides').on('value', (snapshot) => {
-                const listContainer = document.getElementById('comcigan-override-list');
-                if (!snapshot.exists()) {
-                    listContainer.innerHTML = '<div class="no-data">등록된 매핑이 없습니다.</div>';
-                    const overviewEl = document.getElementById('overviewComciganValue');
-                    if (overviewEl) overviewEl.textContent = '0개';
-                    return;
-                }
-                const overviewEl = document.getElementById('overviewComciganValue');
-                if (overviewEl) overviewEl.textContent = `${snapshot.numChildren()}개`;
-                database.ref('comciganOverrideMeta').once('value', (metaSnap) => {
-                    const meta = metaSnap.val() || {};
-                    let itemsHTML = [];
-                    snapshot.forEach((child) => {
-                        const schoolCode = child.key;
-                        const overrideName = child.val();
-                        const schoolName = (meta[schoolCode] && meta[schoolCode].schoolName) || schoolCode;
-                        itemsHTML.push(`
-                            <div class="feed-item">
-                                <div class="feed-meta"><b>${escapeHTML(schoolName)}</b> (${escapeHTML(schoolCode)})</div>
-                                <div style="font-size:0.9rem; color:var(--text-main); margin-bottom:8px;">컴시간 등록명: <b>${escapeHTML(overrideName)}</b></div>
-                                <button class="btn-block btn-red" style="padding:6px; font-size:0.78rem; border-radius:10px;" onclick="deleteComciganOverride(${jsArg(schoolCode)})">삭제</button>
-                            </div>
-                        `);
-                    });
-                    listContainer.innerHTML = itemsHTML.join('');
-                });
-            });
-        }
-
-        function saveComciganOverride() {
-            const schoolCode = document.getElementById('comcigan-school-code').value.trim();
-            const schoolName = document.getElementById('comcigan-school-search').value.trim();
-            const overrideName = document.getElementById('comcigan-override-name').value.trim();
-
-            if (!schoolCode) { alert("먼저 검색 결과에서 학교를 선택해 주세요."); return; }
-            if (!overrideName) { alert("컴시간에 등록된 학교명을 입력해 주세요."); return; }
-
-            Promise.all([
-                database.ref(`comciganOverrides/${schoolCode}`).set(overrideName),
-                database.ref(`comciganOverrideMeta/${schoolCode}`).set({ schoolName })
-            ]).then(() => {
-                alert("컴시간 학교명이 등록되었습니다.");
-                document.getElementById('comcigan-school-search').value = '';
-                document.getElementById('comcigan-school-code').value = '';
-                document.getElementById('comcigan-override-name').value = '';
-                document.getElementById('comcigan-selected-school').classList.add('hidden');
-            }).catch(err => alert("저장 실패: " + err.message));
-        }
-
-        function deleteComciganOverride(schoolCode) {
-            if (!confirm("이 학교의 컴시간 등록명을 삭제할까요?")) return;
-            Promise.all([
-                database.ref(`comciganOverrides/${schoolCode}`).remove(),
-                database.ref(`comciganOverrideMeta/${schoolCode}`).remove()
-            ]).then(() => alert("삭제되었습니다.")).catch(err => alert("삭제 실패: " + err.message));
-        }
 
         function saveNoticeData() {
             const txt = document.getElementById('input-notice').value.trim();

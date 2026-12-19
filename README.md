@@ -39,7 +39,7 @@ KST(K&P System for Teaching)는 K&P 수학입시학원에서 사용하는 학생
 | `consent.html` | 필수 이용약관·개인정보 처리방침 동의 화면. 동의 전에는 모든 인증 API가 막힌다 | 로그인했지만 아직 동의 안 한 학생 |
 | `terms.html` / `privacy.html` | 이용약관·개인정보 처리방침 전문(정적 문서) | 모든 사용자 |
 | `admin.html` | 선생님 페이지(토스 스타일로 리뉴얼 완료): 한 화면에 한 가지씩 묻는 로그인, 첫 사용 가이드, 학생별 대화방(채팅), 공지·자막 방송, PWA 설치 | 강사·직원 |
-| `master.html` | 총관리자 콘솔(디자인 리뉴얼 완료, `admin.html`과 같은 토스 스타일 토큰 사용): 점검 모드, 공지·전광판·학원 소식, 컴시간 등록, 알림 수신함, 학생 관리, 로그인 잠금·옛 계정 보호·관리자 비밀번호, 시스템 상태, 태블릿 허용 사이트, 로또·랭킹, DB 탐색기 | 허용된 최상위 관리자(마스터) 1명 |
+| `master.html` | 총관리자 콘솔(디자인 리뉴얼 완료, `admin.html`과 같은 토스 스타일 토큰 사용): 점검 모드, 공지·전광판·학원 소식, 알림 수신함, 학생 관리, 로그인 잠금·옛 계정 보호·관리자 비밀번호, 시스템 상태, 태블릿 허용 사이트, 로또·랭킹, DB 탐색기 | 허용된 최상위 관리자(마스터) 1명 |
 | `kst.html` | 관리 화면 바로가기 허브(APK 다운로드, admin.html·master.html 링크). 로그인/홈 화면에서 숨은 동작(로고·시계 5번 연속 클릭)으로 진입 | 허용된 관리자 |
 | `kst.apk` | 키오스크용 Android WebView 앱 설치 파일(앱 저장소 릴리스 시 자동 갱신) | 학원 태블릿 |
 | `offline.html` · `sw.js` | 인터넷이 끊겼을 때 흰 화면·공룡 대신 "다시 시도" 안내 화면을 보여 주는 오프라인 화면과 서비스 워커(페이지 이동 요청만 처리, 푸시 없음) | 모든 사용자 |
@@ -48,7 +48,7 @@ KST(K&P System for Teaching)는 K&P 수학입시학원에서 사용하는 학생
 ## 학생 앱 — `index.html`
 - Firebase Authentication 로그인, 서버 PIN 검증 로그인(`/api/student-login`) 및 U2M 계정 연동
 - 출석 체크와 월별 누적 출석 기록, 랭킹용 공개 집계(`public_attendance_counts`)
-- NEIS 및 컴시간 데이터를 이용한 학교 시간표 조회
+- NEIS 데이터를 이용한 학교 시간표 조회
 - NEIS 학사일정 기반 D-Day 표시(수능 외에 학교별 중간·기말 등도 감지)
 - 학년별 오늘의 문제 및 마우스·터치·스타일러스용 풀이 패드
 - 로또 번호 예측 게임과 적중 기록, 업적 배지
@@ -75,7 +75,6 @@ KST(K&P System for Teaching)는 K&P 수학입시학원에서 사용하는 학생
 주요 메뉴:
 - **점검 모드**: 학생 화면 전체를 점검 안내로 가리는 스위치, 매쓰플랫 학습 현황 카드 on/off
 - **공지 & 전광판**: 즉시 팝업·전광판 문구, 예약 공지, 🎉 학원 소식(로그인 화면 카드, 마스터 전용)
-- **컴시간 등록**: NEIS 학교명과 컴시간 검색용 이름이 다를 때 매핑 등록
 - **알림 수신함**: 학생 문의(`suggestions`) 확인
 - **학생 관리**: PIN 초기화·계정 정지/해제·출석 보정·삭제, CSV 내보내기, 담당 선생님 바꾸기(학생·메시지·대화방 일괄 이전), 새 대화 시스템 켜기/이전, 오래된 대화 사진 정리
 - **로그인 잠금**: PIN 잠금 목록 풀기, 🛡️ **옛 학생 계정 일괄 보호**(Firebase 비밀번호가 `"00"+PIN`인 옛 계정을 서버 PIN 검증 방식으로 전환), 🔑 관리자·마스터 비밀번호 변경, 🏷️ 순위 화면 이름 동기화 점검·수정
@@ -100,7 +99,7 @@ APK 다운로드 버튼과 `admin.html`/`master.html` 바로가기 버튼이 있
 | 프론트엔드 | HTML, CSS, JavaScript — 별도 빌드 도구 없이 동작 |
 | 인증 및 데이터 | Firebase Authentication, Firebase Realtime Database |
 | 서버 API | Vercel Serverless Functions (Node.js), Hobby 플랜 12개 함수 제한 때문에 관련 기능을 `action` 분기로 묶어 둠 |
-| 학교 정보 | NEIS Open API, 컴시간 시간표(외부 render.com 프록시 경유), 기상청(KMA) 날씨 |
+| 학교 정보 | NEIS Open API, 기상청(KMA) 날씨 |
 | 시험 순위 | 노션(Notion) 공개 페이지의 비공식 내부 API를 서버가 읽어 점수·정답률을 계산 |
 | Android 앱 | Kotlin, Gradle, Android WebView — 별도 저장소(`u2mkst/app`) |
 | 배포 자동화 | GitHub Pages, GitHub Actions, Vercel |
@@ -134,7 +133,7 @@ APK 다운로드 버튼과 `admin.html`/`master.html` 바로가기 버튼이 있
 │   ├── chat-teacher.js          # 선생님용 대화방 화면(목록·필터·템플릿·알림)
 │   └── admin-guide.js           # 선생님 페이지 첫 사용 가이드(화면 짚어 주기) 엔진
 ├── backend/                    # Vercel 서버리스 API — 자세한 내용은 backend/README.md
-│   ├── api/                    # neis·comcigan·weather(날씨+시험순위+태블릿사이트)·encrypt·decrypt·
+│   ├── api/                    # neis·weather(날씨+시험순위+태블릿사이트)·encrypt·decrypt·
 │   │                            # student-login·register·account·admin·attendance·lotto·health
 │   ├── lib/                    # aes·cors·firebaseAdmin·guard·quota·pin·adminLogin·authMigration·
 │   │                            # teachers·adminUids·chatMigration·consent·notionPublic·examRanking·
@@ -205,7 +204,7 @@ APK 다운로드 버튼과 `admin.html`/`master.html` 바로가기 버튼이 있
 | `POST /api/admin` | ID 토큰(마스터 UID만) | 학생·로그인잠금·태블릿사이트·채팅이전·로또 등 마스터 운영 도구 전부(`action`으로 분기) |
 | `POST /api/encrypt`, `/api/decrypt` | ID 토큰 | AES 암복호화(복호화는 본인/검증된 이름/관리자만) |
 | `POST /api/attendance`, `/api/lotto` | ID 토큰 | 출석 기록, 로또 예측 제출/조회 |
-| `GET /api/neis`, `/api/comcigan`, `/api/weather` | 없음 | 학교정보·시간표·날씨 프록시. `?data=exam-ranking`(시험 순위), `?data=tablet-sites`(허용 사이트)도 여기 붙어 있음(Vercel 함수 12개 제한) |
+| `GET /api/neis`, `/api/weather` | 없음 | 학교정보·시간표·날씨 프록시. `?data=exam-ranking`(시험 순위), `?data=tablet-sites`(허용 사이트)도 여기 붙어 있음(Vercel 함수 12개 제한) |
 | `GET /api/health` | 없음(상세는 마스터 토큰) | 서버 상태·환경변수 설정 여부 |
 
 Vercel 프로젝트 환경 변수는 `backend/.env.example` 기준입니다(`AES_KEY`, `PIN_PEPPER`, `NEIS_API_KEY`, `KMA_API_KEY`, `FIREBASE_SERVICE_ACCOUNT`, `ALLOWED_ORIGIN`, `RECAPTCHA_SECRET`, 노션 관련 변수 등). **실제 키나 서비스 계정 정보를 README, 코드 또는 커밋에 입력하지 마세요.**

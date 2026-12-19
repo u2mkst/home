@@ -569,10 +569,8 @@
         .tt-period-num { width:32px; height:32px; border-radius:50%; background: linear-gradient(135deg, var(--accent), var(--accent)); color:#fff; font-weight:800; font-size:var(--fs-sm); display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow: 0 4px 10px rgba(0,75,191,0.35); }
         .tt-period-content { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
         .tt-period-subject { font-weight:700; color:var(--text-main); font-size:var(--fs-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .tt-period-teacher { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 600; flex-shrink: 0; white-space: nowrap; }
         .tt-source-badge { display:inline-block; font-size:var(--fs-2xs); font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; }
-        .tt-source-badge.nice { background:rgba(0,75,191,0.1); color:var(--accent); }
-        .tt-source-badge.comcigan { background:rgba(16,185,129,0.12); color:#10b981; }
+        .tt-source-badge.neis { background:rgba(0,75,191,0.1); color:var(--accent); }
         .tt-classnum-form { display:flex; gap:8px; margin-top:10px; }
 
         /* ============ 마이페이지(MYPAGE) 뷰 ============ */
@@ -5213,38 +5211,11 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     renderLottoPad();
 
     /* =====================================================================
-       9. 🗓️ 학교 시간표 (바텀시트) — NICE API + 컴시간 API 보강
-       - 1) NICE API로 우선 조회
-       - 2) 컴시간(comcigan) API로 동일 날짜 조회 시도
-       - 3) 컴시간 조회 성공 & 데이터 있음 → 컴시간 데이터로 덮어씀 (선생님 이름 포함)
-       - 4) 컴시간 실패/데이터 없음 → NICE 결과 그대로 사용
-       - 선생님 이름이 정확히 2글자면 마지막 글자를 *로 마스킹 (예: 홍길 → 홍길*)
+       9. 🗓️ 학교 시간표 (바텀시트) — NEIS API
     ===================================================================== */
     let ttCurrentDate = new Date();
     let ttSelectedDateStr = null;
     const ttCache = {};
-    const comciganOverrideCache = {};
-
-    // 관리자가 학교별로 등록해둔 컴시간 검색용 학교명이 있으면 그걸 쓰고, 없으면 NEIS 정식 학교명을 그대로 쓴다.
-    function getComciganSchoolName(schoolCode, fallbackName) {
-        if (Object.prototype.hasOwnProperty.call(comciganOverrideCache, schoolCode)) {
-            return Promise.resolve(comciganOverrideCache[schoolCode] || fallbackName);
-        }
-        return database.ref(`comciganOverrides/${schoolCode}`).once('value')
-            .then(snapshot => {
-                const override = snapshot.val();
-                comciganOverrideCache[schoolCode] = override || null;
-                return override || fallbackName;
-            })
-            .catch(() => fallbackName);
-    }
-
-    const NEIS_OFFICE_TO_REGION = {
-        "B10": "서울", "C10": "부산", "D10": "대구", "E10": "인천", "F10": "광주",
-        "G10": "대전", "H10": "울산", "I10": "세종", "J10": "경기", "K10": "강원",
-        "M10": "충북", "N10": "충남", "P10": "전북", "Q10": "전남",
-        "R10": "경북", "S10": "경남", "T10": "제주"
-    };
 
     function getTimetableEndpoint(schoolLevel) {
         if (!schoolLevel) return 'hisTimetable';
@@ -5256,17 +5227,6 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         if (!gradeStr) return null;
         const match = String(gradeStr).match(/\d+/);
         return match ? parseInt(match[0], 10) : null;
-    }
-    function maskTeacherName(name) {
-        if (!name) return '';
-        const trimmed = String(name).trim();
-        if (trimmed.length === 2) return trimmed + '*';
-        return trimmed;
-    }
-    // JS getDay(): 0=일,1=월,2=화,3=수,4=목,5=금,6=토 → 컴시간 weekday 인덱스(0=월~4=금)로 변환
-    function jsDayToComciganIndex(jsDay) {
-        if (jsDay >= 1 && jsDay <= 5) return jsDay - 1;
-        return null; // 주말은 컴시간 데이터 없음
     }
 
     function ensureSchoolMeta(callback) {
@@ -5488,39 +5448,12 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         fetchTimetableForDate(dateObj);
     }
 
-    function fetchComciganTimetable(schoolName, gradeNum, classNum, region) {
-        let url = `${BACKEND_URL}/api/comcigan?school=${encodeURIComponent(schoolName)}&grade=${gradeNum}&class_num=${classNum}`;
-        if (region) url += `&region=${encodeURIComponent(region)}`;
-
-        return fetch(url).then(res => res.json()).then(data => {
-            if (data && data.detail) throw new Error(data.detail);
-            if (!data || !data.timetable) throw new Error("컴시간 응답 형식 오류");
-            return data;
-        });
-    }
-
-    function extractComciganPeriods(comciganData, jsDay) {
-        const idx = jsDayToComciganIndex(jsDay);
-        if (idx === null) return null;
-        const dayArr = comciganData.timetable[idx];
-        if (!dayArr || dayArr.length === 0) return null;
-
-        const rows = dayArr
-            .filter(c => c.subject && c.subject.trim() !== '')
-            .map(c => ({
-                period: c.classTime,
-                subject: c.subject,
-                teacher: maskTeacherName(c.teacher)
-            }));
-
-        return rows.length > 0 ? rows : null;
-    }
-
     function fetchTimetableForDate(dateObj) {
         const listEl = document.getElementById('ttPeriodList');
         listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}시간표를 불러오는 중...</div>`;
 
         ensureSchoolMeta((meta) => {
+            if (ttSelectedDateStr !== toDateStr(dateObj)) return;
             if (!meta || !meta.officeCode) {
                 listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}학교 정보를 확인할 수 없어요. 마이페이지에서 학교를 다시 선택해 주세요.</div>`;
                 return;
@@ -5534,63 +5467,32 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
             const dateStr = toDateStr(dateObj);
             const cacheKey = `${meta.officeCode}_${currentStudentData.schoolCode}_${gradeNum}_${classNum}_${dateStr}`;
-            if (ttCache[cacheKey]) { renderPeriodList(ttCache[cacheKey].rows, dateObj, ttCache[cacheKey].source); return; }
+            if (ttCache[cacheKey]) { renderPeriodList(ttCache[cacheKey], dateObj); return; }
 
             const endpoint = getTimetableEndpoint(meta.schoolLevel);
             const niceUrl = `${BACKEND_URL}/api/neis?endpoint=${endpoint}&Type=json&ATPT_OFCDC_SC_CODE=${meta.officeCode}&SD_SCHUL_CODE=${currentStudentData.schoolCode}&GRADE=${gradeNum}&CLASS_NM=${classNum}&ALL_TI_YMD=${dateStr}`;
 
-            // 날짜를 옮긴 뒤 늦게 도착한 컴시간 응답이 엉뚱한 날짜를 덮어쓰지 않도록 확인
             const isStillSelected = () => ttSelectedDateStr === dateStr;
-            let niceFailed = false;
-
-            // 1) NICE API 먼저 조회 — 도착하는 대로 바로 렌더링(빠르게 뭔가는 보이도록)
-            fetch(niceUrl).then(res => res.json()).then(niceData => {
-                let niceRows = [];
-                if (niceData[endpoint] && niceData[endpoint][1] && niceData[endpoint][1].row) {
-                    niceRows = niceData[endpoint][1].row
-                        .map(r => ({ period: parseInt(r.PERIO, 10), subject: r.ITRT_CNTNT, teacher: '' }))
-                        .sort((a, b) => a.period - b.period);
-                }
-                return niceRows;
-            }).catch(() => { niceFailed = true; return []; }) // NICE 실패해도 계속 진행 (컴시간으로 보강 시도)
-            .then((niceRows) => {
-                // NICE가 응답은 했지만(진짜로 그 날 수업이 없는 경우 포함) 렌더링 — 실패했을 땐 컴시간 결과를 기다림
-                if (!niceFailed && isStillSelected()) {
-                    ttCache[cacheKey] = { rows: niceRows, source: 'nice' };
-                    renderPeriodList(niceRows, dateObj, 'nice');
-                }
-
-                const region = NEIS_OFFICE_TO_REGION[meta.officeCode] || null;
-
-                // 2) 컴시간 API로 보강 시도 — 관리자가 등록해둔 학교명이 있으면 그걸 우선 사용.
-                // 성공하면 방금 그린 NICE 결과를 덮어쓴다.
-                getComciganSchoolName(currentStudentData.schoolCode, currentStudentData.schoolName)
-                .then(comciganSchoolName => fetchComciganTimetable(comciganSchoolName, gradeNum, classNum, region))
-                    .then(comciganData => {
-                        const comciganRows = extractComciganPeriods(comciganData, dateObj.getDay());
-                        if (comciganRows && comciganRows.length > 0) {
-                            ttCache[cacheKey] = { rows: comciganRows, source: 'comcigan' };
-                            if (isStillSelected()) renderPeriodList(comciganRows, dateObj, 'comcigan');
-                        } else if (niceFailed && isStillSelected()) {
-                            // NICE도 실패, 컴시간도 데이터 없음 → 진짜 실패 안내
-                            listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}시간표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>`;
-                        }
-                    })
-                    .catch(() => {
-                        if (niceFailed && isStillSelected()) {
-                            listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}시간표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>`;
-                        }
-                    });
+            fetch(niceUrl).then(res => {
+                if (!res.ok) throw new Error('NEIS response failed');
+                return res.json();
+            }).then(neisData => {
+                const rawRows = neisData?.[endpoint]?.[1]?.row;
+                if (!Array.isArray(rawRows) && neisData?.RESULT?.CODE !== 'INFO-200') throw new Error('Invalid timetable');
+                const rows = (rawRows || []).map(r => ({ period: parseInt(r.PERIO, 10), subject: r.ITRT_CNTNT }))
+                    .filter(r => Number.isFinite(r.period)).sort((a, b) => a.period - b.period);
+                ttCache[cacheKey] = rows;
+                if (isStillSelected()) renderPeriodList(rows, dateObj);
+            }).catch(() => {
+                if (isStillSelected()) listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}시간표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>`;
             });
         });
     }
 
-    function renderPeriodList(rows, dateObj, source) {
+    function renderPeriodList(rows, dateObj) {
         const listEl = document.getElementById('ttPeriodList');
         const dateLabel = `${dateObj.getMonth()+1}월 ${dateObj.getDate()}일`;
-        const sourceLabel = source === 'comcigan'
-            ? '<span class="tt-source-badge comcigan">컴시간</span>'
-            : '<span class="tt-source-badge nice">NICE</span>';
+        const sourceLabel = '<span class="tt-source-badge neis">NEIS</span>';
 
         if (!rows || rows.length === 0) {
             listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}${dateLabel}에는 등록된 시간표가 없어요.<br>(주말 또는 방학일 수 있어요)</div>`;
@@ -5601,9 +5503,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         rows.forEach(r => {
             const item = document.createElement('div');
             item.className = 'tt-period-item';
-            const contentHtml = r.teacher
-                ? `<div class="tt-period-content"><span class="tt-period-subject">${escapeHTML(r.subject || '-')}</span><span class="tt-period-teacher">${escapeHTML(r.teacher)} 선생님</span></div>`
-                : `<div class="tt-period-content"><span class="tt-period-subject">${escapeHTML(r.subject || '-')}</span></div>`;
+            const contentHtml = `<div class="tt-period-content"><span class="tt-period-subject">${escapeHTML(r.subject || '-')}</span></div>`;
             item.innerHTML = `<div class="tt-period-num">${r.period}</div>${contentHtml}`;
             listEl.appendChild(item);
         });
