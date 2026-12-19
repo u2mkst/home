@@ -17,6 +17,8 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 | `GET /api/neis`, `/api/weather` | 없음 | 외부 API 프록시. `GET /api/weather?data=exam-ranking`은 로그인 화면 대시보드용 시험 순위(아래 참고) |
 | `GET /api/health` | 없음(상세는 마스터 토큰) | 익명이면 `{ok:true}`만. 마스터 ID 토큰을 보내면 필수 환경변수 설정 여부를 true/false로 보여줌(값은 노출 안 함) |
 
+`backend/api/[kstRoute].js`는 학생 계정·인증·출석·암복호화·NEIS·health URL을 기존 핸들러(`backend/handlers/`)에 연결합니다. 관리·로또·날씨는 각각 독립 함수로 배포되어 Vercel 함수는 총 4개입니다. 기존 API 주소·메서드·인증은 동일합니다.
+
 ## 새 대화(학생별 대화방) — 설계와 이전
 
 학생과 선생님의 대화를 **학생마다 대화방 하나**로 바꾸는 새 구조. 예전에는 학생 글(`messages`)·선생님 답장(`student_messages`)·답장 사본(`messages/{id}/replies`)이 세 곳에 따로 쌓여서 화면이 매번 합쳐 보여 줬고, 대화 목록·읽음 표시·사진이 없었다.
@@ -80,7 +82,7 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 - `POST /api/account`:
   - `consent-status` → `{ required, termsVersion, privacyVersion }`(관리자면 `{ required:false, admin:true }`)
   - `consent-accept` `{ termsAgreed:true, privacyAgreed:true }` → 둘 다 `true`가 아니면 `400 both_required`. 통과하면 `consents/{uid}`에 현재 버전과 `agreedAt`(서버 시각)·`method:"authenticated_web"`을 저장.
-- `backend/api/register.js`: 가입 시점에 `consents/{uid}`를 `method:"registration"`으로 함께 저장(새로 가입하는 학생은 가입 화면 자체가 동의를 포함하므로 추가 동의 화면을 보지 않음).
+- `backend/handlers/register.js`: 가입 시점에 `consents/{uid}`를 `method:"registration"`으로 함께 저장(새로 가입하는 학생은 가입 화면 자체가 동의를 포함하므로 추가 동의 화면을 보지 않음).
 - `consent.html`: 로그인은 됐지만 동의가 없는 학생이 오는 화면. `consent-status`를 불러 이미 동의했으면 바로 `index.html`로 보내고, 아니면 이용약관·개인정보 처리방침(각각 `terms.html`/`privacy.html`로 링크) 체크박스 두 개를 모두 체크해야 `consent-accept`를 호출한다. "동의하지 않음"을 누르면 로그아웃하고 `login.html`로 보낸다.
 - 어디서 `consent.html`로 보내는가: `index.html`의 로그인 초기화 흐름이 `consent-status`를 확인해 필요하면 리다이렉트한다(정확한 위치는 `index.html`에서 `consent.html` 검색).
 

@@ -133,8 +133,8 @@ APK 다운로드 버튼과 `admin.html`/`master.html` 바로가기 버튼이 있
 │   ├── chat-teacher.js          # 선생님용 대화방 화면(목록·필터·템플릿·알림)
 │   └── admin-guide.js           # 선생님 페이지 첫 사용 가이드(화면 짚어 주기) 엔진
 ├── backend/                    # Vercel 서버리스 API — 자세한 내용은 backend/README.md
-│   ├── api/                    # neis·weather(날씨+시험순위+태블릿사이트)·encrypt·decrypt·
-│   │                            # student-login·register·account·admin·attendance·lotto·health
+│   ├── api/                    # 공통 API 라우터·admin·lotto·weather (Vercel 함수 4개)
+│   ├── handlers/               # 로그인·가입·계정·출석·암복호화·NEIS·health 핸들러
 │   ├── lib/                    # aes·cors·firebaseAdmin·guard·quota·pin·adminLogin·authMigration·
 │   │                            # teachers·adminUids·chatMigration·consent·notionPublic·examRanking·
 │   │                            # tabletSites·cache·purge 등

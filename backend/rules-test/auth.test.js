@@ -1,19 +1,28 @@
 // 로그인 보안 통합 테스트: 실제 핸들러(student-login / admin / adminLogin)를 Auth+Database 에뮬레이터 위에서 호출한다.
 const h = require('./harness');
 const { admin, call, DAY, H } = h;
-const login = require(h.BACKEND + '/api/student-login');
+const login = require(h.BACKEND + '/handlers/student-login');
 const adminApi = require(h.BACKEND + '/api/admin');
 const { hashPin, verifyPin } = require(h.BACKEND + '/lib/pin');
 const { encryptOne, decryptOne, getDecryptKeys } = require(h.BACKEND + '/lib/aes');
 const { TERMS_VERSION, PRIVACY_VERSION } = require(h.BACKEND + '/lib/consent');
-const ADMIN_UID = '9temrm7WfSXRKo5v5jJiz65t8yF2', MASTER_UID = 'OUcTOJNMDVXaMwouAqUluSvd2nH2';
+const { ADMIN_UIDS, MASTER_UIDS } = require(h.BACKEND + '/lib/adminUids');
+const MASTER_UID = [...MASTER_UIDS][0];
+const ADMIN_UID = [...ADMIN_UIDS].find(uid => !MASTER_UIDS.has(uid));
+const { randomBytes } = require('node:crypto');
+const testPassword = () => 'T!' + randomBytes(16).toString('hex');
+const adminTestPassword = testPassword();
+const masterTestPassword = testPassword();
+const rotatedAdminTestPassword = testPassword();
+const unrelatedTestPassword = testPassword();
+const studentTestPassword = testPassword();
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ FAIL: ' + m); } };
 const db = () => admin.database();
 let ipc = 0; const newIp = () => `10.1.${(ipc >> 8) & 255}.${++ipc & 255}`;
 
 async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
-  const u = await admin.auth().createUser({ email: `${id}@kst.com`, password: mode === 'migrated' ? 'Zx9!qA' : '00' + pin });
+  const u = await admin.auth().createUser({ email: `${id}@kst.com`, password: mode === 'migrated' ? studentTestPassword : '00' + pin });
   if (mode === 'migrated') await db().ref(`loginSecrets/${u.uid}`).set({ ...hashPin(pin), randomized: true });
   await db().ref(`students/${u.uid}`).set({ u2mId: id, phone: encryptOne(process.env.AES_KEY, pin), name: 'x' });
   return u;
@@ -78,23 +87,23 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   ok(okCount === 30, `같은 IP에서 학생 30명이 정상 로그인: ${okCount}/30 (성공은 "실패 상한"에 세지 않음)`);
 
   console.log('[6] 관리자·마스터 로그인: 서버 경유');
-  await admin.auth().createUser({ uid: ADMIN_UID, email: 'admin@kst.com', password: 'Teach3rPass' });
-  await admin.auth().createUser({ uid: MASTER_UID, email: 'master@kst.com', password: 'M@sterLongPassphrase99' });
+  await admin.auth().createUser({ uid: ADMIN_UID, email: 'admin-emulator@example.invalid', password: adminTestPassword });
+  await admin.auth().createUser({ uid: MASTER_UID, email: 'master-emulator@example.invalid', password: masterTestPassword });
   const A = (body, ip) => call(login, Object.assign({ admin: true }, body), ip || newIp());
-  r = await A({ email: 'admin@kst.com', password: 'wrong' });
+  r = await A({ email: 'admin-emulator@example.invalid', password: 'wrong' });
   ok(r.code === 401 && r.body.error === 'invalid', '틀린 비밀번호는 401');
-  r = await A({ email: 'admin@kst.com', password: 'Teach3rPass' });
+  r = await A({ email: 'admin-emulator@example.invalid', password: adminTestPassword });
   ok(r.code === 200 && typeof r.body.token === 'string', '맞는 비밀번호는 커스텀 토큰 발급(첫 로그인 = 자동 이전)');
   const sec = (await db().ref(`loginSecrets/${ADMIN_UID}`).once('value')).val();
-  ok(sec && sec.randomized === true && sec.salt && sec.hash && !JSON.stringify(sec).includes('Teach3rPass'), '비밀번호는 해시로만 저장되고 이전 완료 표시');
+  ok(sec && sec.randomized === true && sec.salt && sec.hash && !JSON.stringify(sec).includes(adminTestPassword), '비밀번호는 해시로만 저장되고 이전 완료 표시');
   const direct = async (email, password) => (await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=x', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password, returnSecureToken: false }) })).ok;
-  ok(!(await direct('admin@kst.com', 'Teach3rPass')), 'Firebase 주소를 직접 두드려도 이제 진짜 비밀번호로는 로그인 안 됨(무작위로 교체됨)');
-  r = await A({ email: 'admin@kst.com', password: 'Teach3rPass' });
+  ok(!(await direct('admin-emulator@example.invalid', adminTestPassword)), 'Firebase 주소를 직접 두드려도 이제 진짜 비밀번호로는 로그인 안 됨(무작위로 교체됨)');
+  r = await A({ email: 'admin-emulator@example.invalid', password: adminTestPassword });
   ok(r.code === 200, '이전 뒤에도 서버를 통한 로그인은 정상');
   const tok = await admin.auth().verifyIdToken ? null : null; // (토큰 형식만 확인: 아래에서 사용자 uid 검증)
   const decoded = JSON.parse(Buffer.from(r.body.token.split('.')[1], 'base64').toString());
   ok(decoded.uid === ADMIN_UID, '발급된 토큰의 uid는 관리자 계정');
-  r = await A({ email: 'master@kst.com', password: 'M@sterLongPassphrase99' });
+  r = await A({ email: 'master-emulator@example.invalid', password: masterTestPassword });
   ok(r.code === 200 && JSON.parse(Buffer.from(r.body.token.split('.')[1], 'base64').toString()).uid === MASTER_UID, '마스터도 로그인(긴 비밀번호 가능: 23자)');
   r = await A({ email: 'ufes0002@kst.com', password: '4821' });
   ok(r.code === 401, '학생 계정은 관리자 로그인 경로로 들어올 수 없음');
@@ -102,14 +111,14 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   ok(r.code === 401, '없는 계정도 같은 401');
   r = await A({ email: 'not-an-email', password: 'x' });
   ok(r.code === 400, '형식이 틀리면 400');
-  r = await A({ email: 'admin@kst.com', password: 'x'.repeat(200) });
+  r = await A({ email: 'admin-emulator@example.invalid', password: 'x'.repeat(200) });
   ok(r.code === 400, '너무 긴 비밀번호는 400');
 
   console.log('[7] 관리자 무차별 대입');
   h.advance(DAY);
   let evalA = 0, evalDay1 = 0; const t0 = h.now(); let crackedAdmin = false;
   for (let i = 0; i < 400 && h.now() - t0 < 7 * DAY; i++) {
-    const rr = await A({ email: 'admin@kst.com', password: 'guess' + i }, newIp());
+    const rr = await A({ email: 'admin-emulator@example.invalid', password: 'guess' + i }, newIp());
     if (rr.code === 200) { crackedAdmin = true; break; }
     if (rr.code === 401) { evalA++; if (h.now() - t0 < DAY) evalDay1++; }
     else if (rr.code === 429 && rr.body.lockedUntil) h.setNow(Math.max(h.now() + 1000, rr.body.lockedUntil + 1));
@@ -119,9 +128,9 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   h.advance(2 * H);
   let ipBlocked = 0; for (let i = 0; i < 14; i++) { const rr = await A({ email: `nobody${i}@kst.com`, password: 'bad' }, '8.8.8.8'); if (rr.code === 429 && rr.body.error === 'ip_limited') ipBlocked++; }
   ok(ipBlocked === 4, `한 IP의 관리자 로그인 실패가 시간당 10번을 넘으면 IP 차단(차단 ${ipBlocked}/14)`);
-  r = await A({ email: 'master@kst.com', password: 'M@sterLongPassphrase99' }, '8.8.8.8');
+  r = await A({ email: 'master-emulator@example.invalid', password: masterTestPassword }, '8.8.8.8');
   ok(r.code === 429, '그 IP에서는 맞는 비밀번호도 잠시 거절');
-  r = await A({ email: 'master@kst.com', password: 'M@sterLongPassphrase99' }, '6.6.6.6');
+  r = await A({ email: 'master-emulator@example.invalid', password: masterTestPassword }, '6.6.6.6');
   ok(r.code === 200, '다른 IP의 정상 로그인에는 영향 없음');
 
   console.log('[8] 옛 학생 계정(비밀번호 = "00"+PIN): 직접 대입 → 보호 이전');
@@ -157,29 +166,29 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
     const rr = await asMaster({ action: 'admin-password-set', uid: ADMIN_UID, password: bad });
     ok(rr.code === 400 && rr.body.error === 'weak_password', `약한 비밀번호 거부: ${bad.slice(0, 14)}…(${bad.length}자)`);
   }
-  let rr = await asMaster({ action: 'admin-password-set', uid: 'ufes-student-uid', password: 'LongPassword123456' });
+  let rr = await asMaster({ action: 'admin-password-set', uid: 'ufes-student-uid', password: unrelatedTestPassword });
   ok(rr.code === 400 && rr.body.error === 'bad_uid', '관리자 계정이 아닌 uid는 거부');
   // 잠금이 걸린 상태에서 비밀번호를 바꾸면 잠금도 풀린다
   h.setNow(h.realNow());
-  for (let i = 0; i < 3; i++) await A({ email: 'admin@kst.com', password: 'wrong' + i }, newIp());
-  ok((await A({ email: 'admin@kst.com', password: 'Teach3rPass' })).code === 429, '3번 틀리면 관리자도 잠시 잠김');
-  rr = await asMaster({ action: 'admin-password-set', uid: ADMIN_UID, password: 'Br4nd-New-Teacher-Passphrase' });
+  for (let i = 0; i < 3; i++) await A({ email: 'admin-emulator@example.invalid', password: 'wrong' + i }, newIp());
+  ok((await A({ email: 'admin-emulator@example.invalid', password: adminTestPassword })).code === 429, '3번 틀리면 관리자도 잠시 잠김');
+  rr = await asMaster({ action: 'admin-password-set', uid: ADMIN_UID, password: rotatedAdminTestPassword });
   ok(rr.code === 200, '마스터가 선생님 공용 계정 비밀번호를 긴 값으로 변경');
-  ok((await A({ email: 'admin@kst.com', password: 'Br4nd-New-Teacher-Passphrase' })).code === 200, '새 비밀번호로 로그인(잠금도 풀림)');
+  ok((await A({ email: 'admin-emulator@example.invalid', password: rotatedAdminTestPassword })).code === 200, '새 비밀번호로 로그인(잠금도 풀림)');
   h.advance(2 * H);
-  ok((await A({ email: 'admin@kst.com', password: 'Teach3rPass' })).code === 401, '예전 비밀번호는 더 이상 안 됨');
-  ok(!(await direct('admin@kst.com', 'Br4nd-New-Teacher-Passphrase')), 'Firebase 주소를 직접 두드려도 새 비밀번호로 로그인 안 됨');
+  ok((await A({ email: 'admin-emulator@example.invalid', password: adminTestPassword })).code === 401, '예전 비밀번호는 더 이상 안 됨');
+  ok(!(await direct('admin-emulator@example.invalid', rotatedAdminTestPassword)), 'Firebase 주소를 직접 두드려도 새 비밀번호로 로그인 안 됨');
 
   console.log('[10] 관리자 잠금 해제(마스터 화면)');
   h.setNow(h.realNow());
-  for (let i = 0; i < 3; i++) await A({ email: 'master@kst.com', password: 'wrong' + i }, newIp());
-  ok((await A({ email: 'master@kst.com', password: 'M@sterLongPassphrase99' })).code === 429, '마스터 계정이 잠김');
+  for (let i = 0; i < 3; i++) await A({ email: 'master-emulator@example.invalid', password: 'wrong' + i }, newIp());
+  ok((await A({ email: 'master-emulator@example.invalid', password: masterTestPassword })).code === 429, '마스터 계정이 잠김');
   const locks = await asMaster({ action: 'locks' });
-  const lk = locks.body.locks.find(l => l.id === 'admin:master@kst.com');
+  const lk = locks.body.locks.find(l => l.id === 'admin:master-emulator@example.invalid');
   ok(lk && lk.locked, '잠금 목록에 관리자 계정이 보임: ' + (lk && lk.id));
-  rr = await asMaster({ action: 'unlock', id: 'admin:master@kst.com' });
+  rr = await asMaster({ action: 'unlock', id: 'admin:master-emulator@example.invalid' });
   ok(rr.code === 200, '잠금 해제 요청 성공');
-  ok((await A({ email: 'master@kst.com', password: 'M@sterLongPassphrase99' })).code === 200, '해제 뒤 바로 로그인');
+  ok((await A({ email: 'master-emulator@example.invalid', password: masterTestPassword })).code === 200, '해제 뒤 바로 로그인');
   rr = await asMaster({ action: 'unlock', id: 'admin:../../students' });
   ok(rr.code === 400, '이상한 id는 거부');
 
@@ -271,9 +280,9 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   ok(clamp.days === 7, '너무 짧은 기간(1일)은 7일로 보정');
 
   console.log('[13] 새 대화방 글 복호화 권한(/api/decrypt)');
-  const decryptApi = require(h.BACKEND + '/api/decrypt');
+  const decryptApi = require(h.BACKEND + '/handlers/decrypt');
   h.setNow(h.realNow());
-  const suA = await admin.auth().createUser({ email: 'ufesd1@kst.com', password: 'Zx9!qA' }), suB = await admin.auth().createUser({ email: 'ufesd2@kst.com', password: 'Zx9!qA' });
+  const suA = await admin.auth().createUser({ email: 'ufesd1@kst.com', password: studentTestPassword }), suB = await admin.auth().createUser({ email: 'ufesd2@kst.com', password: studentTestPassword });
   const tokA = await customToIdToken(suA.uid), tokB = await customToIdToken(suB.uid);
   // 정책 동의가 없으면 모든 인증 API가 막히므로(consent_required), 이 구간에서 쓸 학생 계정은 동의를 미리 해 둔다.
   await db().ref().update({
@@ -305,8 +314,8 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   ok(rr2.body.results.join('|') === 'B의 비밀 질문|3번 모르겠어요', '선생님(관리자)은 모든 학생 글을 복호화');
 
   console.log('[14] 정지·폐기된 계정의 이미 발급된 토큰은 민감한 API에서 즉시 거부');
-  const accountApi = require(h.BACKEND + '/api/account');
-  const suC = await admin.auth().createUser({ email: 'ufesr1@kst.com', password: 'Zx9!qA' });
+  const accountApi = require(h.BACKEND + '/handlers/account');
+  const suC = await admin.auth().createUser({ email: 'ufesr1@kst.com', password: studentTestPassword });
   const tokC = await customToIdToken(suC.uid);
   await db().ref(`consents/${suC.uid}`).set({ termsAgreed: true, privacyAgreed: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION });
   const setPinC = (t) => call(accountApi, { action: 'set-pin', pin: '4321' }, newIp(), { authorization: 'Bearer ' + t });
@@ -327,7 +336,7 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   ok((await call(adminApi, { action: 'chat-migrate-status' }, newIp(), { authorization: 'Bearer ' + (await customToIdToken(MASTER_UID)) })).code === 200, '새로 로그인한 마스터 토큰은 정상');
 
   console.log('[15] 랭킹 이름 복호화: 프로필을 다시 저장해 암호문이 달라져도 "학생"으로 떨어지지 않음');
-  const suR = await admin.auth().createUser({ email: 'ufesn1@kst.com', password: 'Zx9!qA' }), suV = await admin.auth().createUser({ email: 'ufesn2@kst.com', password: 'Zx9!qA' });
+  const suR = await admin.auth().createUser({ email: 'ufesn1@kst.com', password: studentTestPassword }), suV = await admin.auth().createUser({ email: 'ufesn2@kst.com', password: studentTestPassword });
   const tokV = await customToIdToken(suV.uid);                       // V = 랭킹을 보는 다른 학생
   await db().ref().update({
     [`consents/${suR.uid}`]: { termsAgreed: true, privacyAgreed: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION },
@@ -356,9 +365,9 @@ async function mkStudent(id, pin, mode) { // mode: 'migrated' | 'legacy'
   ok(rk.body.results[0] === '', '공개 이름 기록이 없으면 낡은 암호문은 풀리지 않음(최신 students 쪽과만 일치할 때 허용)');
 
   console.log('[16] 정책 동의(이용약관·개인정보) — 동의 전에는 인증 API가 전부 막힘');
-  const encryptApi = require(h.BACKEND + '/api/encrypt');
-  const attendanceApi = require(h.BACKEND + '/api/attendance');
-  const suD = await admin.auth().createUser({ email: 'ufesc9@kst.com', password: 'Zx9!qA' });
+  const encryptApi = require(h.BACKEND + '/handlers/encrypt');
+  const attendanceApi = require(h.BACKEND + '/handlers/attendance');
+  const suD = await admin.auth().createUser({ email: 'ufesc9@kst.com', password: studentTestPassword });
   await db().ref(`students/${suD.uid}`).set({ u2mId: 'ufesc9', name: encryptOne(K, '동의전학생') });
   const tokD = await customToIdToken(suD.uid);
   const statusD = () => call(accountApi, { action: 'consent-status' }, newIp(), { authorization: 'Bearer ' + tokD });
