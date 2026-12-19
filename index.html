@@ -106,7 +106,6 @@
             --fs-3xl: 2.2rem;
             --fs-4xl: 3rem;
         }
-        .font-lotto-num { font-family: 'Isamanru', 'FlightSans', sans-serif; }
         .font-lotto-win { font-family: 'TtukttakGamja', 'Paperlogy', sans-serif; font-size: 1.3em; color: var(--accent); margin: 0 1px; display: inline-block; }
 
         /* ============ 🧊 리퀴드 글래스 디자인 토큰 ============ */
@@ -188,7 +187,6 @@
         :root[data-theme="dark"] .rank-item:hover {
             background: rgba(255, 255, 255, 0.08);
         }
-        :root[data-theme="dark"] .ttcal-day,
         :root[data-theme="dark"] .calendar-day {
             background: rgba(255, 255, 255, 0.05);
         }
@@ -271,14 +269,12 @@
             gap: 8px; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; border: none; width: 100%;
         }
         .btn-base:active { transform: scale(0.95); }
-        .btn-glass { color: var(--text-main) !important; background: var(--lg-surface) !important; border: 1px solid var(--lg-border-soft); backdrop-filter: var(--lg-blur-sm); -webkit-backdrop-filter: var(--lg-blur-sm); box-shadow: var(--lg-shadow-sm); }
-        .btn-glass:hover { background: rgba(0,75,191,0.85) !important; color: #fff !important; border-color: rgba(255,255,255,0.5); transform: translateY(-3px); box-shadow: 0 14px 26px rgba(0, 75, 191, 0.3); }
         .btn-primary { background: linear-gradient(135deg, var(--accent) 0%, var(--accent) 100%); color: #fff; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 10px 22px rgba(0, 75, 191, 0.35), inset 0 1px 1px rgba(255,255,255,0.35); }
         .btn-primary:hover { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); transform: translateY(-2px); box-shadow: 0 14px 28px rgba(0, 75, 191, 0.42), inset 0 1px 1px rgba(255,255,255,0.35); }
         .btn-secondary { background: var(--lg-surface); color: var(--text-muted); backdrop-filter: var(--lg-blur-sm); -webkit-backdrop-filter: var(--lg-blur-sm); border: 1px solid var(--lg-border-soft); box-shadow: var(--lg-shadow-sm); }
         .btn-secondary:hover { background: rgba(255,255,255,0.6); transform: translateY(-2px); }
 
-        /* 슬라이드형 바텀시트 (index 방식: 오늘의 문제 / 매쓰플랫 / 시간표) */
+        /* 슬라이드형 바텀시트 (index 방식: 오늘의 문제 / 매쓰플랫 / 학사일정) */
         .bottom-sheet-overlay {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: rgba(20, 20, 24, 0.32); z-index: 9998; opacity: 0; visibility: hidden;
@@ -463,13 +459,10 @@
             transition: transform 0.4s var(--ease-smooth), box-shadow 0.4s var(--ease-smooth);
         }
 
-        .info-card { justify-content: space-between; min-height: 200px; }
-        .weather-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 0, 0, 0.04); padding-bottom: 12px; }
         .weather-status { font-family: 'Paperlogy', sans-serif; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
         .weather-temp { font-family: 'FlightSans', sans-serif; font-size: var(--fs-lg); font-weight: 700; color: var(--text-main); }
         .weather-details-text { font-family: 'FlightSans', 'Paperlogy', sans-serif; font-size: var(--fs-xs); color: var(--text-muted); font-weight: 600; display: flex; gap: 8px; }
 
-        .clock-row { padding: 12px 0; }
         .clock-date { font-family: 'Paperlogy', sans-serif; font-size: var(--fs-lg); color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
         .clock-time { font-family: 'FlightSans', sans-serif; font-size: 3.4rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; line-height: 1; margin: 0; }
 
@@ -552,26 +545,13 @@
             border-radius: var(--radius-md); border: 1px solid var(--lg-border-soft); box-shadow: var(--lg-shadow-sm);
             touch-action: none; cursor: crosshair;
         }
-        /* 🗓️ 학교 시간표 바텀시트 전용 디자인 */
+        /* 학교 학사일정 바텀시트 공통 스타일 */
         .tt-nav-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
         .tt-nav-btn { width:34px; height:34px; border-radius: var(--radius-sm); border:1px solid var(--lg-border-soft); background: #fff; color:var(--accent); font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:var(--fs-lg); transition: all 0.3s var(--spring); }
         .tt-nav-btn:hover { background: rgba(0,75,191,0.9); color:#fff; transform: scale(1.08); }
         .tt-nav-btn:active { transform: scale(0.9); }
         .tt-nav-label { font-family:'Paperlogy',sans-serif; font-weight:700; font-size:var(--fs-md); color:var(--text-main); }
-        .ttcal-day { padding:10px 0; font-size:var(--fs-base); border-radius: var(--radius-sm); background: rgba(255,255,255,0.4); border: 1px solid var(--lg-border-soft); cursor:pointer; transition: all 0.3s var(--spring); text-align:center; }
-        .ttcal-day:hover { background: rgba(0,75,191,0.1); transform: translateY(-2px); }
-        .ttcal-day.today { border-color:var(--accent); font-weight:800; color:var(--accent); }
-        .ttcal-day.selected { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow: 0 6px 16px rgba(0,75,191,0.35); }
-        .ttcal-day.empty { background:transparent; border:none; cursor:default; }
-        .tt-week-row { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:6px; }
         .tt-period-list { margin-top:16px; display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
-        .tt-period-item { display:flex; align-items:center; gap:12px; background: var(--lg-surface); backdrop-filter: var(--lg-blur-sm); border: 1px solid var(--lg-border-soft); border-radius: var(--radius-md); padding:12px 14px; animation: lgPopIn 0.35s var(--spring); }
-        .tt-period-num { width:32px; height:32px; border-radius:50%; background: linear-gradient(135deg, var(--accent), var(--accent)); color:#fff; font-weight:800; font-size:var(--fs-sm); display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow: 0 4px 10px rgba(0,75,191,0.35); }
-        .tt-period-content { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-        .tt-period-subject { font-weight:700; color:var(--text-main); font-size:var(--fs-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .tt-source-badge { display:inline-block; font-size:var(--fs-2xs); font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; }
-        .tt-source-badge.neis { background:rgba(0,75,191,0.1); color:var(--accent); }
-        .tt-classnum-form { display:flex; gap:8px; margin-top:10px; }
 
         /* ============ 마이페이지(MYPAGE) 뷰 ============ */
         /* ============ 📄 서브 페이지 공통 가이드라인 ============
@@ -579,7 +559,7 @@
              1) 맨 위 .page-header-zone: 아이콘+제목(.page-title) 왼쪽, ✕ 닫기(.close-btn) 오른쪽에 고정
              2) 본문은 .glass-card/.form-container 같은 기존 카드 컴포넌트를 그대로 재사용
              3) showView()가 전환마다 .animate-tab-switch를 다시 걸어줘서 들어갈 때마다 같은 모양으로 살짝 떠오르며 나타난다
-           바텀시트(슬라이드 업)는 "페이지 안에서 잠깐 뜨는 보조 입력"에만 쓰고(시간표 조회 등),
+           바텀시트(슬라이드 업)는 "페이지 안에서 잠깐 뜨는 보조 입력"에만 쓰고(학사일정 조회 등),
            바텀 탭과 1:1로 연결된 주요 화면은 전부 이 뷰 패턴을 쓴다. */
         .page-header-zone { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; width: 100%; }
         .page-title { font-size: var(--fs-2xl); font-weight: bold; color: var(--text-main); font-family: 'Paperlogy', sans-serif; }
@@ -1200,7 +1180,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                     </select>
                 </div>
                 <div class="input-wrapper">
-                    <label for="schoolClassNum"><span class="emoji-font">🏷️</span> 반 (시간표 조회용)</label>
+                    <label for="schoolClassNum"><span class="emoji-font">🏷️</span> 반</label>
                     <select id="schoolClassNum">
                         <option value="" selected>반 선택</option>
                         <option value="1">1반</option>
@@ -1523,7 +1503,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 <input type="hidden" id="promoSchoolCode">
             </div>
 
-            <label style="display:block; font-weight:700; font-size:var(--fs-sm); color:var(--text-main); margin-bottom:8px;">새 반 (숫자만 입력, 시간표 조회용)</label>
+            <label style="display:block; font-weight:700; font-size:var(--fs-sm); color:var(--text-main); margin-bottom:8px;">새 반 (숫자만 입력)</label>
             <input type="text" id="promoClassNum" class="sheet-input" placeholder="예: 3" inputmode="numeric" maxlength="2">
 
             <div class="btn-flex-group" style="margin-top: 10px;">
@@ -4239,7 +4219,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         });
     });
 
-    // 마이페이지 반 선택(1~15반). 시간표 시트에서 더 큰 번호를 저장한 학생도 보이도록 없는 값은 선택지를 추가한다.
+    // 마이페이지 반 선택(1~15반). 기존에 더 큰 번호를 저장한 학생도 보이도록 없는 값은 선택지를 추가한다.
     function setClassSelect(val) {
         const el = document.getElementById('schoolClassNum');
         if (!el) return;
@@ -4764,12 +4744,6 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             });
     }
 
-    function fetchWithTimeout(url, timeoutMs) {
-        return Promise.race([
-            fetch(url),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('요청 시간 초과')), timeoutMs))
-        ]);
-    }
 
     // 🔒 당첨번호/회차/접수 가능 여부는 서버(/api/lotto)가 정한다 — 추첨이 끝나면 서버가 결과를 저장하고
     // 예측을 판정한다. 브라우저는 서버가 알려주는 값만 쓴다.
@@ -5211,24 +5185,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     renderLottoPad();
 
     /* =====================================================================
-       9. 🗓️ 학교 시간표 (바텀시트) — NEIS API
+       9. 🗓️ 학교 학사일정 — NEIS API
     ===================================================================== */
-    let ttCurrentDate = new Date();
-    let ttSelectedDateStr = null;
-    const ttCache = {};
-
-    function getTimetableEndpoint(schoolLevel) {
-        if (!schoolLevel) return 'hisTimetable';
-        if (schoolLevel.includes('초등')) return 'elsTimetable';
-        if (schoolLevel.includes('중')) return 'misTimetable';
-        return 'hisTimetable';
-    }
-    function parseGradeNumber(gradeStr) {
-        if (!gradeStr) return null;
-        const match = String(gradeStr).match(/\d+/);
-        return match ? parseInt(match[0], 10) : null;
-    }
-
     function ensureSchoolMeta(callback) {
         if (!currentStudentData || !currentStudentData.schoolName || !currentStudentData.schoolCode) {
             callback(null); return;
@@ -5360,154 +5318,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         }).join('');
     }
 
-    function openTimetableBottomSheet() {
-        const sheet = document.getElementById('timetableBottomSheet');
-        if (!sheet) return;
-        if (!currentStudentData) { showToast("⌛ 학생 정보 동기화 중입니다."); return; }
-
-        document.getElementById('ttSchoolLabel').innerText = `${currentStudentData.schoolName || ''} · ${currentStudentData.grade || ''}`;
-        ttCurrentDate = new Date();
-        ttSelectedDateStr = null;
-        document.getElementById('ttPeriodList').innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}날짜를 선택하면 시간표가 표시됩니다.</div>`;
-
-        if (!currentStudentData.schoolClassNum) {
-            document.getElementById('ttClassNumMissing').style.display = 'block';
-            document.getElementById('ttMainContent').style.display = 'none';
-        } else {
-            document.getElementById('ttClassNumMissing').style.display = 'none';
-            document.getElementById('ttMainContent').style.display = 'block';
-            renderTimetableNav();
-        }
-        sheet.classList.add('active');
-    }
-    function closeTimetableBottomSheet() {
-        const sheet = document.getElementById('timetableBottomSheet');
-        if (sheet) sheet.classList.remove('active');
-    }
-    function handleTimetableOverlayClick(event) {
-        if (event.target.id === 'timetableBottomSheet') closeTimetableBottomSheet();
-    }
-
-    function saveSchoolClassNumFromSheet() {
-        const val = document.getElementById('ttClassNumInput').value.trim().replace(/[^0-9]/g, '');
-        if (!val) { showToast("학급 번호를 숫자로 입력해 주세요."); return; }
-        const user = auth.currentUser;
-        if (!user) return;
-        const classLabel = `${val}반`;
-        database.ref(`students/${user.uid}`).update({ schoolClassNum: val, class: classLabel, className: classLabel }).then(() => {
-            currentStudentData.schoolClassNum = val;
-            currentStudentData.class = classLabel; currentStudentData.className = classLabel;
-            setClassSelect(val);
-            document.getElementById('ttClassNumMissing').style.display = 'none';
-            document.getElementById('ttMainContent').style.display = 'block';
-            renderTimetableNav();
-            showToast("💾 학급 번호가 저장되었습니다.");
-        }).catch(err => showToast("저장 실패: " + err.message));
-    }
-
-    function navigateTimetable(direction) {
-        ttCurrentDate.setDate(ttCurrentDate.getDate() + direction * 7);
-        renderTimetableNav();
-    }
-
     function toDateStr(d) { return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`; }
-    function isSameDate(d1, d2) { return d1.getFullYear()===d2.getFullYear() && d1.getMonth()===d2.getMonth() && d1.getDate()===d2.getDate(); }
-
-    function renderTimetableNav() {
-        const label = document.getElementById('ttNavLabel');
-        const startOfWeek = new Date(ttCurrentDate);
-        startOfWeek.setDate(ttCurrentDate.getDate() - ttCurrentDate.getDay());
-        const endOfWeek = new Date(startOfWeek);
-        endOfWeek.setDate(startOfWeek.getDate() + 6);
-        label.innerText = `${startOfWeek.getMonth()+1}.${startOfWeek.getDate()} ~ ${endOfWeek.getMonth()+1}.${endOfWeek.getDate()}`;
-        renderTimetableWeekGrid(startOfWeek);
-    }
-
-    function renderTimetableWeekGrid(startOfWeek) {
-        const grid = document.getElementById('ttWeekGrid');
-        grid.innerHTML = '';
-        const today = new Date();
-        const labels = ['일','월','화','수','목','금','토'];
-        for (let i = 0; i < 7; i++) {
-            const dateObj = new Date(startOfWeek);
-            dateObj.setDate(startOfWeek.getDate() + i);
-            const dateStr = toDateStr(dateObj);
-            const cell = document.createElement('div');
-            cell.className = 'ttcal-day';
-            if (isSameDate(dateObj, today)) cell.classList.add('today');
-            if (dateStr === ttSelectedDateStr) cell.classList.add('selected');
-            cell.innerHTML = `<div style="font-size:var(--fs-xs); opacity:0.7;">${labels[i]}</div>${dateObj.getDate()}`;
-            cell.onclick = () => selectTimetableDate(dateObj);
-            grid.appendChild(cell);
-        }
-    }
-
-    function selectTimetableDate(dateObj) {
-        ttSelectedDateStr = toDateStr(dateObj);
-        renderTimetableNav();
-        fetchTimetableForDate(dateObj);
-    }
-
-    function fetchTimetableForDate(dateObj) {
-        const listEl = document.getElementById('ttPeriodList');
-        listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}시간표를 불러오는 중...</div>`;
-
-        ensureSchoolMeta((meta) => {
-            if (ttSelectedDateStr !== toDateStr(dateObj)) return;
-            if (!meta || !meta.officeCode) {
-                listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}학교 정보를 확인할 수 없어요. 마이페이지에서 학교를 다시 선택해 주세요.</div>`;
-                return;
-            }
-            const gradeNum = parseGradeNumber(currentStudentData.grade);
-            const classNum = currentStudentData.schoolClassNum;
-            if (!gradeNum || !classNum) {
-                listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}학년/학급 정보가 부족해요. 마이페이지에서 확인해 주세요.</div>`;
-                return;
-            }
-
-            const dateStr = toDateStr(dateObj);
-            const cacheKey = `${meta.officeCode}_${currentStudentData.schoolCode}_${gradeNum}_${classNum}_${dateStr}`;
-            if (ttCache[cacheKey]) { renderPeriodList(ttCache[cacheKey], dateObj); return; }
-
-            const endpoint = getTimetableEndpoint(meta.schoolLevel);
-            const niceUrl = `${BACKEND_URL}/api/neis?endpoint=${endpoint}&Type=json&ATPT_OFCDC_SC_CODE=${meta.officeCode}&SD_SCHUL_CODE=${currentStudentData.schoolCode}&GRADE=${gradeNum}&CLASS_NM=${classNum}&ALL_TI_YMD=${dateStr}`;
-
-            const isStillSelected = () => ttSelectedDateStr === dateStr;
-            fetch(niceUrl).then(res => {
-                if (!res.ok) throw new Error('NEIS response failed');
-                return res.json();
-            }).then(neisData => {
-                const rawRows = neisData?.[endpoint]?.[1]?.row;
-                if (!Array.isArray(rawRows) && neisData?.RESULT?.CODE !== 'INFO-200') throw new Error('Invalid timetable');
-                const rows = (rawRows || []).map(r => ({ period: parseInt(r.PERIO, 10), subject: r.ITRT_CNTNT }))
-                    .filter(r => Number.isFinite(r.period)).sort((a, b) => a.period - b.period);
-                ttCache[cacheKey] = rows;
-                if (isStillSelected()) renderPeriodList(rows, dateObj);
-            }).catch(() => {
-                if (isStillSelected()) listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}시간표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>`;
-            });
-        });
-    }
-
-    function renderPeriodList(rows, dateObj) {
-        const listEl = document.getElementById('ttPeriodList');
-        const dateLabel = `${dateObj.getMonth()+1}월 ${dateObj.getDate()}일`;
-        const sourceLabel = '<span class="tt-source-badge neis">NEIS</span>';
-
-        if (!rows || rows.length === 0) {
-            listEl.innerHTML = `<div class="no-data">${EMPTY_ICONS.calendar}${dateLabel}에는 등록된 시간표가 없어요.<br>(주말 또는 방학일 수 있어요)</div>`;
-            return;
-        }
-
-        listEl.innerHTML = `<div style="font-size:var(--fs-sm); color:var(--text-muted); font-weight:700; margin-bottom:4px;">${dateLabel} 시간표 ${sourceLabel}</div>`;
-        rows.forEach(r => {
-            const item = document.createElement('div');
-            item.className = 'tt-period-item';
-            const contentHtml = `<div class="tt-period-content"><span class="tt-period-subject">${escapeHTML(r.subject || '-')}</span></div>`;
-            item.innerHTML = `<div class="tt-period-num">${r.period}</div>${contentHtml}`;
-            listEl.appendChild(item);
-        });
-    }
 
     /* =====================================================================
        9.5 🖐️ 바텀시트 드래그 핸들 — 아래로 끌어서 닫기
