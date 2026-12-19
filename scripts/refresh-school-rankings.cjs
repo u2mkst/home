@@ -24,9 +24,11 @@ async function open(page, url) {
 }
 async function collectNational(page) {
     await open(page, allinfo);
-    const select = page.getByLabel('공시 · 학년 · 학기', { exact: true });
-    await select.waitFor();
-    const periods = (await options(page, '공시 · 학년 · 학기')).map(option => {
+    const select = page.locator('select:has(option[value*="/"])');
+    try { await select.waitFor({timeout: 20000}); }
+    catch (error) { throw new Error('National filter unavailable: ' + await page.title() + ' / ' + (await page.locator('body').innerText()).slice(0,160)); }
+    const periods = (await select.locator('option').evaluateAll(items =>
+        items.filter(item => !item.disabled).map(item => ({value:item.value,label:item.textContent.trim()})))).map(option => {
         const match = /^(\d{4})\/(\d)\/(\d)$/.exec(option.value);
         return match && { value: option.value, year: +match[1], grade: +match[2], semester: +match[3] };
     }).filter(Boolean).sort((a,b) => b.year-a.year || b.semester-a.semester);
