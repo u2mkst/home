@@ -977,6 +977,11 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         #policyConsentStatus:not(:empty) { margin: 8px 0 0; }
         #policyConsentDialog [hidden] { display: none; }
         #policyConsentStatus:empty { display: none; }
+        #view-mypage .profile-section-heading {
+            margin: 0 0 16px;
+            font: 700 var(--fs-lg)/1.4 var(--font-title);
+            color: var(--text-main);
+        }
     </style>
     <!-- 인터넷이 끊겼을 때 흰 화면·공룡 대신 "다시 시도" 안내 화면(offline.html)을 보여 주는 서비스 워커 -->
     <script>
@@ -1076,34 +1081,12 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     <!-- ============================================================ -->
     <div id="view-mypage" style="display:none;">
         <div class="page-header-zone">
-            <div class="page-title">⚙️ 학생 정보 수정</div>
+            <div class="page-title">마이페이지</div>
             <button onclick="showView('home')" class="close-btn" title="홈으로 돌아가기">✕</button>
         </div>
 
-        <div class="form-container dark-toggle-card">
-            <div style="display:flex; align-items:center; gap:12px;">
-                <div class="dark-toggle-icon">🌙</div>
-                <div>
-                    <div style="font-weight:700; font-size:var(--fs-lg); font-family: var(--font-body); color:var(--text-main);">다크 모드</div>
-                    <div style="font-size:var(--fs-sm); color:var(--text-muted); margin-top:2px;">눈이 편안한 어두운 화면으로 바꿔요</div>
-                </div>
-            </div>
-            <label class="theme-switch">
-                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)">
-                <span class="theme-switch-slider"></span>
-            </label>
-        </div>
-
         <div class="form-container">
-            <div style="display:flex; align-items:center; gap:6px; margin-bottom:16px;">
-                <span class="tip-text" data-tip="출석, 오늘의 문제, 로또 예측 활동으로 배지를 모을 수 있어요. 조건을 채우면 자동으로 잠금 해제돼요." style="font-weight:700; font-size:var(--fs-lg); font-family: var(--font-body); color:var(--text-main);">🏅 나의 업적 배지</span>
-            </div>
-            <div class="badge-grid" id="achievementBadgeGrid">
-                <div class="no-data">배지 정보를 불러오는 중...</div>
-            </div>
-        </div>
-
-        <div class="form-container">
+            <h2 class="profile-section-heading">학생 정보</h2>
             <div class="input-wrapper">
                 <label for="studentName"><span class="emoji-font">🙋</span> 학생 이름</label>
                 <input type="text" id="studentName" placeholder="이름을 입력해 주세요.">
@@ -1177,6 +1160,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         </div>
 
         <div class="form-container">
+            <h2 class="profile-section-heading">유투엠 계정</h2>
             <div class="input-wrapper">
                 <label for="u2mId"><span class="emoji-font">🔑</span> 유투엠 아이디</label>
                 <input type="text" id="u2mId" placeholder="유투엠 아이디 입력">
@@ -1208,6 +1192,29 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                         <i class="fa-regular fa-eye-slash"></i>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <div class="form-container dark-toggle-card">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div class="dark-toggle-icon">🌙</div>
+                <div>
+                    <div style="font-weight:700; font-size:var(--fs-lg); font-family: var(--font-body); color:var(--text-main);">다크 모드</div>
+                    <div style="font-size:var(--fs-sm); color:var(--text-muted); margin-top:2px;">눈이 편안한 어두운 화면으로 바꿔요</div>
+                </div>
+            </div>
+            <label class="theme-switch">
+                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)">
+                <span class="theme-switch-slider"></span>
+            </label>
+        </div>
+
+        <div class="form-container">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:16px;">
+                <span class="tip-text" data-tip="출석, 오늘의 문제, 로또 예측 활동으로 배지를 모을 수 있어요. 조건을 채우면 자동으로 잠금 해제돼요." style="font-weight:700; font-size:var(--fs-lg); font-family: var(--font-body); color:var(--text-main);">🏅 나의 업적 배지</span>
+            </div>
+            <div class="badge-grid" id="achievementBadgeGrid">
+                <div class="no-data">배지 정보를 불러오는 중...</div>
             </div>
         </div>
 
@@ -1758,7 +1765,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
     let currentStudentData = null;
     let currentUserUid = null;
-    let currentStudentName = "학생";
+    let currentStudentName = "";
 
     let noteListener = null;
     let historyListeners = [];
@@ -2234,7 +2241,26 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         });
     }
 
+    async function resolveStudentName(user, data) {
+        const clean = value => typeof value === 'string' && !looksLikeCipherText(value) ? value.trim() : '';
+        const raw = data.name || data.studentName || data.userName;
+        if (raw) {
+            const cached = clean(getCachedName(user.uid, raw));
+            if (cached) return cached;
+            if (clean(raw)) return clean(raw);
+            try {
+                const name = clean(await decryptAES(raw));
+                if (name) {
+                    setCachedName(user.uid, raw, name);
+                    return name;
+                }
+            } catch { /* Use the authenticated profile if decryption is unavailable. */ }
+        }
+        return clean(user.displayName);
+    }
+
     function initializeStudentSession(user) {
+        currentStudentName = '';
         currentUserUid = user.uid;
         listenToFirebase();
         initWeather();
@@ -2249,13 +2275,20 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             const data = snapshot.val();
             if (data) {
                 currentStudentData = data;
+                const nameReady = resolveStudentName(user, data).then(name => {
+                    if (auth.currentUser?.uid === user.uid) {
+                        currentStudentName = name;
+                        updateWelcomeMessage();
+                    }
+                    return name;
+                });
                 initMathflatCard();
                 mathflatRefresh(false);
                 applyDarkModePreference(data.darkMode === true);
                 applyMasterShortcut(data.u2mId);
 
                 if (data.schoolName && !data.schoolName.includes('초등')) {
-                    fetchExamDateFromNeis(data.schoolName);
+                    fetchExamDateFromNeis(data.schoolName, nameReady, user.uid);
                 } else { renderDDayBadge(null); }
 
                 listenToTeacherNotes(user.uid);
@@ -2268,19 +2301,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
                 hideLoading();
 
-                const rawName = data.name || data.studentName || data.userName;
-                const cachedName = rawName ? getCachedName(user.uid, rawName) : null;
-                if (cachedName) {
-                    currentStudentName = cachedName;
-                    updateWelcomeMessage();
-                } else {
-                    (rawName ? decryptAES(rawName) : Promise.resolve(user.displayName || "학생"))
-                        .then(actualName => {
-                            currentStudentName = actualName;
-                            updateWelcomeMessage();
-                            if (rawName) setCachedName(user.uid, rawName, actualName);
-                        });
-                }
+
             } else {
                 cleanStudentSystemSession();
                 hideLoading();
@@ -3395,7 +3416,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         return !!(currentStudentData && currentStudentData.u2mId === 'ufes0603');
     }
 
-    function checkExamPeriodMessage(rows, todayStr) {
+    function checkExamPeriodMessage(rows, todayStr, name) {
         if (!currentStudentData || !currentUserUid) return;
         if (currentStudentData.schoolName && currentStudentData.schoolName.includes('초등')) return;
 
@@ -3428,11 +3449,11 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         if (!skipDedupe && localStorage.getItem(dedupeKey)) return;
         if (!skipDedupe) { try { localStorage.setItem(dedupeKey, '1'); } catch {} }
 
-        const studentName = currentStudentName || "학생";
+        const headline = name ? `${name}님의 ${status.name}` : status.name;
         if (status.isDone) {
-            openExamShareCard('🎉', `${studentName}님의 ${status.name}`, '그동안의 노력이 좋은 결실을 맺기를 응원합니다!');
+            openExamShareCard('🎉', headline, '그동안의 노력이 좋은 결실을 맺기를 응원합니다!');
         } else {
-            openExamShareCard('🍀', `${studentName}님의 ${status.name}`, '만점을 진심으로 기원합니다!');
+            openExamShareCard('🍀', headline, '만점을 진심으로 기원합니다!');
         }
     }
 
@@ -3497,7 +3518,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         showToast(message, 4000);
     }
 
-    function fetchExamDateFromNeis(schoolName) {
+    function fetchExamDateFromNeis(schoolName, nameReady, uid) {
         if (!schoolName) { renderDDayBadge(null); return; }
 
         function applySchedule(data) {
@@ -3505,8 +3526,11 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             const rows = data.SchoolSchedule[1].row;
             const now = new Date();
             const todayStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
-            checkExamPeriodMessage(rows, todayStr);
-            checkSchoolEventNotices(rows, todayStr);
+            nameReady.then(name => {
+                if (auth.currentUser?.uid !== uid) return;
+                checkExamPeriodMessage(rows, todayStr, name);
+                checkSchoolEventNotices(rows, todayStr);
+            });
             let upcomingExamDates = [];
             rows.forEach(item => {
                 const eventName = item.EVENT_NM || "";
