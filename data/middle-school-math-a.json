@@ -10,8 +10,11 @@
       "semester": 1,
       "regions": {
         "yeongtong": {
+          "year": 2026,
+          "semester": 1,
           "source": "schoollab",
           "count": 21,
+          "coverage": "9월 공시(미확정)",
           "schools": [
             [
               "영통중학교",
@@ -53,14 +56,14 @@
               "매현중학교",
               36.1
             ]
-          ],
-          "year": 2026,
-          "semester": 1,
-          "coverage": "9월 공시(미확정)"
+          ]
         },
         "suwon": {
+          "year": 2026,
+          "semester": 1,
           "source": "schoollab",
           "count": 58,
+          "coverage": "9월 공시(미확정)",
           "schools": [
             [
               "천천중학교",
@@ -106,10 +109,7 @@
               "잠원중학교",
               38.9
             ]
-          ],
-          "year": 2026,
-          "semester": 1,
-          "coverage": "9월 공시(미확정)"
+          ]
         }
       }
     },
@@ -118,8 +118,11 @@
       "semester": 1,
       "regions": {
         "yeongtong": {
+          "year": 2026,
+          "semester": 1,
           "source": "schoollab",
           "count": 21,
+          "coverage": "9월 공시(미확정)",
           "schools": [
             [
               "연무중학교",
@@ -161,14 +164,14 @@
               "태장중학교",
               36.4
             ]
-          ],
-          "year": 2026,
-          "semester": 1,
-          "coverage": "9월 공시(미확정)"
+          ]
         },
         "suwon": {
+          "year": 2026,
+          "semester": 1,
           "source": "schoollab",
           "count": 57,
+          "coverage": "9월 공시(미확정)",
           "schools": [
             [
               "천천중학교",
@@ -210,10 +213,7 @@
               "수원다산중학교",
               40.9
             ]
-          ],
-          "year": 2026,
-          "semester": 1,
-          "coverage": "9월 공시(미확정)"
+          ]
         },
         "national": {
           "source": "allinfo",
