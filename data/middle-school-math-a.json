@@ -216,8 +216,11 @@
           ]
         },
         "national": {
+          "year": 2026,
+          "semester": 1,
           "source": "allinfo",
           "count": 2594,
+          "coverage": "16개 시·도 수집분",
           "schools": [
             [
               "청심국제중학교",
@@ -259,10 +262,7 @@
               "전주우전중학교",
               62
             ]
-          ],
-          "year": 2026,
-          "semester": 1,
-          "coverage": "16개 시·도 수집분"
+          ]
         }
       }
     }
