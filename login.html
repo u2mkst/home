@@ -29,32 +29,11 @@
     <!-- Mona12 폰트 라이브러리 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MonadABXY/mona-font/web/mona.css">
 
-    <!-- 프리미엄 폰트 시스템 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
-    
     <style>
-        @import url("https://cdn.jsdelivr.net/gh/MonadABXY/mona-font/web/mona.css");
-        @import url('https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,200..900;1,200..900&display=swap');
-
-        @font-face {
-            font-family: 'FlightSans';
-            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2410-1@1.0/FlightSans-Bold.woff2') format('woff2');
-            font-weight: 700;
-            font-display: swap;
-        }
-        @font-face {
-            font-family: 'Paperlogy';
-            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');
-            font-weight: 500; font-display: swap;
-        }
-
         :root {
             --font-emoji: 'Mona12', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif;
-            --font-title: 'FlightSans', 'Plus Jakarta Sans', var(--font-emoji), -apple-system, sans-serif;
-            --font-body: 'Pretendard', var(--font-emoji), -apple-system, sans-serif;
+
+
 
             --primary: #004bbf;
             --primary-hover: #003a94;
@@ -145,7 +124,7 @@
         }
         .dash-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .dash-head { padding-bottom: 14px; }
-        .dash-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-title); font-size: var(--fs-xl); font-weight: 800; color: var(--text-main); letter-spacing: -0.3px; }
+        .dash-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-title); font-size: var(--fs-xl); font-weight: 700; color: var(--text-main); letter-spacing: -0.3px; }
         .dash-badge { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 12px; background: rgba(0, 75, 191, 0.09); color: var(--primary); }
         .dash-badge svg { width: 20px; height: 20px; }
         .dash-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
@@ -158,7 +137,7 @@
         .dash-tab.active, .dash-tab.active:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
         .dash-exam { padding-top: 12px; border-top: 1.5px solid var(--lg-border); }
         .dash-exam-name {
-            display: grid; gap: 3px; font-size: var(--fs-sm); font-weight: 800;
+            display: grid; gap: 3px; font-size: var(--fs-sm); font-weight: 700;
             color: var(--text-main); line-height: 1.4; overflow-wrap: anywhere;
         }
         .dash-rank { position: relative; flex: 1 1 auto; min-height: 0; list-style: none; margin: 12px 0 0; padding: 0 0 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 6px; }
@@ -173,19 +152,19 @@
         .dash-rank li.r1 { background: linear-gradient(135deg, rgba(255, 196, 0, 0.20), rgba(255, 196, 0, 0.07)); box-shadow: inset 0 0 0 1.5px rgba(230, 168, 0, 0.35); }
         .dash-rank li.r2 { background: linear-gradient(135deg, rgba(148, 163, 184, 0.24), rgba(148, 163, 184, 0.08)); }
         .dash-rank li.r3 { background: linear-gradient(135deg, rgba(205, 127, 50, 0.20), rgba(205, 127, 50, 0.07)); }
-        .dash-rank .rk { text-align: center; font-weight: 800; font-size: var(--fs-md); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .dash-rank .rk { text-align: center; font-weight: 700; font-size: var(--fs-md); color: var(--text-muted); font-variant-numeric: tabular-nums; }
         .dash-rank li.r1 .rk { font-size: 1.25em; }
         .dash-rank .rk.tie { opacity: 0.45; font-weight: 700; } /* 바로 위 줄과 같은 순위(공동) */
-        .dash-rank .nick { min-width: 0; font-weight: 700; font-size: var(--fs-md); color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .dash-rank li.r1 .nick { font-weight: 800; }
+        .dash-rank .nick { min-width: 0; font-weight: 600; font-size: var(--fs-md); color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dash-rank li.r1 .nick { font-weight: 700; }
         .dash-rank .stat { min-width: 0; max-width: 138px; text-align: right; line-height: 1.25; }
-        .dash-rank .rt { display: block; font-weight: 900; font-size: var(--fs-sm); color: var(--primary); }
-        .dash-rank .rt small { margin-left: 1px; font-size: 0.68em; font-weight: 800; opacity: 0.8; }
+        .dash-rank .rt { display: block; font-weight: 700; font-size: var(--fs-sm); color: var(--primary); }
+        .dash-rank .rt small { margin-left: 1px; font-size: 0.68em; font-weight: 700; opacity: 0.8; }
         .dash-rank .rank-meta {
             display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
             font-size: 10px; font-weight: 600; color: var(--text-muted);
         }
-        .dash-exam-meta { margin-top: 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .dash-exam-meta { margin-top: 4px; font-size: var(--fs-xs); font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
         @media (prefers-reduced-motion: reduce) {
             .login-dashboard { animation: none; }
         }
@@ -250,10 +229,10 @@
 
         /* index.html 하단 브랜드 표기와 동일하게 맞춘다 */
         .page-footer { margin-top: 28px; text-align: center; }
-        .footer-brand { font-family: 'Paperlogy', sans-serif; font-size: var(--fs-sm); font-weight: 700; color: var(--text-main); letter-spacing: -0.3px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 5px; }
-        .footer-brand span { font-family: 'FlightSans', 'Paperlogy', sans-serif; font-weight: 700; }
+        .footer-brand { font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 700; color: var(--text-main); letter-spacing: -0.3px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .footer-brand span { font-family: var(--font-body); font-weight: 700; }
         .footer-brand img { height: 12px; width: auto; vertical-align: middle; }
-        .footer-copyright { font-family: 'FlightSans', sans-serif; font-size: var(--fs-2xs); color: var(--text-muted); letter-spacing: 0.5px; }
+        .footer-copyright { font-family: var(--font-body); font-size: var(--fs-2xs); color: var(--text-muted); letter-spacing: 0.5px; }
         /* 정책 전문은 로그인 화면에서 노출하지 않고, 가입 마지막 단계에서만 안내한다. */
         .policy-summary { padding: 14px 16px; border: 1px solid var(--lg-border); border-radius: var(--radius-md); background: #FAFBFC; }
         .policy-summary p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.55; }
@@ -370,7 +349,7 @@
         .btn-group { display: flex; gap: 10px; margin-top: 10px; }
 
         button {
-            font-family: var(--font-title); display: block;
+            font-family: var(--font-body); display: block;
             background: var(--primary); color: #ffffff; border: none;
             padding: 14px 20px; border-radius: var(--radius-md);
             cursor: pointer; font-weight: 700; font-size: var(--fs-md); width: 100%;
@@ -383,7 +362,7 @@
         button.btn-prev { background: var(--lg-surface); color: #475569; box-shadow: var(--lg-shadow); border: 1px solid var(--lg-border); width: 35%; backdrop-filter: var(--lg-blur); }
         button.btn-prev:hover { background: rgba(255,255,255,0.7); box-shadow: var(--lg-shadow); }
 
-        .switch-mode { text-align: center; margin-top: 18px; font-size: var(--fs-sm); color: var(--text-muted); }
+        .switch-mode { font-weight:500; text-align: center; margin-top: 18px; font-size: var(--fs-sm); color: var(--text-muted); }
         .switch-link { color: var(--primary); text-decoration: none; font-weight: 700; margin-left: 4px; cursor: pointer; }
         .switch-link:hover { text-decoration: underline; }
 
@@ -453,13 +432,12 @@
         .kst-loading-bar { width: 180px; height: 4px; background: rgba(0, 75, 191, 0.15); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
         .kst-loading-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #004bbf, #8FB8FA); animation: kstLoadingProgress 1.4s infinite ease-in-out; transform-origin: left; }
         @keyframes kstLoadingProgress { 0% { transform: scaleX(0); } 50% { transform: scaleX(0.7); } 100% { transform: scaleX(1); opacity: 0; } }
-        .kst-loading-subtext { font-family: 'Paperlogy', -apple-system, sans-serif; font-size: var(--fs-sm); color: #86868b; font-weight: 600; }
-        @font-face{font-family:Paper;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2);font-display:swap}
+        .kst-loading-subtext { font-family: var(--font-body); font-size: var(--fs-sm); color: #86868b; font-weight: 600; }
         .login-frame { display:contents }
         .daily-study, .has-exam-ranking .daily-study { display:none }
         body.login-view {
             background:#f2f4f6; padding:28px 3%; color:#15233d;
-            font:14px Paper,var(--font-body); letter-spacing:-.35px;
+            font:400 14px var(--font-body); letter-spacing:-.35px;
         }
         .login-view .login-frame {
             display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(980px,100%);
@@ -473,18 +451,18 @@
         .login-view:not(.has-exam-ranking) #logoZone { display:none }
         .login-view .logo-wrapper { width:180px; height:42px; overflow:hidden; display:grid; place-content:center }
         .login-view .logo-img { display:block; width:244px; height:auto }
-        #loginCard h1 { text-align:center; font:30px Paper,var(--font-body); margin:0 0 34px; letter-spacing:-1px }
+        #loginCard h1 { text-align:center; font:700 30px var(--font-title); margin:0 0 34px; letter-spacing:-1px }
         #loginCard .form-group { margin:0 0 18px }
-        #loginCard label { font:13px Paper,var(--font-body); margin:0 0 8px }
-        #loginCard input { border:1px solid #d8e0ed; border-radius:12px; background:#fafbfd; height:50px; padding:0 15px; font:16px Paper,var(--font-body) }
+        #loginCard label { font:600 13px var(--font-body); margin:0 0 8px }
+        #loginCard input { border:1px solid #d8e0ed; border-radius:12px; background:#fafbfd; height:50px; padding:0 15px; font:500 16px var(--font-body) }
         #loginCard input:focus { border-color:var(--primary) }
         #loginCard #loginPassword { padding-right:48px }
-        #loginSubmitBtn { height:51px; border-radius:12px; margin:6px 0 0; font:16px Paper,var(--font-body); background:var(--primary); box-shadow:none }
+        #loginSubmitBtn { height:51px; border-radius:12px; margin:6px 0 0; font:700 16px var(--font-body); background:var(--primary); box-shadow:none }
         #loginSubmitBtn:hover { background:var(--primary-hover) }
         #loginSwitchMode { font-size:13px; margin-top:20px }
         .login-view .quick-link-card { margin-top:22px; padding-top:15px; border:0; border-top:1px solid #e6ebf3; border-radius:0 }
         .login-view .quick-link-icon { display:none }
-        .login-view .quick-link-label { color:#43536b; font:14px Paper,var(--font-body) }
+        .login-view .quick-link-label { color:#43536b; font:600 14px var(--font-body) }
         .login-view .quick-link-item::after { content:"↗"; color:var(--primary) }
         .login-view .quick-link-item { border-radius:9px }
         .login-view .page-footer { margin-top:16px }
@@ -504,11 +482,12 @@
         }
         .daily-study .header-zone { align-self:flex-start; margin:0 0 36px; mix-blend-mode:multiply }
         .daily-study blockquote {
+            font-family:var(--font-title); font-weight:600;
             margin:0; font-size:clamp(24px,3.15vw,35px); letter-spacing:-1px; line-height:1.5;
             color:#123563; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere;
         }
         .daily-study .long { font-size:clamp(21px,2.25vw,26px) }
-        .daily-study cite { font:13px/1.5 Paper,var(--font-body); color:#546986; margin-top:17px }
+        .daily-study cite { font:500 13px/1.5 var(--font-body); color:#546986; margin-top:17px }
         .construction { position:absolute; right:5%; bottom:2%; width:40%; max-width:178px; pointer-events:none }
         .login-view.has-exam-ranking .login-dashboard {
             display:flex; flex-direction:column; position:relative; inset:auto; z-index:auto;
@@ -535,7 +514,7 @@
             .construction { width:82px; bottom:4px }
             .login-view.has-exam-ranking .login-dashboard { height:590px; padding:20px 5% }
         }
-        body.register-view { padding:28px 3%; background:#f2f4f6; color:#15233d; font:14px Paper,var(--font-body); letter-spacing:-.35px }
+        body.register-view { padding:28px 3%; background:#f2f4f6; color:#15233d; font:400 14px var(--font-body); letter-spacing:-.35px }
         .signup-map, .register-view .login-dashboard, .register-view #logoZone { display:none }
         .register-view .login-frame { width:min(980px,100%); display:grid; grid-template-columns:42% 58%; padding:12px; min-height:630px; background:white; border-radius:28px; box-shadow:0 8px 32px #1835570c }
         .register-view .signup-map { display:flex; flex-direction:column; justify-content:center; position:relative; background:#eef5ff; border-radius:16px; padding:10% 12%; overflow:hidden }
@@ -543,26 +522,26 @@
         .signup-map .header-zone { align-self:flex-start; margin:0; mix-blend-mode:multiply }
         .signup-map .logo-wrapper { width:180px; height:42px; display:grid; place-content:center }
         .signup-map .logo-img { width:244px; height:auto }
-        .signup-map h1 { font-size:27px; font-weight:500; margin:34px 0 8px }
-        .signup-group { display:flex; align-items:center; gap:16px; margin-top:26px; color:#61728d; font-size:16px }
-        .signup-group b { font-weight:400; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:white; font-size:14px }
-        .signup-group small { display:block; font-size:12px; margin-top:6px; color:#667997 }
+        .signup-map h1 { font:700 28px/1.3 var(--font-title); margin:34px 0 8px }
+        .signup-group { font-weight:600; display:flex; align-items:center; gap:16px; margin-top:26px; color:#61728d; font-size:16px }
+        .signup-group b { font-weight:600; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:white; font-size:14px }
+        .signup-group small { font-weight:400; display:block; font-size:12px; margin-top:6px; color:#667997 }
         .signup-group[aria-current], .signup-group.done { color:var(--primary) }
         .signup-group[aria-current] b, .signup-group.done b { background:var(--primary); color:white }
         .register-view .tablet-shell { min-width:0; align-items:center; padding:32px 10% }
         .register-view .container { max-width:375px }
         .register-view .auth-shell { padding:0; border:0; animation:none }
-        .signup-line { display:flex; justify-content:space-between; align-items:center; color:var(--primary); font-size:13px; margin-bottom:11px }
-        #stepProgressLabel { margin:0; font:12px Paper,var(--font-body); color:inherit; letter-spacing:1px }
+        .signup-line { font-weight:600; display:flex; justify-content:space-between; align-items:center; color:var(--primary); font-size:13px; margin-bottom:11px }
+        #stepProgressLabel { margin:0; font:600 12px var(--font-body); color:inherit; letter-spacing:1px }
         #stepProgressBar { height:5px; background:#eaf0fa; margin:0 0 26px }
-        #signupQuestion { font:26px/1.4 Paper,var(--font-body); color:#15233d; text-align:left; margin:0 0 24px; letter-spacing:-1px; text-wrap:balance; word-break:keep-all }
-        #registerForm label { font:13px Paper,var(--font-body); margin:0 0 9px; padding:0 }
-        #registerForm input:not([type=checkbox]), #registerForm select { min-width:0; height:50px; padding:0 14px; font:15px Paper,var(--font-body); background:#fafbfd; border:1px solid #d8e0ed; border-radius:12px }
+        #signupQuestion { font:700 26px/1.4 var(--font-title); color:#15233d; text-align:left; margin:0 0 24px; letter-spacing:-1px; text-wrap:balance; word-break:keep-all }
+        #registerForm label { font:600 13px var(--font-body); margin:0 0 9px; padding:0 }
+        #registerForm input:not([type=checkbox]), #registerForm select { min-width:0; height:50px; padding:0 14px; font:500 16px var(--font-body); background:#fafbfd; border:1px solid #d8e0ed; border-radius:12px }
         #registerForm .input-pw-wrapper input { padding-right:46px }
         #registerForm [aria-invalid] { outline:2px solid #c64549; outline-offset:1px }
         #signupError { color:#b42332; line-height:1.55; font-size:13px; margin:0 0 14px; word-break:keep-all }
         #signupError:empty { display:none }
-        #registerForm button:not(.btn-sub-action) { height:51px; padding:0 8px; border-radius:12px; font:16px Paper,var(--font-body); box-shadow:none }
+        #registerForm button:not(.btn-sub-action) { height:51px; padding:0 8px; border-radius:12px; font:700 16px var(--font-body); box-shadow:none }
         #registerForm button:not(.btn-sub-action):not(.btn-prev) { background:var(--primary) }
         #registerForm .btn-prev { background:#eff3fa; border:none; color:#456 }
         #registerForm .form-group { margin-bottom:24px }
@@ -588,6 +567,7 @@
             window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
         }
     </script>
+    <link rel="stylesheet" href="css/typography.css">
 </head>
 <body class="login-view">
 
@@ -599,7 +579,7 @@
 
     <!-- 🔧 점검 안내 오버레이 — Firebase의 siteMaintenance 값으로 마스터 페이지에서 켜고 끔.
          항상 라이트모드로 고정 표시 (다크모드 CSS 변수 영향 안 받음). -->
-    <div id="kstMaintenanceGate" style="display:none; position:fixed; inset:0; z-index:2147483647; background:#F2F4F6; color:#191F28; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; align-items:center; justify-content:center; text-align:center; padding:24px; box-sizing:border-box;">
+    <div id="kstMaintenanceGate" style="display:none; position:fixed; inset:0; z-index:2147483647; background:#F2F4F6; color:#191F28; font-family:var(--font-body); align-items:center; justify-content:center; text-align:center; padding:24px; box-sizing:border-box;">
         <div>
             <div style="font-size:3.5rem; margin-bottom:16px;">🔧</div>
             <div style="font-size:1.5rem; font-weight:700; margin-bottom:8px;">잠시 점검 중입니다</div>

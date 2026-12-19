@@ -19,11 +19,6 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
 
-    <!-- 폰트 2종 적용: Plus Jakarta Sans (헤더/강조용), Pretendard (본문/입력용) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
 
     <style>
         /* ============================================================
@@ -33,8 +28,8 @@
            전부 걷어내고 한 벌의 평평한(flat) 스타일로 다시 썼다. 기능(id·onclick)은 그대로 둔다.
            ============================================================ */
         :root {
-            --font-title: 'Plus Jakarta Sans', 'Pretendard', -apple-system, sans-serif;
-            --font-body: 'Pretendard', -apple-system, sans-serif;
+
+
 
             /* 아래는 모두 css/tokens.css의 --kst-* 를 그대로 가리킨다(이름만 옛날 것을 유지해
                기존 인라인 style="...var(--border)..." 같은 참조가 깨지지 않게 한다). */
@@ -89,7 +84,7 @@
             background: var(--primary); display: flex; align-items: center; justify-content: center;
         }
         .login-emblem img { width: 28px; height: auto; filter: brightness(0) invert(1); }
-        .admin-title { font-family: var(--font-title); font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px; letter-spacing: -.4px; }
+        .admin-title { font-family: var(--font-title); font-size: 1.4rem; font-weight:700; color: var(--text-main); margin-bottom: 4px; letter-spacing: -.4px; }
         .admin-subtitle { font-size: .88rem; color: var(--text-sub); font-weight: 600; margin-bottom: 26px; }
 
         /* ===================== 입력 폼 ===================== */
@@ -107,7 +102,7 @@
 
         /* ===================== 버튼 ===================== */
         .btn-block {
-            font-family: var(--font-title);
+            font-family: var(--font-body);
             display: inline-flex; justify-content: center; align-items: center; gap: 6px;
             width: 100%; padding: 12px 18px; border-radius: var(--kst-radius-md);
             font-size: .92rem; font-weight: 700; border: 1px solid transparent; cursor: pointer;
@@ -145,7 +140,7 @@
         .sidebar-brand {
             display: flex; align-items: center; gap: 10px;
             padding: 4px 8px 18px;
-            font-family: var(--font-title); font-weight: 800; color: #fff; font-size: 1.02rem;
+            font-family: var(--font-title); font-weight:700; color: #fff; font-size: 1.02rem;
         }
         .sidebar-brand .emblem {
             width: 32px; height: 32px; border-radius: 9px; flex: none;
@@ -169,7 +164,7 @@
         .nav-empty.show { display: block; }
 
         .nav-group-label {
-            font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em;
+            font-size: .68rem; font-weight:700; text-transform: uppercase; letter-spacing: .07em;
             color: rgba(255, 255, 255, .32); padding: 14px 10px 6px;
         }
         .nav-group-label:first-of-type { padding-top: 2px; }
@@ -185,7 +180,7 @@
         .nav-item.active { background: var(--primary); color: #fff; }
         .nav-item .nav-badge {
             margin-left: auto; background: var(--danger); color: #fff; font-size: .68rem;
-            font-weight: 800; padding: 1px 7px; border-radius: 999px; min-width: 18px; text-align: center; flex: none;
+            font-weight:700; padding: 1px 7px; border-radius: 999px; min-width: 18px; text-align: center; flex: none;
         }
         .sidebar-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--sidebar-border); }
         .sidebar-logout {
@@ -202,7 +197,7 @@
             padding: 20px 32px; gap: 16px; flex-wrap: wrap;
             background: var(--kst-surface); border-bottom: 1px solid var(--kst-border);
         }
-        .topbar-title { font-family: var(--font-title); font-size: 1.25rem; font-weight: 800; letter-spacing: -.3px; }
+        .topbar-title { font-family: var(--font-title); font-size: 1.25rem; font-weight:700; letter-spacing: -.3px; }
         .topbar-sub { font-size: .82rem; color: var(--text-sub); font-weight: 600; margin-top: 2px; }
         .conn-pill {
             display: inline-flex; align-items: center; gap: 6px;
@@ -219,7 +214,7 @@
         .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
         .stat-card { background: var(--kst-surface); border: 1px solid var(--kst-border); border-radius: var(--kst-radius-lg); padding: 18px 20px; box-shadow: var(--kst-shadow-card); }
         .stat-card .stat-label { font-size: .78rem; color: var(--text-sub); font-weight: 700; margin-bottom: 8px; }
-        .stat-card .stat-value { font-family: var(--font-title); font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
+        .stat-card .stat-value { font-family: var(--font-title); font-size: 1.4rem; font-weight:700; line-height: 1.2; }
         .stat-card.ok .stat-value { color: var(--success); }
         .stat-card.warn .stat-value { color: var(--danger); }
 
@@ -231,7 +226,7 @@
         }
         .panel-card h3 {
             font-family: var(--font-title); margin: 0 0 8px; font-size: 1.08rem; color: var(--text-main);
-            font-weight: 800; display: flex; align-items: center; gap: 8px; letter-spacing: -.2px;
+            font-weight:700; display: flex; align-items: center; gap: 8px; letter-spacing: -.2px;
         }
         .panel-desc { font-size: .87rem; color: var(--text-sub); margin: 0 0 18px; line-height: 1.6; }
         .panel-desc b { color: var(--text-main); }
@@ -311,14 +306,14 @@
         .adm-count { font-size: .82rem; color: var(--text-sub); margin: 2px 2px 10px; }
         .adm-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 15px; border: 1px solid var(--kst-border); border-radius: var(--kst-radius-lg); background: var(--kst-surface-soft); margin-bottom: 8px; }
         .adm-item .adm-main { min-width: 180px; flex: 1 1 220px; }
-        .adm-item .adm-name { font-weight: 800; color: var(--text-main); font-size: .96rem; }
+        .adm-item .adm-name { font-weight:700; color: var(--text-main); font-size: .96rem; }
         .adm-item .adm-meta { margin-top: 3px; }
         .adm-actions { display: flex; flex-wrap: wrap; gap: 6px; }
         .adm-btn { border: 1px solid var(--kst-border-strong); background: #fff; color: var(--text-main); border-radius: var(--kst-radius-sm); padding: 6px 11px; font-size: .78rem; font-weight: 700; cursor: pointer; transition: background-color .15s ease; }
         .adm-btn:hover { background: var(--kst-surface-soft); }
         .adm-btn.danger { color: var(--danger); border-color: var(--kst-danger-border); }
         .adm-btn.danger:hover { background: var(--kst-danger-soft); }
-        .adm-tag { display: inline-block; font-size: .68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+        .adm-tag { display: inline-block; font-size: .68rem; font-weight:700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
         .adm-tag.red { background: var(--kst-danger-soft); color: var(--danger); }
         .adm-tag.amber { background: var(--warning-soft); color: var(--warning); }
         .adm-tag.green { background: #eafaf2; color: var(--success); }
@@ -342,6 +337,7 @@
             window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
         }
     </script>
+    <link rel="stylesheet" href="css/typography.css">
 </head>
 <body>
 
