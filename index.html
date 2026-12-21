@@ -1188,7 +1188,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         </div>
 
         </div>
-          <div id="mp-badges" hidden><div class="badge-grid" id="achievementBadgeGrid">
+          <div id="mp-badges" hidden><p id="mp-badge-count" aria-live="polite"></p><div class="badge-grid" id="achievementBadgeGrid">
                 <div class="no-data">배지 정보를 불러오는 중...</div>
             </div>
         </div>
@@ -4088,9 +4088,12 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         { id: 'att_1',   icon: '🥉', name: '첫 출석',      desc: '누적 출석 1일',       category: 'attendance', threshold: 1 },
         { id: 'att_30',  icon: '🥈', name: '개근왕',        desc: '누적 출석 30일',      category: 'attendance', threshold: 30 },
         { id: 'att_100', icon: '🥇', name: '찐근성왕',      desc: '누적 출석 100일',     category: 'attendance', threshold: 100 },
+        { id: 'quiz_1', icon: '🌱', name: '첫 문제', desc: '오늘의 문제 누적 1일', category: 'quizDays', threshold: 1 },
         { id: 'quiz_3',  icon: '🔥', name: '도전 시작',    desc: '오늘의 문제 누적 3일',  category: 'quizDays', threshold: 3 },
         { id: 'quiz_7',  icon: '🔥', name: '꾸준한 도전자', desc: '오늘의 문제 누적 7일',  category: 'quizDays', threshold: 7 },
+        { id: 'quiz_14', icon: '📘', name: '열네 번의 도전', desc: '오늘의 문제 누적 14일', category: 'quizDays', threshold: 14 },
         { id: 'quiz_30', icon: '🔥', name: '문제 마스터',   desc: '오늘의 문제 누적 30일', category: 'quizDays', threshold: 30 },
+        { id: 'quiz_60', icon: '🏆', name: '꾸준함의 달인', desc: '오늘의 문제 누적 60일', category: 'quizDays', threshold: 60 },
         { id: 'lotto_3', icon: '🎯', name: '예측왕',       desc: '로또 3개 이상 적중',   category: 'lottoMatch', threshold: 3 },
         { id: 'lotto_first',   icon: '🎟️', name: '첫 도전',      desc: '로또 예측 첫 참여',       category: 'lottoJoin' },
         { id: 'lotto_bonus',   icon: '✨', name: '보너스 명중',  desc: '로또 보너스 번호 적중',    category: 'lottoBonus' },
@@ -4127,7 +4130,16 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const grid = document.getElementById('achievementBadgeGrid');
         if (!grid || !auth.currentUser) return;
 
-        computeAchievementProgress(auth.currentUser.uid).then(unlockedRecord => {
+        const uid = auth.currentUser.uid;
+        const setCount = text => {
+            document.querySelector('[data-mp="badges"] small').textContent = text;
+            document.getElementById('mp-badge-count').textContent = text;
+        };
+        setCount('배지 확인 중…');
+        computeAchievementProgress(uid).then(unlockedRecord => {
+            if (auth.currentUser?.uid !== uid) return;
+            const count = ACHIEVEMENTS.filter(badge => unlockedRecord[badge.id]).length;
+            setCount(`전체 ${ACHIEVEMENTS.length}개 중 ${count}개 획득`);
             grid.innerHTML = ACHIEVEMENTS.map(a => {
                 const unlocked = !!unlockedRecord[a.id];
                 return `
@@ -4139,6 +4151,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 `;
             }).join('');
         }).catch(err => {
+            if (auth.currentUser?.uid !== uid) return;
+            setCount('배지 수를 확인할 수 없습니다.');
             console.error("업적 배지 계산 실패:", err);
             grid.innerHTML = '<div class="no-data">배지 정보를 불러오지 못했어요.</div>';
         });
@@ -4153,6 +4167,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     const sheet = mp('mp-sheet');
     function refreshProfileSummary() {
         mp('mp-name').textContent = mp('studentName').value || currentStudentName || '학생 정보';
+        mp('view-mypage').querySelector('[data-mp="u"] small').textContent = originalU2mId || '미등록';
+        mp('view-mypage').querySelector('[data-mp="m"] small').textContent = mp('mathflatId').value || '미등록';
         mp('mp-school').textContent = mp('schoolName').value || '미등록';
         mp('mp-grade').textContent = [mp('studentGrade').value, mp('schoolClassNum').value && mp('schoolClassNum').value+'반'].filter(Boolean).join(' · ') || '미등록';
         mp('mp-teacher').textContent = mp('teacherName').value || '미등록';
@@ -4197,7 +4213,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const form=document.createElement('form');
         const help=document.createElement('p');
         const id = isPin ? originalU2mId : mp('mathflatId').value;
-        help.textContent = task ? '변경할 정보를 입력한 후 저장해 주세요.' : '등록된 아이디: '+(id ? id.slice(0,isPin?4:3)+'••••' : '미등록')+' · 비밀번호를 입력하면 일치 여부를 확인할 수 있습니다.';
+        help.textContent = task ? '변경할 정보를 입력한 후 저장해 주세요.' : '등록된 아이디: '+(id || '미등록')+' · 비밀번호를 입력하면 일치 여부를 확인할 수 있습니다.';
         form.append(help); content.append(form);
         function field(title,type,limit) {
             const label=document.createElement('label'), input=document.createElement('input');
@@ -4239,7 +4255,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                     const patch=task==='id'?{mathflatId:encrypted,studentPhone:encrypted}:{mathflatPw:encrypted};
                     await database.ref('students/'+user.uid).update(patch);
                     Object.assign(currentStudentData,patch);
-                    if(task==='id')mp('mathflatId').value=next;else linkedPassword=next;
+                    if(task==='id'){mp('mathflatId').value=next;refreshProfileSummary();}else linkedPassword=next;
                 }
                 if(sheet.open && content.contains(form)){openProfileSheet(section);profileNotice('변경 사항이 저장되었습니다.');}
                 else showToast('변경 사항이 저장되었습니다.');
@@ -4384,7 +4400,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         if (!user) return;
 
         database.ref(`students/${user.uid}`).update({ u2mId: pendingU2mId })
-            .then(() => { originalU2mId = pendingU2mId; currentStudentData.u2mId = pendingU2mId; showToast("💾 유투엠 아이디가 성공적으로 변경되었습니다."); })
+            .then(() => { originalU2mId = pendingU2mId; currentStudentData.u2mId = pendingU2mId; refreshProfileSummary(); showToast("💾 유투엠 아이디가 성공적으로 변경되었습니다."); })
             .catch((err) => {
                 console.error(err); showToast("❌ 유투엠 아이디 변경 실패");
                 document.getElementById('u2mId').value = originalU2mId;
