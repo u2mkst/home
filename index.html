@@ -182,7 +182,7 @@
         /* ============ 뷰 컨테이너 (홈 / 마이페이지 / 순위) ============ */
         /* 화면 크기별로 계단식으로 커지지 않고, 좌우 너비를 고정값으로 지정 */
         #view-home { width: 100%; max-width: 1080px; margin: 0 auto; }
-        #view-mypage { width: 100%; max-width: 560px; margin: 0 auto; }
+        #view-mypage { width: 100%; max-width: 1056px; margin: 0 auto; }
         #view-ranking { width: 100%; max-width: 1280px; margin: 0 auto; }
 
         /* ============ 공통(전역) 컴포넌트 ============ */
@@ -982,6 +982,19 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             font: 700 var(--fs-lg)/1.4 var(--font-title);
             color: var(--text-main);
         }
+.mp-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:start}
+        .mp-grid h2,#mp-title{font:700 1.45rem var(--font-title);margin:0 0 16px}
+        #mp-name{font-size:2rem}.mp-school{display:grid;grid-template-columns:7em 1fr;gap:14px;margin:22px 0}.mp-school dt,.mp-row small{color:var(--text-muted)}.mp-school dd{margin:0;font-weight:600}
+        .mp-row,.mp-edit,#mp-sheet button:not(.eyes){font:600 1rem var(--font-body);cursor:pointer;color:var(--text-main);border:0}
+        .mp-row{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:14px 0;background:none;border-bottom:1px solid var(--lg-border-soft)}
+        .mp-row+h2{margin-top:24px}.mp-row small{display:block;font-size:.85rem;margin-top:3px}.mp-edit,#mp-sheet button{border-radius:10px;padding:10px;background:var(--lg-surface-soft)}.mp-edit{width:100%}
+        .mp-links{display:flex;justify-content:center;gap:20px;padding:12px}.mp-links a{color:var(--text-muted);font-size:.9rem}
+        #mp-sheet{position:fixed;inset:auto 0 0;width:min(100%,560px);max-width:100%;max-height:84dvh;overflow:auto;box-sizing:border-box;margin:0 auto;padding:18px 24px calc(22px + env(safe-area-inset-bottom));border:none;border-radius:22px 22px 0 0;background:var(--lg-surface);color:var(--text-main)}
+        #mp-sheet::backdrop{background:#0c192980}#mp-sheet #mp-back{padding:8px 0;margin-bottom:12px;background:none}#mp-back:focus-visible{outline:none;text-decoration:underline}
+        #mp-actions form{display:grid;gap:12px;margin-bottom:12px}#mp-actions label{display:grid;gap:5px}#mp-actions input{min-height:44px;padding:8px;border:1px solid var(--lg-border-soft);border-radius:10px;background:var(--lg-surface-soft);color:var(--text-main)}
+        #mp-result:not(:empty){position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#17375a;color:white;border-radius:12px;padding:12px 18px;text-align:center;width:max-content;max-width:90vw}
+        @media(max-width:850px){.mp-grid{grid-template-columns:1fr;gap:0}}
+    
     </style>
     <!-- 인터넷이 끊겼을 때 흰 화면·공룡 대신 "다시 시도" 안내 화면(offline.html)을 보여 주는 서비스 워커 -->
     <script>
@@ -1079,14 +1092,16 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     <!-- ============================================================ -->
     <!-- 2. 마이페이지 뷰 -->
     <!-- ============================================================ -->
-    <div id="view-mypage" style="display:none;">
-        <div class="page-header-zone">
-            <div class="page-title">마이페이지</div>
-            <button onclick="showView('home')" class="close-btn" title="홈으로 돌아가기">✕</button>
+    <div id="view-mypage" style="display:none">
+        <div class="page-header-zone"><h1 class="page-title">마이페이지</h1><button type="button" class="close-btn" onclick="showView('home')" aria-label="홈으로 돌아가기">✕</button></div>
+        <div class="mp-grid">
+          <section class="form-container"><h2 id="mp-name">학생 정보</h2><dl class="mp-school"><dt>학교</dt><dd id="mp-school">—</dd><dt>학년·반</dt><dd id="mp-grade">—</dd><dt>담당 선생님</dt><dd id="mp-teacher">—</dd></dl>
+          <button class="mp-edit" type="button" data-mp="profile">내 정보 수정</button></section>
+          <section class="form-container"><h2>내 학습 계정</h2><button class="mp-row" type="button" data-mp="u"><span>유투엠<small>아이디 및 로그인 비밀번호</small></span><span aria-hidden="true">›</span></button><button class="mp-row" type="button" data-mp="m"><span>매쓰플랫<small>연동 아이디 및 비밀번호</small></span><span aria-hidden="true">›</span></button><h2>활동 및 설정</h2><button class="mp-row" type="button" data-mp="badges"><span>업적 배지<small>내 활동 기록</small></span><span aria-hidden="true">›</span></button><button class="mp-row" type="button" data-mp="theme"><span>다크 모드<small>화면 설정</small></span><span aria-hidden="true">›</span></button><button class="delete-btn" type="button" onclick="openDeleteBottomSheet()">회원 탈퇴</button></section>
         </div>
-
-        <div class="form-container">
-            <h2 class="profile-section-heading">학생 정보</h2>
+        <footer class="mp-links"><a href="./terms.html" target="_blank" rel="noopener">이용약관</a><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></footer>
+        <dialog id="mp-sheet" aria-labelledby="mp-title"><button type="button" id="mp-back">← 뒤로가기</button><h2 id="mp-title"></h2>
+          <div id="mp-profile" hidden>
             <div class="input-wrapper">
                 <label for="studentName"><span class="emoji-font">🙋</span> 학생 이름</label>
                 <input type="text" id="studentName" placeholder="이름을 입력해 주세요.">
@@ -1158,44 +1173,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 </select>
             </div>
         </div>
-
-        <div class="form-container">
-            <h2 class="profile-section-heading">유투엠 계정</h2>
-            <div class="input-wrapper">
-                <label for="u2mId"><span class="emoji-font">🔑</span> 유투엠 아이디</label>
-                <input type="text" id="u2mId" placeholder="유투엠 아이디 입력">
-            </div>
-            <div class="input-wrapper">
-                <label for="u2mPhone"><span class="emoji-font">🔒</span> 부모님 전화번호 뒷자리 (4자리)</label>
-                <div class="input-pw">
-                    <input type="password" id="u2mPhone" placeholder="숫자 4자리 입력" maxlength="4" inputmode="numeric">
-                    <div class="eyes" onclick="togglePasswordVisibility('u2mPhone', this)">
-                        <i class="fa-regular fa-eye-slash"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-container">
-            <div class="section-divider">
-                <span class="section-title tip-text" data-tip="매쓰플랫 계정을 연동하면 학습 진도와 문제 풀이 현황을 학원에서 함께 확인할 수 있어요.">매쓰플랫 연동 정보</span>
-            </div>
-            <div class="input-wrapper">
-                <label for="mathflatId"><span class="emoji-font">📱</span> 매쓰플랫 아이디 (학생 전화번호)</label>
-                <input type="text" id="mathflatId" placeholder="하이픈(-) 없이 숫자만 입력" inputmode="numeric">
-            </div>
-            <div class="input-wrapper">
-                <label for="mathflatPw"><span class="emoji-font">🔒</span> 매쓰플랫 비밀번호</label>
-                <div class="input-pw">
-                    <input type="password" id="mathflatPw" placeholder="매쓰플랫 학생용 비밀번호">
-                    <div class="eyes" onclick="togglePasswordVisibility('mathflatPw', this)">
-                        <i class="fa-regular fa-eye-slash"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-container dark-toggle-card">
+          <div id="mp-theme" hidden><div class="form-container dark-toggle-card">
             <div style="display:flex; align-items:center; gap:12px;">
                 <div class="dark-toggle-icon">🌙</div>
                 <div>
@@ -1209,22 +1187,14 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             </label>
         </div>
 
-        <div class="form-container">
-            <div style="display:flex; align-items:center; gap:6px; margin-bottom:16px;">
-                <span class="tip-text" data-tip="출석, 오늘의 문제, 로또 예측 활동으로 배지를 모을 수 있어요. 조건을 채우면 자동으로 잠금 해제돼요." style="font-weight:700; font-size:var(--fs-lg); font-family: var(--font-body); color:var(--text-main);">🏅 나의 업적 배지</span>
-            </div>
-            <div class="badge-grid" id="achievementBadgeGrid">
+        </div>
+          <div id="mp-badges" hidden><div class="badge-grid" id="achievementBadgeGrid">
                 <div class="no-data">배지 정보를 불러오는 중...</div>
             </div>
         </div>
-
-        <div class="delete-account-zone">
-            <button onclick="openDeleteBottomSheet()" class="delete-btn">학원 앱 서비스 회원 탈퇴</button>
-        </div>
-        <div style="display:flex;justify-content:center;gap:16px;padding:18px 10px 8px;font-size:12px;">
-            <a href="./terms.html" target="_blank" rel="noopener" style="color:var(--text-muted);text-decoration:underline;">이용약관</a>
-            <a href="./privacy.html" target="_blank" rel="noopener" style="color:var(--text-muted);text-decoration:underline;">개인정보 처리방침</a>
-        </div>
+          <div id="mp-actions"></div><p id="mp-result" role="status"></p>
+        </dialog>
+        <input type="hidden" id="u2mId"><input type="hidden" id="mathflatId">
     </div>
 
     <!-- ============================================================ -->
@@ -1789,6 +1759,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     ];
 
     function showToast(message, duration = 2500) {
+        if(document.getElementById("mp-sheet")?.open){profileNotice(message);return;}
         const toast = document.getElementById('toastNotification');
         const toastMsg = document.getElementById('toastMessage');
         if (!toast || !toastMsg) return;
@@ -1996,6 +1967,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 return;
             }
         }
+        if(view !== 'mypage' && document.getElementById('mp-sheet')?.open)document.getElementById('mp-sheet').close();
         if (currentView === 'ranking' && view !== 'ranking') {
             leaveRankingIfActive();
         }
@@ -2023,7 +1995,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         currentView = view;
         window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 
-        if (view === 'mypage') { populateMypageFromCache(); renderAchievementBadges(); }
+        if (view === 'mypage') { populateMypageFromCache().catch(()=>showToast('학생 정보를 불러오지 못했습니다.')); renderAchievementBadges(); }
         if (view === 'ranking') enterRankingView();
         if (view === 'home') mathflatRefresh(false);
         if (view === 'mathq') enterMathQuizView();
@@ -2275,6 +2247,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             const data = snapshot.val();
             if (data) {
                 currentStudentData = data;
+                if(currentView==="mypage")populateMypageFromCache().catch(()=>showToast("학생 정보를 불러오지 못했습니다."));
                 const nameReady = resolveStudentName(user, data).then(name => {
                     if (auth.currentUser?.uid === user.uid) {
                         currentStudentName = name;
@@ -4171,18 +4144,129 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         });
     }
 
+    let linkedPassword = '';
+    let profileReady = false;
+    let profileLoadVersion = 0;
+    let sheetParent = '';
+    let noticeTimer;
+    const mp = id => document.getElementById(id);
+    const sheet = mp('mp-sheet');
+    function refreshProfileSummary() {
+        mp('mp-name').textContent = mp('studentName').value || currentStudentName || '학생 정보';
+        mp('mp-school').textContent = mp('schoolName').value || '미등록';
+        mp('mp-grade').textContent = [mp('studentGrade').value, mp('schoolClassNum').value && mp('schoolClassNum').value+'반'].filter(Boolean).join(' · ') || '미등록';
+        mp('mp-teacher').textContent = mp('teacherName').value || '미등록';
+        mp('view-mypage').querySelector('[data-mp="theme"] small').textContent = mp('darkModeToggle').checked ? '켜짐' : '꺼짐';
+    }
+    function profileNotice(message) {
+        clearTimeout(noticeTimer);
+        mp('mp-result').textContent = message;
+        noticeTimer = setTimeout(() => { mp('mp-result').textContent = ''; }, 3500);
+    }
+    function profileBack() {
+        if(sheetParent) openProfileSheet(sheetParent);
+        else sheet.close();
+    }
+    mp('mp-back').onclick = profileBack;
+    sheet.addEventListener('cancel', event => { event.preventDefault(); profileBack(); });
+    function outsideProfileSheet(event) {
+        const r = sheet.getBoundingClientRect();
+        return event.target===sheet && (event.clientX<r.left || event.clientX>=r.right || event.clientY<r.top || event.clientY>=r.bottom);
+    }
+    let pressedOutside=false;
+    sheet.onpointerdown=e=>{pressedOutside=outsideProfileSheet(e)};
+    sheet.onclick=e=>{if(pressedOutside && outsideProfileSheet(e))sheet.close();pressedOutside=false};
+    sheet.onclose=()=>{mp('mp-actions').replaceChildren();mp('mp-result').textContent='';sheetParent='';refreshProfileSummary()};
+    mp('view-mypage').addEventListener('click', e=>{
+        const btn=e.target.closest('[data-mp]');
+        if(btn)openProfileSheet(btn.dataset.mp);
+    });
+    mp('darkModeToggle').addEventListener('change',refreshProfileSummary);
+    function openProfileSheet(section, task='') {
+        if (!profileReady && !['theme','badges'].includes(section)) {showToast('학생 정보를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');return;}
+        sheetParent = task ? section : '';
+        for(const key of ['profile','badges','theme'])mp('mp-'+key).hidden = section!==key;
+        const content=mp('mp-actions');
+        content.replaceChildren(); mp('mp-result').textContent='';
+        const titles={profile:'학생 정보 수정',badges:'나의 업적 배지',theme:'다크 모드',u:'유투엠',m:'매쓰플랫'};
+        mp('mp-title').textContent=titles[section]+(task==='id'?' 아이디 변경':task==='password'?' 비밀번호 변경':'');
+        if(!sheet.open)sheet.showModal();
+        if(section!=='u' && section!=='m')return;
+        const isPin=section==='u';
+        const stored=isPin?originalPhoneTail:linkedPassword;
+        const form=document.createElement('form');
+        const help=document.createElement('p');
+        const id = isPin ? originalU2mId : mp('mathflatId').value;
+        help.textContent = task ? '변경할 정보를 입력한 후 저장해 주세요.' : '등록된 아이디: '+(id ? id.slice(0,isPin?4:3)+'••••' : '미등록')+' · 비밀번호를 입력하면 일치 여부를 확인할 수 있습니다.';
+        form.append(help); content.append(form);
+        function field(title,type,limit) {
+            const label=document.createElement('label'), input=document.createElement('input');
+            label.textContent=title; input.type=type;input.required=true;input.autocomplete='off';input.maxLength=limit;
+            label.append(input);form.append(label);return input;
+        }
+        const old=(!task || stored || isPin || currentStudentData.mathflatPw) ? field('현재 비밀번호','password',isPin?4:64) : null;
+        if(isPin && old)old.inputMode='numeric';
+        const value=task?field(task==='id'?'새 아이디':'새 비밀번호',task==='id'?'text':'password',task==='id'?16:isPin?4:64):null;
+        const repeat=task==='password'?field('새 비밀번호 확인','password',isPin?4:64):null;
+        const submit=document.createElement('button');
+        submit.textContent=task?'변경 사항 저장':'일치 여부 확인';form.append(submit);
+        form.onsubmit=async e=>{
+            e.preventDefault();
+            if(submit.disabled)return;
+            const user=auth.currentUser;
+            if(!user || user.uid!==currentUserUid)return;
+            if(old && (!stored || old.value!==stored)){old.value='';profileNotice(stored?'비밀번호가 일치하지 않습니다.':'등록된 비밀번호를 확인할 수 없습니다.');return;}
+            if(!task){old.value='';profileNotice('비밀번호가 일치합니다.');return;}
+            const next=value.value.trim();
+            if(task==='id' && !(isPin?/^ufes\d{1,12}$/:/^\d{10,11}$/).test(next)){profileNotice(isPin?'ufes 뒤에 숫자 1~12자리를 입력해 주세요.':'휴대폰 번호 10~11자리를 입력해 주세요.');return;}
+            if(task==='password' && (!next || next!==repeat.value || (isPin && !/^\d{4}$/.test(next)))){profileNotice(isPin?'새 비밀번호 두 칸에 같은 숫자 4자리를 입력해 주세요.':'새 비밀번호 두 칸을 확인해 주세요.');return;}
+            if(isPin && task==='id'){
+                if(next===originalU2mId){profileNotice('현재 아이디와 같습니다.');return;}
+                mp('u2mId').value=next;sheet.close();handleU2mIdChange();return;
+            }
+            submit.disabled=true;
+            try {
+                if(isPin){
+                    const token=await user.getIdToken();
+                    const res=await fetch(BACKEND_URL+'/api/account',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'set-pin',pin:next})});
+                    if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.error==='recent_login_required'?'다시 로그인한 후 변경해 주세요.':'비밀번호 변경에 실패했습니다.');}
+                    originalPhoneTail=next;
+                    const fresh=await database.ref('students/'+user.uid+'/phone').once('value');
+                    currentStudentData.phone=fresh.val();
+                }else{
+                    const encrypted=await encryptAES(next);
+                    if(!encrypted || encrypted===next)throw new Error('저장할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+                    const patch=task==='id'?{mathflatId:encrypted,studentPhone:encrypted}:{mathflatPw:encrypted};
+                    await database.ref('students/'+user.uid).update(patch);
+                    Object.assign(currentStudentData,patch);
+                    if(task==='id')mp('mathflatId').value=next;else linkedPassword=next;
+                }
+                if(sheet.open && content.contains(form)){openProfileSheet(section);profileNotice('변경 사항이 저장되었습니다.');}
+                else showToast('변경 사항이 저장되었습니다.');
+            }catch(error){const message=error.message.includes('로그인한 후')?error.message:'변경 사항을 확인할 수 없습니다. 다시 시도해 주세요.';if(sheet.open)profileNotice(message);else showToast(message);}
+            finally{submit.disabled=false;}
+        };
+        if(!task)for(const [key,title] of [['password',isPin?'학원 앱 로그인 비밀번호 변경':'저장된 연동 비밀번호 변경'],['id','아이디 변경']]){
+            const btn=document.createElement('button');btn.className='mp-row';btn.textContent=title+'　›';btn.onclick=()=>openProfileSheet(section,key);content.append(btn);
+        }
+    }
+
+
     async function populateMypageFromCache() {
         if (!currentStudentData) { showToast("⌛ 학생 정보 동기화 중입니다."); return; }
+        profileReady = false;
+        const version = ++profileLoadVersion;
         mypageInitialPopulate = true;
         const d = currentStudentData;
 
         const [decName, decPhone, decMathflatId, decMathflatPw] = await decryptAESBatch([
             d.name,
             d.phone,
-            d.studentPhone || '',
+            d.studentPhone || d.mathflatId || '',
             d.mathflatPw
         ]);
 
+        if(version !== profileLoadVersion || auth.currentUser?.uid !== currentUserUid) return;
         document.getElementById('studentName').value = looksLikeCipherText(decName) ? '' : decName;
         document.getElementById('schoolName').value = d.schoolName || '';
         document.getElementById('schoolCode').value = d.schoolCode || '';
@@ -4196,14 +4280,16 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         document.getElementById('u2mId').value = originalU2mId;
 
         originalPhoneTail = looksLikeCipherText(decPhone) ? '' : (decPhone || '');
-        document.getElementById('u2mPhone').value = originalPhoneTail;
 
-        const rawMathflatId = d.studentPhone ? (looksLikeCipherText(decMathflatId) ? '' : decMathflatId) : (d.mathflatId || '');
+
+        const rawMathflatId = looksLikeCipherText(decMathflatId) ? '' : decMathflatId;
         document.getElementById('mathflatId').value = rawMathflatId;
-        document.getElementById('mathflatPw').value = looksLikeCipherText(decMathflatPw) ? '' : decMathflatPw;
+        linkedPassword = looksLikeCipherText(decMathflatPw) ? '' : (decMathflatPw || '');
+        profileReady = true;
+        refreshProfileSummary();
 
         if (!mypageBound) { bindAutoSaveEvents(); mypageBound = true; }
-        setTimeout(() => { mypageInitialPopulate = false; }, 300);
+        mypageInitialPopulate = false;
     }
 
     // 학교 자동완성
@@ -4261,7 +4347,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     }
 
     function bindAutoSaveEvents() {
-        const inputs = ['studentName', 'schoolName', 'studentGrade', 'teacherName', 'u2mPhone', 'mathflatId', 'mathflatPw', 'schoolClassNum'];
+        const inputs = ['studentName', 'schoolName', 'studentGrade', 'teacherName', 'schoolClassNum'];
         inputs.forEach(id => {
             const element = document.getElementById(id);
             if (element) {
@@ -4298,7 +4384,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         if (!user) return;
 
         database.ref(`students/${user.uid}`).update({ u2mId: pendingU2mId })
-            .then(() => { originalU2mId = pendingU2mId; showToast("💾 유투엠 아이디가 성공적으로 변경되었습니다."); })
+            .then(() => { originalU2mId = pendingU2mId; currentStudentData.u2mId = pendingU2mId; showToast("💾 유투엠 아이디가 성공적으로 변경되었습니다."); })
             .catch((err) => {
                 console.error(err); showToast("❌ 유투엠 아이디 변경 실패");
                 document.getElementById('u2mId').value = originalU2mId;
@@ -4314,7 +4400,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     function triggerAutoSave() {
         if (mypageInitialPopulate) return;
         clearTimeout(autoSaveTimer);
-        autoSaveTimer = setTimeout(() => { updateStudentProfileAuto(); }, 700);
+        autoSaveTimer = setTimeout(() => { updateStudentProfileAuto().catch(()=>showToast("저장 실패: 네트워크 상태를 확인하세요.")); }, 700);
     }
 
     async function updateStudentProfileAuto() {
@@ -4330,26 +4416,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const schoolClassNum = document.getElementById('schoolClassNum').value.trim().replace(/[^0-9]/g, '');
         const grade = document.getElementById('studentGrade').value;
         const selectedTeacher = document.getElementById('teacherName').value;
-        let phoneTail = document.getElementById('u2mPhone').value.trim();
-        if (looksLikeCipherText(phoneTail) || !/^\d{0,4}$/.test(phoneTail)) phoneTail = '';
-        const mathflatIdRaw = document.getElementById('mathflatId').value.trim();
-        // 화면에 암호문/깨진 값이 남아있는 상태에서 저장되면 그 문자열에서 숫자만
-        // 뽑아 "그럴듯한 가짜 아이디"로 저장해버리는 사고가 실제로 발생한 적 있다.
-        // 암호문 형태거나, 뽑아낸 숫자가 전화번호로 보기 힘든 길이면 저장하지 않는다.
-        const mathflatPhoneCandidate = mathflatIdRaw.replace(/[^0-9]/g, '');
-        const mathflatPhone = (!looksLikeCipherText(mathflatIdRaw) && /^\d{4,11}$/.test(mathflatPhoneCandidate))
-            ? mathflatPhoneCandidate : '';
-        let mathflatPw = document.getElementById('mathflatPw').value.trim();
-        // 복호화 실패(패스스루) 값이 화면에 남아있는 상태로 다른 필드를 수정해 자동저장이
-        // 발동하면, 그 암호문을 다시 암호화해서 DB에 이중 암호화로 박아버리는 사고를 막는다.
-        if (looksLikeCipherText(mathflatPw)) mathflatPw = '';
-
-        const isPhoneChanged = (phoneTail !== originalPhoneTail) && (/^\d{4}$/.test(phoneTail));
-
-        const [encName, encPhone, encMathflatPhone, encMathflatPw] = await encryptAESBatch([
-            studentName || '', phoneTail || '', mathflatPhone || '', mathflatPw || ''
-        ]);
-
+        const encName = studentName ? await encryptAES(studentName) : '';
         const updatedObject = {};
         if (studentName) updatedObject.name = encName;
         if (schoolName) updatedObject.schoolName = schoolName;
@@ -4359,55 +4426,17 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         if (schoolClassNum) { updatedObject.schoolClassNum = schoolClassNum; updatedObject.className = `${schoolClassNum}반`; updatedObject.class = `${schoolClassNum}반`; }
         if (grade) updatedObject.grade = grade;
         if (selectedTeacher) updatedObject.teacher = selectedTeacher;
-        if (phoneTail) updatedObject.phone = encPhone;
-        if (mathflatPhone) { updatedObject.studentPhone = encMathflatPhone; updatedObject.mathflatId = mathflatPhone; }
-        if (mathflatPw) updatedObject.mathflatPw = encMathflatPw;
-
-        if (Object.keys(updatedObject).length === 0) return;
-
-        if (isPhoneChanged) {
-            // 🔒 로그인 PIN 변경은 서버(/api/account)가 PIN 해시와 암호화된 phone을 같이 갱신한다.
-            // (학생의 Firebase 비밀번호는 무작위 값이라 updatePassword를 쓰지 않는다.)
-            const { phone: _serverWritesPhone, ...restOfUpdate } = updatedObject;
-            (async () => {
-                const token = await user.getIdToken();
-                const res = await fetch(`${BACKEND_URL}/api/account`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                    body: JSON.stringify({ action: 'set-pin', pin: phoneTail })
-                });
-                if (!res.ok) {
-                    const data = await res.json().catch(() => ({}));
-                    const err = new Error(data.error || 'set-pin failed');
-                    if (data.error === 'recent_login_required') err.code = 'auth/requires-recent-login';
-                    throw err;
-                }
-                originalPhoneTail = phoneTail;
-                if (Object.keys(restOfUpdate).length) {
-                    await database.ref(`students/${user.uid}`).update(restOfUpdate);
-                }
-            })()
-                .then(() => {
-                    Object.assign(currentStudentData, updatedObject);
-                    showToast("💾 부모님 전화번호 및 로그인 비밀번호가 변경되었습니다.");
-                })
-                .catch((err) => {
-                    console.error("비밀번호 변경 실패:", err);
-                    if (err.code === 'auth/requires-recent-login') { showToast("⚠️ 보안을 위해 다시 로그인한 후 변경해 주세요."); }
-                    else { showToast("❌ 비밀번호 변경 실패: 잠시 후 다시 시도해 주세요."); }
-                    document.getElementById('u2mPhone').value = originalPhoneTail;
-                });
-        } else {
-            database.ref(`students/${user.uid}`).update(updatedObject)
-                .then(() => { Object.assign(currentStudentData, updatedObject); showToast("💾 변경사항이 자동으로 저장되었습니다."); })
-                .catch((err) => { console.error("자동 저장 실패:", err); showToast("❌ 저장 실패: 네트워크 상태를 확인하세요."); });
-        }
+        if (!Object.keys(updatedObject).length) return;
+        await database.ref(`students/${user.uid}`).update(updatedObject);
+        Object.assign(currentStudentData,updatedObject);
+        if(studentName){currentStudentName=studentName;setCachedName(user.uid,encName,studentName);updateWelcomeMessage();}
+        refreshProfileSummary();
+        showToast("변경사항이 자동으로 저장되었습니다.");
     }
 
     function openDeleteBottomSheet() {
         document.getElementById('reauthId').value = originalU2mId;
-        const phoneTail = document.getElementById('u2mPhone').value.trim();
-        document.getElementById('reauthPw').value = (phoneTail && phoneTail.length === 4) ? phoneTail : '';
+        document.getElementById('reauthPw').value = '';
         openBottomSheet('reauthBottomSheetOverlay', 'reauthBottomSheet');
     }
 
