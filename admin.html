@@ -425,14 +425,21 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
         }
     </script>
     <link rel="stylesheet" href="css/typography.css">
+<link rel="stylesheet" href="css/skeleton.css">
+<script>
+    document.documentElement.classList.add('sk-loading');
+    function finishPageSkeleton() {
+        document.documentElement.classList.remove('sk-loading');
+        const overlay = document.querySelector('[data-sk-overlay]');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    setTimeout(finishPageSkeleton, 4000);
+    window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
+</script>
 </head>
 <body class="is-login">
 
-    <div id="kstLoadingOverlay" class="kst-loading-overlay">
-        <img src="assets/logo-stacked.png" alt="KST - Kind Strong Teacher">
-        <div class="kst-loading-bar"><div class="kst-loading-fill"></div></div>
-        <div class="kst-loading-subtext">관리자 페이지를 불러오는 중...</div>
-    </div>
+    <div id="kstLoadingOverlay" data-sk-overlay class="kst-loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
 
     <div class="container">
         <div class="header-zone">
@@ -445,18 +452,18 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
         <div id="loginCard" class="tl-login">
             <div class="tl-card">
                 <div class="tl-step" id="tlStepPick">
-                    <div class="tl-brand"><img src="assets/logo-icon.png" alt="K&P"></div>
-                    <h1 class="tl-title">안녕하세요,<br>어느 선생님이세요?</h1>
-                    <p class="tl-sub" id="tlPickSub">이름을 눌러 주세요.</p>
+                    <div class="tl-brand" data-sk><img src="assets/logo-icon.png" alt="K&P"></div>
+                    <h1 class="tl-title" data-sk>안녕하세요,<br>어느 선생님이세요?</h1>
+                    <p class="tl-sub" data-sk id="tlPickSub">이름을 눌러 주세요.</p>
                     <button type="button" class="tl-continue kst-btn kst-btn-primary" id="tlContinue"></button>
                     <div class="tl-or" id="tlOr">다른 선생님이라면</div>
-                    <div class="tl-teachers" id="tlTeachers"></div>
+                    <div class="tl-teachers" data-sk id="tlTeachers"></div>
                 </div>
 
                 <div class="tl-step" id="tlStepPw" hidden>
                     <button type="button" class="tl-back" id="tlBack" aria-label="선생님 다시 고르기">‹ 다른 선생님</button>
-                    <h1 class="tl-title"><span id="tlName"></span> 선생님,<br>비밀번호를 입력해 주세요</h1>
-                    <p class="tl-sub">처음 한 번만 입력하면 이 컴퓨터에서는 계속 로그인돼 있어요.</p>
+                    <h1 class="tl-title" data-sk><span id="tlName"></span> 선생님,<br>비밀번호를 입력해 주세요</h1>
+                    <p class="tl-sub" data-sk>처음 한 번만 입력하면 이 컴퓨터에서는 계속 로그인돼 있어요.</p>
                     <div class="tl-field" id="tlPwField">
                         <input type="password" id="adminPassword" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호" maxlength="128">
                         <button type="button" class="tl-eye" id="tlEye" aria-label="비밀번호 보기">보기</button>
@@ -501,7 +508,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
                     <div class="card" id="studentCard">
                         <h2>👥 담당 학생 목록</h2>
                         <input type="text" id="studentSearchInput" placeholder="학생 이름 검색..." oninput="filterStudents()">
-                        <div id="studentListZone" class="student-list"></div>
+                        <div id="studentListZone" data-sk class="student-list"></div>
                     </div>
 
                     <div class="card" id="adminChatCard">
@@ -716,6 +723,7 @@ button:hover{background:#003a94;box-shadow:none;transform:none}button:active{tra
         });
 
         function hideKstLoading() {
+            finishPageSkeleton();
             const overlay = document.getElementById('kstLoadingOverlay');
             if (overlay) overlay.classList.add('hidden');
         }

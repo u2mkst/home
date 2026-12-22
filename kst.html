@@ -247,6 +247,17 @@
         }
     </script>
     <link rel="stylesheet" href="css/typography.css">
+<link rel="stylesheet" href="css/skeleton.css">
+<script>
+    document.documentElement.classList.add('sk-loading');
+    function finishPageSkeleton() {
+        document.documentElement.classList.remove('sk-loading');
+        const overlay = document.querySelector('[data-sk-overlay]');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    document.addEventListener('DOMContentLoaded', finishPageSkeleton, { once: true });
+    window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
+</script>
 </head>
 <body>
 
@@ -254,14 +265,14 @@
         
         <!-- 메인 대시보드 영역 -->
         <div id="dashboardCard" class="glass-card">
-            <div class="header">
+            <div class="header" data-sk>
                 <span class="badge">SYSTEM ADMIN</span>
                 <h1>KST 관리자 센터</h1>
                 <p class="sub-text">K&P 수학입시학원 키오스크 및 시스템 설정</p>
             </div>
 
             <!-- APK 다운로드 섹션 -->
-            <div class="glass-section">
+            <div class="glass-section" data-sk>
                 <div class="section-title">📱 KIOSK SYSTEM APK</div>
                 <div class="section-desc">
                     태블릿 및 키오스크 단말기 전용 최신 빌드 설치 파일(.apk)입니다. 다운로드 후 설치를 진행해 주세요.
@@ -272,7 +283,7 @@
             </div>
 
             <!-- 시스템 바로가기 섹션 -->
-            <div class="glass-section">
+            <div class="glass-section" data-sk>
                 <div class="section-title">🔗 학원 바로가기 메뉴</div>
                 <div class="btn-group" style="margin-top: 10px;">
                     <a href="./admin.html" class="btn btn-primary">

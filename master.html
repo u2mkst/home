@@ -338,27 +338,34 @@
         }
     </script>
     <link rel="stylesheet" href="css/typography.css">
+<link rel="stylesheet" href="css/skeleton.css">
+<script>
+    document.documentElement.classList.add('sk-loading');
+    function finishPageSkeleton() {
+        document.documentElement.classList.remove('sk-loading');
+        const overlay = document.querySelector('[data-sk-overlay]');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    setTimeout(finishPageSkeleton, 4000);
+    window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
+</script>
 </head>
 <body>
 
-    <div id="kstLoadingOverlay" class="kst-loading-overlay">
-        <img src="assets/logo-stacked.png" alt="KST - Kind Strong Teacher">
-        <div class="kst-loading-bar"><div class="kst-loading-fill"></div></div>
-        <div class="kst-loading-subtext">마스터 페이지를 불러오는 중...</div>
-    </div>
+    <div id="kstLoadingOverlay" data-sk-overlay class="kst-loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
 
     <!-- 로그인 뷰 -->
     <div id="login-view">
         <div class="login-card">
-            <div class="login-emblem"><img src="assets/logo-icon.png" alt="KST"></div>
-            <div class="admin-title">K&P 마스터</div>
-            <div class="admin-subtitle">총관리자 인증이 필요합니다</div>
+            <div class="login-emblem" data-sk><img src="assets/logo-icon.png" alt="KST"></div>
+            <div class="admin-title" data-sk>K&P 마스터</div>
+            <div class="admin-subtitle" data-sk>총관리자 인증이 필요합니다</div>
 
-            <div class="form-group">
+            <div class="form-group" data-sk>
                 <label for="admin-email">관리자 이메일</label>
                 <input type="email" id="admin-email" class="form-control" placeholder="example@email.com" autocomplete="username">
             </div>
-            <div class="form-group" style="margin-bottom: 24px;">
+            <div class="form-group" data-sk style="margin-bottom: 24px;">
                 <label for="admin-password">비밀번호</label>
                 <input type="password" id="admin-password" class="form-control" placeholder="••••••••" autocomplete="current-password" onkeyup="if(window.event.keyCode==13){handleAdminLogin()}">
             </div>
@@ -480,7 +487,7 @@
                     <section id="section-notice" class="content-section">
                         <div class="panel-card">
                             <h3>📢 메인 공지 및 전광판</h3>
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="input-notice">학생 메인 공지사항 (비우면 팝업 숨김)</label>
                                 <textarea id="input-notice" class="form-control" rows="3" placeholder="휴강 정보 및 주요 일정을 입력하세요."></textarea>
                             </div>
@@ -488,7 +495,7 @@
 
                             <div style="height: 10px;"></div>
 
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="input-reminder">하단 흐르는 긴급 전광판 문구 (비우면 숨김)</label>
                                 <input type="text" id="input-reminder" class="form-control" placeholder="텍스트가 좌측으로 자막 방송됩니다.">
                             </div>
@@ -498,13 +505,13 @@
                         <div class="panel-card">
                             <h3>⏰ 공지 예약</h3>
                             <p class="panel-desc">정해둔 시간 동안만 학생 화면에 공지 팝업이 뜹니다. 위의 "즉시 배포" 공지가 비어 있을 때만 예약 공지가 보입니다. 기록은 보관하지 않고, 끝난 예약은 목록에서 지워도 됩니다.</p>
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="sched-text">예약 공지 내용</label>
                                 <textarea id="sched-text" class="form-control" rows="3" maxlength="1000" placeholder="예: 10/9(목) 한글날은 휴강입니다."></textarea>
                             </div>
                             <div class="adm-row">
-                                <div class="form-group"><label for="sched-start">시작</label><input type="datetime-local" id="sched-start" class="form-control"></div>
-                                <div class="form-group"><label for="sched-end">종료</label><input type="datetime-local" id="sched-end" class="form-control"></div>
+                                <div class="form-group" data-sk><label for="sched-start">시작</label><input type="datetime-local" id="sched-start" class="form-control"></div>
+                                <div class="form-group" data-sk><label for="sched-end">종료</label><input type="datetime-local" id="sched-end" class="form-control"></div>
                             </div>
                             <button class="btn-block btn-purple" onclick="saveScheduledNotice()">예약 등록</button>
                             <div style="height: 12px;"></div>
@@ -515,14 +522,14 @@
                             <h3>🎉 학원 소식 (로그인 화면)</h3>
                             <p class="panel-desc">축하할 일이나 안내를 <b>학생 로그인 화면 위쪽 카드</b>로 보여 줍니다. 정한 기간이 지나면 저절로 사라져요. 로그인 전에도 누구나 볼 수 있으니 <b>학생 개인정보는 쓰지 마세요.</b> 올리고 지우는 것은 마스터만 할 수 있어요.</p>
                             <div class="adm-row">
-                                <div class="form-group" style="flex:0 0 96px;"><label for="news-icon">아이콘</label>
+                                <div class="form-group" data-sk style="flex:0 0 96px;"><label for="news-icon">아이콘</label>
                                     <select id="news-icon" class="form-control"><option>🎉</option><option>🎂</option><option>💐</option><option>🏆</option><option>📣</option><option>❤️</option><option>🎓</option><option>☀️</option></select>
                                 </div>
-                                <div class="form-group"><label for="news-text">소식 내용 (120자까지)</label><input type="text" id="news-text" class="form-control" maxlength="120" placeholder="예) 김동진 선생님 결혼 축하드립니다!"></div>
+                                <div class="form-group" data-sk><label for="news-text">소식 내용 (120자까지)</label><input type="text" id="news-text" class="form-control" maxlength="120" placeholder="예) 김동진 선생님 결혼 축하드립니다!"></div>
                             </div>
                             <div class="adm-row">
-                                <div class="form-group"><label for="news-start">보여 주기 시작일</label><input type="date" id="news-start" class="form-control"></div>
-                                <div class="form-group"><label for="news-end">종료일 (이 날까지)</label><input type="date" id="news-end" class="form-control"></div>
+                                <div class="form-group" data-sk><label for="news-start">보여 주기 시작일</label><input type="date" id="news-start" class="form-control"></div>
+                                <div class="form-group" data-sk><label for="news-end">종료일 (이 날까지)</label><input type="date" id="news-end" class="form-control"></div>
                             </div>
                             <button class="btn-block btn-purple" onclick="saveNews()">소식 올리기</button>
                             <div style="height: 12px;"></div>
@@ -572,11 +579,11 @@
                         <div class="panel-card">
                             <h3>👩‍🏫 선생님 바꾸기</h3>
                             <p class="panel-desc">선생님이 바뀌었거나 다른 선생님이 맡게 되면, 예전 이름으로 저장된 <b>학생·메시지</b>를 새 선생님께 옮겨 주세요. 옮기지 않으면 새 선생님 화면에 그 학생들이 보이지 않아요. 먼저 [몇 명인지 보기]로 확인하고 옮길 수 있어요. (새 선생님은 목록에 먼저 있어야 해요.)</p>
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="tr-from">예전 선생님 이름</label>
                                 <input type="text" id="tr-from" class="form-control" placeholder="예: 정찬호" maxlength="30" autocomplete="off">
                             </div>
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="tr-to">새 선생님</label>
                                 <select id="tr-to" class="form-control"></select>
                             </div>
@@ -627,15 +634,15 @@
                             <p class="panel-desc">관리자·마스터 로그인은 서버가 비밀번호를 검증하고, 틀리면 잠깁니다. 약한 비밀번호는 시간이 지나면 결국 추측되니 <b>12자 이상, 영문과 숫자를 함께</b> 쓰는 긴 비밀번호(문장)로 바꿔 두세요. 선생님들이 같이 쓰는 계정은 바꾼 뒤 선생님들께 알려 주세요.</p>
                             <div id="adm-pw-accounts" class="feed-container"><div class="no-data">불러오는 중...</div></div>
                             <div style="height: 12px;"></div>
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="adm-pw-target">바꿀 계정</label>
                                 <select id="adm-pw-target" class="form-control"></select>
                             </div>
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="adm-pw-new">새 비밀번호 (12자 이상, 영문+숫자)</label>
                                 <input type="password" id="adm-pw-new" class="form-control" autocomplete="new-password">
                             </div>
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="adm-pw-confirm">새 비밀번호 한 번 더</label>
                                 <input type="password" id="adm-pw-confirm" class="form-control" autocomplete="new-password">
                             </div>
@@ -668,7 +675,7 @@
                             <div id="sites-status" class="adm-meta" style="margin-bottom:12px;">불러오는 중...</div>
                             <div id="sites-list" class="feed-container"><div class="no-data">불러오는 중...</div></div>
                             <div style="height: 14px;"></div>
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="sites-input">사이트 추가 (주소나 도메인)</label>
                                 <input type="text" id="sites-input" class="form-control" placeholder="예: https://www.example.com 또는 example.com" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();addTabletSite();}">
                             </div>
@@ -699,10 +706,10 @@
                             <h3>✍️ 당첨번호 수동 입력</h3>
                             <p class="panel-desc">이미 추첨이 끝난 회차만 입력할 수 있습니다. 저장하면 그 회차 예측을 다시 판정하고, 새로 달성한 업적은 지급합니다(이미 준 업적은 회수되지 않습니다).</p>
                             <div class="adm-row">
-                                <div class="form-group"><label for="adm-draw-round">회차</label><input type="number" id="adm-draw-round" class="form-control" min="1"></div>
-                                <div class="form-group"><label for="adm-draw-bonus">보너스</label><input type="number" id="adm-draw-bonus" class="form-control" min="1" max="45"></div>
+                                <div class="form-group" data-sk><label for="adm-draw-round">회차</label><input type="number" id="adm-draw-round" class="form-control" min="1"></div>
+                                <div class="form-group" data-sk><label for="adm-draw-bonus">보너스</label><input type="number" id="adm-draw-bonus" class="form-control" min="1" max="45"></div>
                             </div>
-                            <div class="form-group"><label>당첨번호 6개 (1~45)</label>
+                            <div class="form-group" data-sk><label>당첨번호 6개 (1~45)</label>
                                 <div class="adm-balls">
                                     <input type="number" class="form-control adm-draw-num" min="1" max="45"><input type="number" class="form-control adm-draw-num" min="1" max="45"><input type="number" class="form-control adm-draw-num" min="1" max="45">
                                     <input type="number" class="form-control adm-draw-num" min="1" max="45"><input type="number" class="form-control adm-draw-num" min="1" max="45"><input type="number" class="form-control adm-draw-num" min="1" max="45">
@@ -713,7 +720,7 @@
                         <div class="panel-card">
                             <h3>🧹 회차 예측 초기화 (랭킹 초기화)</h3>
                             <p class="panel-desc">선택한 회차의 모든 학생 예측을 삭제합니다. 되돌릴 수 없습니다.</p>
-                            <div class="form-group"><label for="adm-clear-round">회차</label><input type="number" id="adm-clear-round" class="form-control" min="1"></div>
+                            <div class="form-group" data-sk><label for="adm-clear-round">회차</label><input type="number" id="adm-clear-round" class="form-control" min="1"></div>
                             <button class="btn-block btn-red" onclick="lottoClearPredictions()">이 회차 예측 모두 삭제</button>
                         </div>
                     </section>
@@ -890,6 +897,7 @@
         });
 
         function hideKstLoading() {
+            finishPageSkeleton();
             const overlay = document.getElementById('kstLoadingOverlay');
             if (overlay) overlay.classList.add('hidden');
         }

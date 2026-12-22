@@ -568,14 +568,21 @@
         }
     </script>
     <link rel="stylesheet" href="css/typography.css">
+<link rel="stylesheet" href="css/skeleton.css">
+<script>
+    document.documentElement.classList.add('sk-loading');
+    function finishPageSkeleton() {
+        document.documentElement.classList.remove('sk-loading');
+        const overlay = document.querySelector('[data-sk-overlay]');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    setTimeout(finishPageSkeleton, 4000);
+    window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
+</script>
 </head>
 <body class="login-view">
 
-    <div id="kstLoadingOverlay" class="kst-loading-overlay">
-        <img src="assets/logo-stacked.png" alt="KST - Kind Strong Teacher">
-        <div class="kst-loading-bar"><div class="kst-loading-fill"></div></div>
-        <div class="kst-loading-subtext">로그인 화면을 불러오는 중...</div>
-    </div>
+    <div id="kstLoadingOverlay" data-sk-overlay class="kst-loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
 
     <!-- 🔧 점검 안내 오버레이 — Firebase의 siteMaintenance 값으로 마스터 페이지에서 켜고 끔.
          항상 라이트모드로 고정 표시 (다크모드 CSS 변수 영향 안 받음). -->
@@ -592,7 +599,7 @@
     </div>
 
     <!-- 최근 시험 순위가 있을 때만 표시하는 패널 -->
-    <main class="login-frame">
+    <main class="login-frame sk-login-frame">
     <aside class="signup-map" aria-label="회원가입 진행 순서">
         <h1>회원가입</h1>
         <div class="signup-groups">
@@ -602,12 +609,12 @@
             <div class="signup-group"><b>4</b><div>가입 완료<small>약관 확인 및 동의</small></div></div>
         </div>
     </aside>
-    <aside class="daily-study" aria-label="오늘의 명언">
+    <aside class="daily-study" data-sk aria-label="오늘의 명언">
         <blockquote></blockquote>
         <cite></cite>
         <canvas class="construction" width="420" height="360" aria-hidden="true"></canvas>
     </aside>
-    <aside class="login-dashboard" id="examDashboard" aria-label="시험 순위">
+    <aside class="login-dashboard" id="examDashboard" data-sk aria-label="시험 순위">
         <div class="dash-head">
             <div class="dash-title">
                 <span class="dash-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/></svg></span>
@@ -628,7 +635,7 @@
     <div class="tablet-shell">
     <div class="container">
         <!-- 🟢 네이버 로그인처럼 로고를 카드 밖 맨 위에 독립적으로 배치 -->
-        <div class="header-zone" id="logoZone">
+        <div class="header-zone" id="logoZone" data-sk>
             <div class="logo-wrapper">
                 <img src="https://search.pstatic.net/common/?src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20250713_196%2F1752417299448f8dDm_PNG%2FKP%25BC%25F6%25C7%25D0%25C0%25D4%25BD%25C3%25C7%25D0%25BF%25F8_%25B7%25CE%25B0%25A1%25B7%25CE1.png" alt="K&amp;P 수학입시학원 로고" class="logo-img">
             </div>
@@ -648,7 +655,7 @@
 
         <div class="auth-shell">
         <!-- 학생 로그인 폼 카드 -->
-        <div id="loginCard" class="card-body">
+        <div id="loginCard" data-sk class="card-body">
             <h1>로그인</h1>
             <form onsubmit="handleStudentLogin(event)">
                 <div class="form-group">
@@ -869,7 +876,7 @@
         <!-- 🔗 유투엠 | 매쓰플랫 바로가기 — 네이버 로그인 화면에서 광고 배너가 있는 자리 -->
         <!-- 유투엠 바로가기는 www가 아니라 학원 전용 주소로 직접 연다: www에서 로그인하면 유투엠이 http://swgwanggyo...로 넘겨서
              업데이트 전 앱(usesCleartextTraffic=false)이 ERR_CLEARTEXT_NOT_PERMITTED로 막는다. 학원 주소에서 직접 로그인하면 https로만 이동한다. -->
-        <div class="quick-link-card" id="quickLinkCard">
+        <div class="quick-link-card" id="quickLinkCard" data-sk>
             <a href="https://swgwanggyo.u2math.co.kr/Login/Index" class="quick-link-item">
                 <div class="quick-link-icon"><img src="assets/u2m-icon.png" alt="유투엠"></div>
                 <span class="quick-link-label">유투엠</span>
@@ -1416,6 +1423,7 @@
         }
 
         function hideKstLoading() {
+            finishPageSkeleton();
             const overlay = document.getElementById('kstLoadingOverlay');
             if (overlay) overlay.classList.add('hidden');
         }

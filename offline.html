@@ -44,15 +44,26 @@
         @media (prefers-reduced-motion: reduce) { .spin, .shake { animation: none; } }
     </style>
     <link rel="stylesheet" href="css/typography.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/skeleton.css">
+<script>
+    document.documentElement.classList.add('sk-loading');
+    function finishPageSkeleton() {
+        document.documentElement.classList.remove('sk-loading');
+        const overlay = document.querySelector('[data-sk-overlay]');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    document.addEventListener('DOMContentLoaded', finishPageSkeleton, { once: true });
+    window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
+</script>
 </head>
 <body>
     <main class="card" id="card">
-        <div class="icon" aria-hidden="true">
+        <div class="icon" data-sk aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.8a15 15 0 0 1 4.2-2.6"/><path d="M10.7 5.1A15 15 0 0 1 22 8.8"/><path d="M5 12.9a10 10 0 0 1 5.2-2.7"/><path d="M13.9 10.4A10 10 0 0 1 19 12.9"/><path d="M12 20h.01"/></svg>
         </div>
         <h1>인터넷에 연결되어 있지 않아요</h1>
         <p>연결이 돌아오면 자동으로 이전 화면으로 돌아가요.</p>
-        <div class="tips">
+        <div class="tips" data-sk>
             <b>확인해 보세요</b><br>
             · 와이파이가 켜져 있는지<br>
             · 학원 공유기 연결이 되어 있는지<br>

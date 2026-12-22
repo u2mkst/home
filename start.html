@@ -68,39 +68,44 @@
         }
     </script>
     <link rel="stylesheet" href="css/typography.css">
+<link rel="stylesheet" href="css/skeleton.css">
+<script>
+    document.documentElement.classList.add('sk-loading');
+    function finishPageSkeleton() {
+        document.documentElement.classList.remove('sk-loading');
+        const overlay = document.querySelector('[data-sk-overlay]');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    document.addEventListener('DOMContentLoaded', finishPageSkeleton, { once: true });
+    window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
+</script>
 </head>
 <body>
     <div class="page">
-        <div class="brand">
+        <div class="brand" data-sk>
             <h1>K&amp;P 수학입시학원</h1>
             <p>필요한 사이트를 골라 시작해 보세요</p>
         </div>
 
-        <div class="login-banner" id="loginBanner">
-            <div>
-                <strong>로그인하고 시작해요</strong>
-                <span>로그인하면 학습 사이트와 매쓰플랫·유투엠이 편하게 연결돼요.</span>
-            </div>
-            <a class="login-btn" href="login.html">로그인하기</a>
-        </div>
+
 
         <div class="tiles" id="tiles">
-            <a class="tile" href="index.html">
+            <a class="tile" data-sk href="index.html">
                 <div class="icon">🏫</div>
                 <div class="label">학습 사이트</div>
                 <div class="sub">K&amp;P 홈</div>
             </a>
-            <a class="tile" href="https://student.mathflat.com/">
+            <a class="tile" data-sk href="https://student.mathflat.com/">
                 <div class="icon">📐</div>
                 <div class="label">매쓰플랫</div>
                 <div class="sub">문제 풀이</div>
             </a>
-            <a class="tile" href="https://swgwanggyo.u2math.co.kr/Login/Index">
+            <a class="tile" data-sk href="https://swgwanggyo.u2math.co.kr/Login/Index">
                 <div class="icon">🎓</div>
                 <div class="label">유투엠</div>
                 <div class="sub">학습 관리</div>
             </a>
-            <a class="tile" href="https://www.neis.go.kr/">
+            <a class="tile" data-sk href="https://www.neis.go.kr/">
                 <div class="icon">🏛️</div>
                 <div class="label">나이스</div>
                 <div class="sub">학교 정보</div>
@@ -108,6 +113,13 @@
         </div>
 
         <p class="hint">선생님이 허용한 사이트만 열 수 있어요.</p>
+        <div class="login-banner" id="loginBanner">
+            <div>
+                <strong>로그인하고 시작해요</strong>
+                <span>로그인하면 학습 사이트와 매쓰플랫·유투엠이 편하게 연결돼요.</span>
+            </div>
+            <a class="login-btn" href="login.html">로그인하기</a>
+        </div>
     </div>
 
     <script>

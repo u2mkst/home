@@ -900,7 +900,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         }
         #policyConsentDialog::backdrop { background: rgb(15 23 42 / 50%); }
         body:has(#loadingOverlay:not(.hidden)):not(:has(#policyConsentDialog[open]))
-            > :not(#loadingOverlay, #kstMaintenanceGate) { visibility: hidden; }
+            > :not(#view-home, #loadingOverlay, #kstMaintenanceGate) { visibility: hidden; }
         body:has(#policyConsentDialog[open]) { overflow: hidden; }
         body:has(#policyConsentDialog[open]) #loadingOverlay { visibility: hidden; }
         #policyConsentDialog h2 { margin: 0 0 4px; font-size: 20px; font-weight: 750; line-height: 1.3; }
@@ -1003,6 +1003,17 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         }
     </script>
     <link rel="stylesheet" href="css/typography.css">
+<link rel="stylesheet" href="css/skeleton.css">
+<script>
+    document.documentElement.classList.add('sk-loading');
+    function finishPageSkeleton() {
+        document.documentElement.classList.remove('sk-loading');
+        const overlay = document.querySelector('[data-sk-overlay]');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    setTimeout(finishPageSkeleton, 4000);
+    window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
+</script>
 </head>
 <body>
 
@@ -1032,13 +1043,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     </div>
 
     <!-- 최초 로딩 화면 오버레이 -->
-    <div id="loadingOverlay" class="loading-overlay">
-        <div class="brand-logo">
-            <img src="assets/logo-stacked.png" alt="KST - Kind Strong Teacher">
-        </div>
-        <div class="progress-bar"><div class="progress-fill"></div></div>
-        <div class="loading-subtext">학생 정보를 불러오는 중...</div>
-    </div>
+    <div id="loadingOverlay" data-sk-overlay class="loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
 
     <!-- ============================================================ -->
     <!-- 1. 홈 뷰 -->
@@ -1047,11 +1052,11 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         <h1 class="welcome-text" id="welcome-message" style="display:none;"></h1>
         <div class="main-grid">
             <aside class="home-rail">
-                <div class="top-time">
+                <div class="top-time" data-sk>
                     <div class="clock-date" id="dateText">동기화 중...</div>
                     <div class="clock-time" id="timeText">00:00:00</div>
                 </div>
-                <div class="top-weather">
+                <div class="top-weather" data-sk>
                     <div class="top-weather-main">
                         <span class="weather-status" id="weatherStatus">
                                 <span style="font-size:1rem;" id="weatherIcon" class="emoji-font">⏳</span> 위치 확인 중...
@@ -1060,24 +1065,24 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                     </div>
                     <div id="weatherDetails" class="weather-details-text"></div>
                 </div>
-                <div class="dday-badge" id="ddayText" style="cursor:pointer;" onclick="openSchoolScheduleBottomSheet();" title="눌러서 나이스 학교 학사일정 보기">확인 중...</div>
+                <div class="dday-badge" id="ddayText" data-sk style="cursor:pointer;" onclick="openSchoolScheduleBottomSheet();" title="눌러서 나이스 학교 학사일정 보기">확인 중...</div>
                 <div class="menu-card" id="shortcutMenuCard">
-                    <a href="#" onclick="goToU2MWithCredentials(); return false;" class="menu-item">
+                    <a href="#" onclick="goToU2MWithCredentials(); return false;" class="menu-item" data-sk>
                         <span class="menu-item-text"><img class="menu-icon" src="assets/u2m-icon.png" alt="">유투엠 바로가기</span>
                         <span class="arrow-icon">➔</span>
                     </a>
-                    <a href="#" onclick="handleMathflatClick(); return false;" class="menu-item">
+                    <a href="#" onclick="handleMathflatClick(); return false;" class="menu-item" data-sk>
                         <span class="menu-item-text"><img class="menu-icon" src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="">매쓰플랫 바로가기</span>
                         <span class="arrow-icon">➔</span>
                     </a>
                 </div>
             </aside>
             <div class="mf-card" id="mfCard">
-                <div class="mf-head">
+                <div class="mf-head" data-sk>
                     <h2><span class="mf-logo-wrap"><img class="mf-logo" src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="매쓰플랫" onerror="this.parentNode.textContent='📚'"></span>이번주 학습정보</h2>
                     <div class="mf-upd"><span id="mfUpdated"></span><button type="button" class="mf-refresh" id="mfRefresh" title="새로고침" onclick="mathflatRefresh(true)">↻</button></div>
                 </div>
-                <div id="mfBody"><div class="mf-msg">불러오는 중...</div></div>
+                <div id="mfBody" data-sk><div class="mf-msg" data-sk-pending role="status" aria-label="학습 정보를 불러오는 중">불러오는 중...</div></div>
             </div>
         </div>
 
@@ -1694,7 +1699,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const menuCard = document.getElementById('shortcutMenuCard');
         if (!menuCard) return;
         menuCard.innerHTML = `
-            <a href="./master.html" class="menu-item">
+            <a href="./master.html" class="menu-item" data-sk>
                 <span class="menu-item-text">🛠️ 마스터 관리자 페이지</span>
                 <span class="arrow-icon">➔</span>
             </a>
@@ -1770,6 +1775,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     }
 
     function hideLoading() {
+            finishPageSkeleton();
         const overlay = document.getElementById('loadingOverlay');
         if (overlay) overlay.classList.add('hidden');
     }

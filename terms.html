@@ -3,9 +3,20 @@
 <style>
 :root{color-scheme:light;--ink:#182230;--muted:#667085;--line:#e5eaf1;--blue:#2563eb;--bg:#f7f9fc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family: var(--font-body);line-height:1.75}.wrap{max-width:860px;margin:0 auto;padding:28px 18px 64px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.brand{font-weight:700;letter-spacing:-.3px}.nav a{color:var(--blue);text-decoration:none;font-size:14px;margin-left:12px}.hero{padding:30px 26px;background:#fff;border:1px solid var(--line);border-radius:22px;margin-bottom:16px}.eyebrow{color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.08em}.hero h1{font-size:30px;letter-spacing:-1px;margin:5px 0}.meta{color:var(--muted);font-size:13px}.paper{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px 26px}.paper h2{font-size:18px;margin:28px 0 8px;letter-spacing:-.3px}.paper h2:first-child{margin-top:0}.paper p,.paper li{font-size:14px;color:#344054}.paper ul{padding-left:21px}.note{background:#f2f6ff;border-radius:12px;padding:14px 16px;color:#344054;font-size:13px}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}@media(max-width:560px){.hero{padding:24px 20px}.paper{padding:22px 18px}.hero h1{font-size:26px}}
 </style>    <link rel="stylesheet" href="css/typography.css">
+<link rel="stylesheet" href="css/skeleton.css">
+<script>
+    document.documentElement.classList.add('sk-loading');
+    function finishPageSkeleton() {
+        document.documentElement.classList.remove('sk-loading');
+        const overlay = document.querySelector('[data-sk-overlay]');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    document.addEventListener('DOMContentLoaded', finishPageSkeleton, { once: true });
+    window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
+</script>
 </head><body><main class="wrap"><header class="top"><div class="brand">K&amp;P 수학입시학원 <span style="color:#98a2b3">with</span> KST</div><nav class="nav"><a href="./privacy.html">개인정보 처리방침</a><a href="./login.html">로그인</a></nav></header>
-<section class="hero"><div class="eyebrow">SERVICE POLICY</div><h1>이용약관</h1><div class="meta">시행일: 2026년 12월 1일 · 적용 서비스: K&amp;P with KST 웹사이트 및 KST Android 앱</div></section>
-<article class="paper">
+<section class="hero" data-sk><div class="eyebrow">SERVICE POLICY</div><h1>이용약관</h1><div class="meta">시행일: 2026년 12월 1일 · 적용 서비스: K&amp;P with KST 웹사이트 및 KST Android 앱</div></section>
+<article class="paper" data-sk>
 <h2>제1조 (목적)</h2><p>이 약관은 K&amp;P 수학입시학원과 KST(이하 “공동운영자”)가 공동으로 운영하는 K&amp;P with KST 웹사이트 및 Android 앱(이하 “서비스”)의 이용 조건, 절차 및 공동운영자와 이용자의 권리·의무를 정하는 것을 목적으로 합니다.</p>
 <h2>제2조 (용어의 정의)</h2><ul><li>“이용자”란 본 약관에 따라 서비스를 이용하는 학생, 보호자, 교사 및 관리자 등을 말합니다.</li><li>“학생 계정”이란 학생이 등록한 유투엠 아이디 등을 바탕으로 서비스 이용을 위해 생성되는 계정을 말합니다.</li><li>“콘텐츠”란 서비스에서 제공하거나 이용자가 작성·등록하는 글, 메시지, 제안, 학습·출석 관련 기록 등을 말합니다.</li></ul>
 <h2>제3조 (약관의 게시와 변경)</h2><p>공동운영자는 서비스 화면에 약관을 게시합니다. 관련 법령을 위반하지 않는 범위에서 약관을 변경할 수 있으며, 변경 시 적용일과 주요 변경 내용을 서비스 내 공지 또는 화면 게시를 통해 알립니다. 이용자에게 불리하거나 중요한 변경은 합리적인 사전 고지 기간을 두고 안내합니다.</p>
