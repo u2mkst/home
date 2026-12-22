@@ -900,7 +900,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         }
         #policyConsentDialog::backdrop { background: rgb(15 23 42 / 50%); }
         body:has(#loadingOverlay:not(.hidden)):not(:has(#policyConsentDialog[open]))
-            > :not(#view-home, #loadingOverlay, #kstMaintenanceGate) { visibility: hidden; }
+            > :not(#view-home, .bottom-nav-bar, #loadingOverlay, #kstMaintenanceGate) { visibility: hidden; }
         body:has(#policyConsentDialog[open]) { overflow: hidden; }
         body:has(#policyConsentDialog[open]) #loadingOverlay { visibility: hidden; }
         #policyConsentDialog h2 { margin: 0 0 4px; font-size: 20px; font-weight: 750; line-height: 1.3; }
@@ -1008,6 +1008,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     document.documentElement.classList.add('sk-loading');
     function finishPageSkeleton() {
         document.documentElement.classList.remove('sk-loading');
+        const nav = document.querySelector('.bottom-nav-bar');
+        if (nav) nav.inert = false;
         const overlay = document.querySelector('[data-sk-overlay]');
         if (overlay) overlay.classList.add('hidden');
     }
@@ -1367,6 +1369,9 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             <span class="tab-label">로그아웃</span>
         </button>
     </nav>
+    <script>
+        document.querySelector('.bottom-nav-bar').inert = document.documentElement.classList.contains('sk-loading');
+    </script>
 
     <!-- ============================================================ -->
     <!-- 오버레이 / 모달 / 바텀시트 모음 (전역) -->
