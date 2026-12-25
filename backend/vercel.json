@@ -1,4 +1,5 @@
 {
+  "regions": ["icn1"],
   "functions": {
     "api/*Route*.js": { "maxDuration": 60, "includeFiles": "node_modules/@sparticuz/chromium/bin/**" },
     "api/lotto.js": { "maxDuration": 45 },
