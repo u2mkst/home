@@ -792,7 +792,11 @@
         /* 어두운 버튼 위에서 아이콘이 묻히지 않게 밝은 받침을 깐다 */
         :root[data-theme="dark"] .home-rail .menu-icon { background: #fff; border-radius: 6px; padding: 2px; box-sizing: border-box; }
         :root[data-theme="dark"] .home-rail .menu-item { box-shadow: none; }
-        #view-home .main-grid { gap: 32px; align-items: start; }
+        #view-home .main-grid { gap: 32px; align-items: start; margin-inline:auto; }
+        @media (min-width:768px) {
+            #view-home.mf-layout-on .main-grid { align-content:safe center; align-items:center; }
+            #view-home.mf-layout-on .main-grid > .home-rail { align-self:center; }
+        }
         @media (min-width: 768px) { #view-home.mf-layout-on .main-grid { grid-template-columns: 280px 1fr; } }
         .home-rail { background: var(--rail-bg); border-radius: var(--radius-xl); padding: 34px 28px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
         #view-home.mf-layout-on .home-rail { min-height: 520px; }
