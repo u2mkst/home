@@ -29,32 +29,11 @@
     <!-- Mona12 폰트 라이브러리 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MonadABXY/mona-font/web/mona.css">
 
-    <!-- 프리미엄 폰트 시스템 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
-    
     <style>
-        @import url("https://cdn.jsdelivr.net/gh/MonadABXY/mona-font/web/mona.css");
-        @import url('https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,200..900;1,200..900&display=swap');
-
-        @font-face {
-            font-family: 'FlightSans';
-            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2410-1@1.0/FlightSans-Bold.woff2') format('woff2');
-            font-weight: 700;
-            font-display: swap;
-        }
-        @font-face {
-            font-family: 'Paperlogy';
-            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');
-            font-weight: 500; font-display: swap;
-        }
-
         :root {
             --font-emoji: 'Mona12', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif;
-            --font-title: 'FlightSans', 'Plus Jakarta Sans', var(--font-emoji), -apple-system, sans-serif;
-            --font-body: 'Pretendard', var(--font-emoji), -apple-system, sans-serif;
+
+
 
             --primary: #004bbf;
             --primary-hover: #003a94;
@@ -68,13 +47,25 @@
             --text-main: #191F28;
             --text-muted: #8B95A1;
             --input-bg: #F7F8FA;
+            /* index.html의 --radius-xl(28px)/--radius-md(16px)와 같은 값 — 로그인 카드와
+               홈 화면 카드의 둥근 정도가 똑같이 보이도록 맞춘다. */
             --radius-lg: 28px;
             --radius-md: 16px;
 
+            /* 글자 크기 기준 — index.html의 --fs-* 와 완전히 같은 값(10단계만 씀) */
+            --fs-2xs: 0.68rem;
+            --fs-xs: 0.76rem;
+            --fs-sm: 0.85rem;
+            --fs-base: 0.9rem;
+            --fs-md: 0.95rem;
+            --fs-lg: 1.05rem;
+            --fs-xl: 1.25rem;
+            --fs-2xl: 1.6rem;
+
             /* 🎨 토스 스타일 플랫 디자인 토큰 */
-            --lg-surface: #FFFFFF;
-            --lg-surface-strong: #FFFFFF;
-            --lg-surface-sheet: #FFFFFF;
+            --lg-surface: #fff;
+            --lg-surface-strong: #fff;
+            --lg-surface-sheet: #fff;
             --lg-border: #E5E8EB;
             --lg-border-sheet: #E5E8EB;
             --lg-highlight: rgba(255, 255, 255, 0.9);
@@ -93,13 +84,13 @@
 
         body {
             font-family: var(--font-body);
-            background: #FFFFFF;
+            background: #fff;
             margin: 0; padding: 24px 16px; color: var(--text-main);
             min-height: 100vh;
             display: flex; justify-content: center; align-items: center;
         }
 
-        .mona12, .emoji-icon {
+        .mona12 {
             font-family: 'Mona12', sans-serif !important;
             font-style: normal;
         }
@@ -116,20 +107,82 @@
             justify-content: center;
         }
 
+        /* 최근 시험 순위가 있을 때만 왼쪽 패널을 표시한다.
+           로그인 카드는 패널이 보일 때 남은 공간 중앙에 놓고, 좁은 화면에서는 패널을 숨긴다. */
+        :root { --dash-w: clamp(320px, 30vw, 420px); }
+        .login-dashboard { display: none; }
+        @keyframes dashPop { 0% { transform: translateX(-105%); } 100% { transform: translateX(0); } }
+        @media (min-width: 900px) {
+            body.has-exam-ranking { padding-left: calc(var(--dash-w) + 16px); }
+            /* 스프링 효과로 살짝 넘쳐도 빈틈이 안 보이게 40px 바깥으로 더 뻗어 있다. */
+            body.has-exam-ranking .login-dashboard {
+                position: fixed; top: 0; bottom: 0; left: -40px; z-index: 50; display: flex; flex-direction: column;
+                width: calc(var(--dash-w) + 40px); padding: 28px 24px 20px 64px;
+                background: #fff; border-right: 1.5px solid var(--lg-border); box-shadow: 6px 0 24px rgba(15, 23, 42, 0.06);
+                animation: dashPop 0.65s var(--spring) 0.2s both;
+            }
+        }
+        .dash-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .dash-head { padding-bottom: 14px; }
+        .dash-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-title); font-size: var(--fs-xl); font-weight: 700; color: var(--text-main); letter-spacing: -0.3px; }
+        .dash-badge { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 12px; background: rgba(0, 75, 191, 0.09); color: var(--primary); }
+        .dash-badge svg { width: 20px; height: 20px; }
+        .dash-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+        .dash-tabs { display: flex; gap: 8px; margin: 0 0 16px; }
+        .dash-tab, .dash-tab:hover, .dash-tab:active {
+            display: inline-block; width: auto; flex: 0 0 auto; transform: none; box-shadow: none;
+            padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--lg-border);
+            background: #fff; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 700;
+        }
+        .dash-tab.active, .dash-tab.active:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .dash-exam { padding-top: 12px; border-top: 1.5px solid var(--lg-border); }
+        .dash-exam-name {
+            display: grid; gap: 3px; font-size: var(--fs-sm); font-weight: 700;
+            color: var(--text-main); line-height: 1.4; overflow-wrap: anywhere;
+        }
+        .dash-rank { position: relative; flex: 1 1 auto; min-height: 0; list-style: none; margin: 12px 0 0; padding: 0 0 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 6px; }
+        /* 목록이 패널보다 길어 아래에 더 있을 때만 아래쪽이 서서히 사라져, 스크롤할 수 있다는 걸 알려 준다. */
+        .dash-rank-limit { margin: auto 6px 0; padding-top: 5px; flex: none; font-size: 10px; color: var(--text-muted); text-align: center; }
+        .dash-rank.more-below { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); }
+        .dash-rank li {
+            flex: 0 0 auto; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto;
+            align-items: center; gap: 7px; margin-inline: 6px; padding: 7px 9px;
+            border-radius: var(--radius-md); background: var(--input-bg); font-variant-numeric: tabular-nums;
+        }
+        .dash-rank li.r1 { background: linear-gradient(135deg, rgba(255, 196, 0, 0.20), rgba(255, 196, 0, 0.07)); box-shadow: inset 0 0 0 1.5px rgba(230, 168, 0, 0.35); }
+        .dash-rank li.r2 { background: linear-gradient(135deg, rgba(148, 163, 184, 0.24), rgba(148, 163, 184, 0.08)); }
+        .dash-rank li.r3 { background: linear-gradient(135deg, rgba(205, 127, 50, 0.20), rgba(205, 127, 50, 0.07)); }
+        .dash-rank .rk { text-align: center; font-weight: 700; font-size: var(--fs-md); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .dash-rank li.r1 .rk { font-size: 1.25em; }
+        .dash-rank .rk.tie { opacity: 0.45; font-weight: 700; } /* 바로 위 줄과 같은 순위(공동) */
+        .dash-rank .nick { min-width: 0; font-weight: 600; font-size: var(--fs-md); color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dash-rank li.r1 .nick { font-weight: 700; }
+        .dash-rank .stat { min-width: 0; max-width: 138px; text-align: right; line-height: 1.25; }
+        .dash-rank .rt { display: block; font-weight: 700; font-size: var(--fs-sm); color: var(--primary); }
+        .dash-rank .rt small { margin-left: 1px; font-size: 0.68em; font-weight: 700; opacity: 0.8; }
+        .dash-rank .rank-meta {
+            display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            font-size: 10px; font-weight: 600; color: var(--text-muted);
+        }
+        .dash-exam-meta { margin-top: 4px; font-size: var(--fs-xs); font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        @media (prefers-reduced-motion: reduce) {
+            .login-dashboard { animation: none; }
+        }
+
         @media (min-width: 700px) {
             .container { max-width: 460px; }
             .auth-shell { padding: 40px 44px 48px; }
             .header-zone .logo-wrapper { max-width: 210px; height: 42px; }
-            h2 { font-size: 1.6rem; margin-bottom: 28px; }
-            input, select, button { font-size: 1rem; padding: 16px 18px; }
+            h2 { margin-bottom: 28px; }
+            input, select, button { font-size: var(--fs-lg); padding: 16px 18px; }
         }
 
         /* 🔗 네이버 로그인 카드처럼 배경은 페이지와 같은 흰색, 테두리 하나로만
            경계를 표시하고 그림자는 거의 없앤다. */
         .auth-shell {
-            background: #FFFFFF;
+            background: #fff;
             padding: 40px 32px 36px;
-            border-radius: 24px;
+            border-radius: var(--radius-lg);
             border: 1.5px solid var(--lg-border);
             box-shadow: none;
             animation: cardFadeIn 0.5s var(--spring);
@@ -157,12 +210,41 @@
             object-fit: cover; object-position: center 48%;
         }
 
+        /* 🎉 학원 소식 카드: 선생님이 방송 탭에서 올린 축하·소식을 로그인 카드 위에 한 장씩 보여 준다. 소식이 없으면 통째로 숨는다. */
+        .daily-study.has-news { justify-content:flex-start; padding-top:clamp(34px,6vh,68px); }
+        .daily-study.has-news blockquote, .daily-study.has-news cite, .daily-study.has-news .construction { display:none; }
+        .daily-news { display:none; position:relative; z-index:1; width:100%; max-width:440px; margin:auto 0; animation:newsPop .55s var(--spring); }
+        .daily-study.has-news .daily-news { display:flex; flex-direction:column; }
+        .daily-news-label { color:var(--primary); font:700 12px var(--font-title); letter-spacing:.08em; margin-bottom:14px; }
+        .daily-news-text { color:#123563; font:700 clamp(23px,2.8vw,32px)/1.48 var(--font-title); letter-spacing:-.8px; word-break:keep-all; overflow-wrap:anywhere; }
+        .daily-news-art { width:min(62%,260px); height:190px; margin:30px auto 0; display:grid; place-items:center; }
+        .daily-news-art svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 10px 18px rgba(38,91,160,.12)); }
+        .daily-news-dots { display:flex; justify-content:center; gap:7px; margin-top:20px; }
+        .daily-news-dots:empty { display:none; }
+        .daily-news-dot { width:6px; height:6px; border-radius:99px; background:#9db9e5; transition:width .2s, background-color .2s; }
+        .daily-news-dot.on { width:18px; background:var(--primary); }
+        @keyframes newsPop { 0% { opacity:0; transform:translateY(10px) scale(.98); } 100% { opacity:1; transform:none; } }
+        @media(max-width:760px) {
+            .daily-study.has-news { padding:26px 8% 30px; min-height:260px; }
+            .daily-study.has-news .daily-news { margin:0; }
+            .daily-study.has-news .daily-news-text { font-size:21px; }
+            .daily-study.has-news .daily-news-art { width:clamp(90px,26vw,130px); height:84px; margin:12px auto 0; }
+        }
+        @media(prefers-reduced-motion:reduce) { .daily-news { animation:none; } }
+
         /* index.html 하단 브랜드 표기와 동일하게 맞춘다 */
         .page-footer { margin-top: 28px; text-align: center; }
-        .footer-brand { font-family: 'Paperlogy', sans-serif; font-size: 0.78rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.3px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 5px; }
-        .footer-brand span { font-family: 'FlightSans', 'Paperlogy', sans-serif; font-weight: 700; }
+        .footer-brand { font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 700; color: var(--text-main); letter-spacing: -0.3px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .footer-brand span { font-family: var(--font-body); font-weight: 700; }
         .footer-brand img { height: 12px; width: auto; vertical-align: middle; }
-        .footer-copyright { font-family: 'FlightSans', sans-serif; font-size: 0.62rem; color: var(--text-muted); letter-spacing: 0.5px; }
+        .footer-copyright { font-family: var(--font-body); font-size: var(--fs-2xs); color: var(--text-muted); letter-spacing: 0.5px; }
+        /* 정책 전문은 로그인 화면에서 노출하지 않고, 가입 마지막 단계에서만 안내한다. */
+        .policy-summary { padding: 14px 16px; border: 1px solid var(--lg-border); border-radius: var(--radius-md); background: #FAFBFC; }
+        .policy-summary p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.55; }
+        .policy-summary-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
+        .policy-summary-links a { color: var(--primary); font-size: var(--fs-sm); font-weight: 700; text-decoration: none; }
+        .policy-summary-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .agree-text { line-height: 1.45; }
 
         @keyframes cardFadeIn {
             from { opacity: 0; transform: translateY(20px) scale(0.97); }
@@ -172,34 +254,34 @@
         h2 { 
             font-family: var(--font-title);
             margin-top: 0; color: var(--text-main); 
-            font-size: 1.45rem; font-weight: 700; 
+            font-size: var(--fs-2xl); font-weight: 700;
             margin-bottom: 24px; text-align: center; letter-spacing: -0.3px;
         }
 
         /* 네이버 회원가입처럼 한 화면에 한 항목씩 — 진행 상황은 얇은 바 하나로 표시 */
         .step-progress-label {
-            text-align: right; font-size: 0.76rem; font-weight: 700;
+            text-align: right; font-size: var(--fs-xs); font-weight: 700;
             color: var(--text-muted); margin-bottom: 8px;
         }
 
         .step-progress-bar {
             width: 100%; height: 4px; background: var(--lg-border);
-            border-radius: 99px; overflow: hidden; margin-bottom: 24px;
+            border-radius: 999px; overflow: hidden; margin-bottom: 24px;
         }
 
         .step-progress-fill {
-            height: 100%; background: var(--primary); border-radius: 99px;
+            height: 100%; background: var(--primary); border-radius: 999px;
             transition: width 0.35s var(--ease-smooth);
         }
 
         .form-group { display: flex; flex-direction: column; margin-bottom: 22px; }
         .form-row { display: flex; gap: 10px; }
 
-        label { display: block; font-weight: 700; font-size: 0.83rem; color: #334155; margin-bottom: 6px; padding-left: 2px; }
+        label { display: block; font-weight: 700; font-size: var(--fs-sm); color: #334155; margin-bottom: 6px; padding-left: 2px; }
 
         .btn-sub-action {
             background: rgba(0, 75, 191, 0.1); color: var(--primary); border: none;
-            padding: 4px 10px; border-radius: 8px; font-size: 0.73rem; font-weight: 700;
+            padding: 4px 10px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700;
             cursor: pointer; transition: all 0.2s ease; width: auto; box-shadow: none;
             font-family: var(--font-body);
         }
@@ -212,7 +294,7 @@
         input, select {
             width: 100%; padding: 14px 2px;
             border: none; border-bottom: 1.5px solid var(--lg-border); border-radius: 0;
-            font-size: 0.95rem; font-family: var(--font-body);
+            font-size: var(--fs-md); font-family: var(--font-body);
             background-color: transparent; color: var(--text-main);
             transition: all 0.3s var(--ease-smooth);
         }
@@ -237,7 +319,7 @@
             transform: translateY(-50%);
             color: #94a3b8;
             cursor: pointer;
-            font-size: 1.1rem;
+            font-size: var(--fs-lg);
             padding: 5px;
             transition: color 0.2s ease;
             user-select: none;
@@ -255,34 +337,27 @@
             animation: lgPopIn 0.3s var(--spring);
         }
         .autocomplete-item {
-            padding: 12px 16px; cursor: pointer; font-size: 0.88rem;
+            padding: 12px 16px; cursor: pointer; font-size: var(--fs-base);
             color: var(--text-main); border-bottom: 1px solid #f1f5f9;
             display: flex; justify-content: space-between; align-items: center;
         }
         .autocomplete-item:last-child { border-bottom: none; }
         .autocomplete-item:hover { background: rgba(0, 75, 191, 0.06); color: var(--primary); font-weight: 600; }
-        .autocomplete-item .school-region { font-size: 0.76rem; color: var(--text-muted); }
+        .autocomplete-item .school-region { font-size: var(--fs-xs); color: var(--text-muted); }
 
-        .info-text { font-size: 0.76rem; color: var(--text-muted); margin-top: 5px; padding-left: 2px; line-height: 1.35; }
+        .info-text { font-size: var(--fs-xs); color: var(--text-muted); margin-top: 5px; padding-left: 2px; line-height: 1.35; }
 
         .agree-container { display: flex; align-items: center; margin: 6px 0 12px 0; padding-left: 2px; cursor: pointer; user-select: none; }
         .agree-container input[type="checkbox"] { width: 18px; height: 18px; margin-right: 10px; cursor: pointer; accent-color: var(--primary); }
-        .agree-text { font-size: 0.85rem; color: #334155; font-weight: 600; }
+        .agree-text { font-size: var(--fs-sm); color: #334155; font-weight: 600; }
         
-        .policy-text-box {
-            width: 100%; height: 140px; padding: 12px;
-            border: 1px solid rgba(0, 0, 0, 0.08); border-radius: var(--radius-md);
-            background-color: rgba(255, 255, 255, 0.85); font-size: 0.76rem; line-height: 1.45;
-            color: #475569; resize: none; margin-bottom: 12px; font-family: var(--font-body); outline: none;
-        }
-
         .btn-group { display: flex; gap: 10px; margin-top: 10px; }
 
         button {
-            font-family: var(--font-title); display: block;
+            font-family: var(--font-body); display: block;
             background: var(--primary); color: #ffffff; border: none;
             padding: 14px 20px; border-radius: var(--radius-md);
-            cursor: pointer; font-weight: 700; font-size: 0.98rem; width: 100%;
+            cursor: pointer; font-weight: 700; font-size: var(--fs-md); width: 100%;
             box-shadow: 0 4px 12px rgba(0, 75, 191, 0.25);
             transition: transform 0.35s var(--spring), box-shadow 0.3s var(--ease-smooth), background 0.3s ease;
         }
@@ -292,7 +367,7 @@
         button.btn-prev { background: var(--lg-surface); color: #475569; box-shadow: var(--lg-shadow); border: 1px solid var(--lg-border); width: 35%; backdrop-filter: var(--lg-blur); }
         button.btn-prev:hover { background: rgba(255,255,255,0.7); box-shadow: var(--lg-shadow); }
 
-        .switch-mode { text-align: center; margin-top: 18px; font-size: 0.85rem; color: var(--text-muted); }
+        .switch-mode { font-weight:500; text-align: center; margin-top: 18px; font-size: var(--fs-sm); color: var(--text-muted); }
         .switch-link { color: var(--primary); text-decoration: none; font-weight: 700; margin-left: 4px; cursor: pointer; }
         .switch-link:hover { text-decoration: underline; }
 
@@ -301,7 +376,7 @@
         .quick-link-card {
             margin-top: 20px;
             display: flex; align-items: stretch;
-            background: #FFFFFF;
+            background: #fff;
             border: 1.5px solid var(--lg-border); border-radius: var(--radius-md);
             overflow: hidden;
         }
@@ -322,7 +397,7 @@
         }
         .quick-link-icon img { width: 100%; height: 100%; object-fit: contain; }
 
-        .quick-link-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); font-family: var(--font-title); }
+        .quick-link-label { font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted); font-family: var(--font-title); }
 
         .quick-link-divider { width: 1.5px; background: var(--lg-border); margin: 11px 0; }
 
@@ -345,8 +420,8 @@
             transform: translateX(-50%) translateY(0) scale(1);
         }
 
-        .toast-icon { font-size: 1.25rem; line-height: 1; }
-        .toast-text { font-size: 0.88rem; font-weight: 600; white-space: pre-line; text-align: left; line-height: 1.4; }
+        .toast-icon { font-size: var(--fs-xl); line-height: 1; }
+        .toast-text { font-size: var(--fs-base); font-weight: 600; white-space: pre-line; text-align: left; line-height: 1.4; }
 
         .hidden { display: none !important; }
 
@@ -359,40 +434,219 @@
         }
         .kst-loading-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
         .kst-loading-overlay img { height: 110px; width: auto; margin-bottom: 24px; }
-        .kst-loading-bar { width: 180px; height: 4px; background: rgba(0, 75, 191, 0.15); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+        .kst-loading-bar { width: 180px; height: 4px; background: rgba(0, 75, 191, 0.15); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
         .kst-loading-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #004bbf, #8FB8FA); animation: kstLoadingProgress 1.4s infinite ease-in-out; transform-origin: left; }
         @keyframes kstLoadingProgress { 0% { transform: scaleX(0); } 50% { transform: scaleX(0.7); } 100% { transform: scaleX(1); opacity: 0; } }
-        .kst-loading-subtext { font-family: 'Paperlogy', -apple-system, sans-serif; font-size: 0.85rem; color: #86868b; font-weight: 600; }
+        .kst-loading-subtext { font-family: var(--font-body); font-size: var(--fs-sm); color: #86868b; font-weight: 600; }
+        .login-frame { display:contents }
+        .daily-study, .has-exam-ranking .daily-study { display:none }
+        body.login-view {
+            background:#f2f4f6; padding:28px 3%; color:#15233d;
+            font:400 14px var(--font-body); letter-spacing:-.35px;
+        }
+        .login-view .login-frame {
+            display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(980px,100%);
+            min-height:605px; background:white; border-radius:28px; padding:12px;
+            box-shadow:0 8px 32px #1835570c;
+        }
+        .login-view .tablet-shell { align-items:center; padding:16px 11% }
+        .login-view .container { max-width:350px }
+        .login-view .auth-shell { padding:0; border:0; animation:none }
+        .login-view #logoZone { margin:0 auto 18px }
+        .login-view:not(.has-exam-ranking) #logoZone { display:none }
+        .login-view .logo-wrapper { width:180px; height:42px; overflow:hidden; display:grid; place-content:center }
+        .login-view .logo-img { display:block; width:244px; height:auto }
+        #loginCard h1 { text-align:center; font:700 30px var(--font-title); margin:0 0 34px; letter-spacing:-1px }
+        #loginCard .form-group { margin:0 0 18px }
+        #loginCard label { font:600 13px var(--font-body); margin:0 0 8px }
+        #loginCard input { border:1px solid #d8e0ed; border-radius:12px; background:#fafbfd; height:50px; padding:0 15px; font:500 16px var(--font-body) }
+        #loginCard input:focus { border-color:var(--primary) }
+        #loginCard #loginPassword { padding-right:48px }
+        #loginSubmitBtn { height:51px; border-radius:12px; margin:6px 0 0; font:700 16px var(--font-body); background:var(--primary); box-shadow:none }
+        #loginSubmitBtn:hover { background:var(--primary-hover) }
+        #loginSwitchMode { font-size:13px; margin-top:20px }
+        .login-view .quick-link-card { margin-top:22px; padding-top:15px; border:0; border-top:1px solid #e6ebf3; border-radius:0 }
+        .login-view .quick-link-icon { display:none }
+        .login-view .quick-link-label { color:#43536b; font:600 14px var(--font-body) }
+        .login-view .quick-link-item::after { content:"↗"; color:var(--primary) }
+        .login-view .quick-link-item { border-radius:9px }
+        .login-view .page-footer { margin-top:16px }
+        @media(min-width:761px) {
+            .login-view .login-frame { min-height:630px }
+            .login-view .daily-study .long { font-size:clamp(20px,2.25vw,25px) }
+        }
+        .login-view:not(.has-exam-ranking) .daily-study {
+            position:relative; display:flex; flex-direction:column; justify-content:center;
+            padding:40px 10% 142px; border-radius:15px; overflow:hidden;
+            background:linear-gradient(155deg,#f7faff,var(--wash,#e4efff));
+        }
+        .daily-study::before {
+            content:""; position:absolute; inset:0; pointer-events:none;
+            background:linear-gradient(#004bbf12 1px,transparent 1px),linear-gradient(90deg,#004bbf12 1px,transparent 1px);
+            background-size:24px 24px; mask-image:radial-gradient(ellipse 95% 46% at 85% 100%,black,transparent);
+        }
+        .daily-study .header-zone { align-self:flex-start; margin:0 0 36px; mix-blend-mode:multiply }
+        .daily-study blockquote {
+            font-family:var(--font-title); font-weight:600;
+            margin:0; font-size:clamp(24px,3.15vw,35px); letter-spacing:-1px; line-height:1.5;
+            color:#123563; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere;
+        }
+        .daily-study .long { font-size:clamp(21px,2.25vw,26px) }
+        .daily-study cite { font:500 13px/1.5 var(--font-body); color:#546986; margin-top:17px }
+        .construction { position:absolute; right:5%; bottom:2%; width:40%; max-width:178px; pointer-events:none }
+        .login-view.has-exam-ranking .login-dashboard {
+            display:flex; flex-direction:column; position:relative; inset:auto; z-index:auto;
+            width:100%; min-width:0; height:100%; min-height:581px; padding:24px 7% 14px;
+            background:#f5f8fc; border:0; border-radius:15px; box-shadow:none; animation:none;
+        }
+        .login-view .dash-head { padding-bottom:10px }
+        .login-view .dash-title { font-size:18px }
+        .login-view .dash-badge { display:none }
+        .login-view .dash-tabs { margin-bottom:10px }
+        .login-view .dash-rank { gap:3px; padding:0; flex-basis:0; height:0 }
+        .login-view .dash-rank li { padding:3px 8px; min-height:36px; border-radius:8px }
+        .login-view .dash-rank .nick { font-size:13px }
+        .login-view .dash-rank .rank-meta { font-size:10px }
+        @media(max-width:760px) {
+            body.login-view { padding:14px 3% }
+            .login-view .login-frame { grid-template-columns:minmax(0,1fr); max-width:460px; min-height:0 }
+            .login-view .tablet-shell { padding:32px 7% 26px }
+            .login-view.has-exam-ranking .tablet-shell { grid-row:1 }
+            .login-view:not(.has-exam-ranking) .daily-study { padding:24px 8% 64px }
+            .daily-study .header-zone { margin-bottom:16px }
+            .daily-study blockquote { font-size:22px }
+            .daily-study .long { font-size:18px }
+            .construction { width:82px; bottom:4px }
+            .login-view.has-exam-ranking .login-dashboard { height:590px; padding:20px 5% }
+        }
+        body.register-view { padding:28px 3%; background:#f2f4f6; color:#15233d; font:400 14px var(--font-body); letter-spacing:-.35px }
+        .signup-map, .register-view .login-dashboard, .register-view #logoZone { display:none }
+        .register-view .login-frame { width:min(980px,100%); display:grid; grid-template-columns:42% 58%; padding:12px; min-height:630px; background:white; border-radius:28px; box-shadow:0 8px 32px #1835570c }
+        .register-view .signup-map { display:flex; flex-direction:column; justify-content:center; position:relative; background:#eef5ff; border-radius:16px; padding:10% 12%; overflow:hidden }
+        .signup-map::after { content:""; position:absolute; inset:0; background:linear-gradient(#004bbf12 1px,transparent 1px),linear-gradient(90deg,#004bbf12 1px,transparent 1px); background-size:24px 24px; mask-image:radial-gradient(ellipse 95% 46% at 85% 100%,black,transparent); pointer-events:none }
+        .signup-map .header-zone { align-self:flex-start; margin:0; mix-blend-mode:multiply }
+        .signup-map .logo-wrapper { width:180px; height:42px; display:grid; place-content:center }
+        .signup-map .logo-img { width:244px; height:auto }
+        .signup-map h1 { font:700 28px/1.3 var(--font-title); margin:34px 0 8px }
+        .signup-group { font-weight:600; display:flex; align-items:center; gap:16px; margin-top:26px; color:#61728d; font-size:16px }
+        .signup-group b { font-weight:600; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:white; font-size:14px }
+        .signup-group small { font-weight:400; display:block; font-size:12px; margin-top:6px; color:#667997 }
+        .signup-group[aria-current], .signup-group.done { color:var(--primary) }
+        .signup-group[aria-current] b, .signup-group.done b { background:var(--primary); color:white }
+        .register-view .tablet-shell { min-width:0; align-items:center; padding:32px 10% }
+        .register-view .container { max-width:375px }
+        .register-view .auth-shell { padding:0; border:0; animation:none }
+        .signup-line { font-weight:600; display:flex; justify-content:space-between; align-items:center; color:var(--primary); font-size:13px; margin-bottom:11px }
+        #stepProgressLabel { margin:0; font:600 12px var(--font-body); color:inherit; letter-spacing:1px }
+        #stepProgressBar { height:5px; background:#eaf0fa; margin:0 0 26px }
+        #signupQuestion { font:700 26px/1.4 var(--font-title); color:#15233d; text-align:left; margin:0 0 24px; letter-spacing:-1px; text-wrap:balance; word-break:keep-all }
+        #registerForm label { font:600 13px var(--font-body); margin:0 0 9px; padding:0 }
+        #registerForm input:not([type=checkbox]), #registerForm select { min-width:0; height:50px; padding:0 14px; font:500 16px var(--font-body); background:#fafbfd; border:1px solid #d8e0ed; border-radius:12px }
+        #registerForm .input-pw-wrapper input { padding-right:46px }
+        #registerForm [aria-invalid] { outline:2px solid #c64549; outline-offset:1px }
+        #signupError { color:#b42332; line-height:1.55; font-size:13px; margin:0 0 14px; word-break:keep-all }
+        #signupError:empty { display:none }
+        #registerForm button:not(.btn-sub-action) { height:51px; padding:0 8px; border-radius:12px; font:700 16px var(--font-body); box-shadow:none }
+        #registerForm button:not(.btn-sub-action):not(.btn-prev) { background:var(--primary) }
+        #registerForm .btn-prev { background:#eff3fa; border:none; color:#456 }
+        #registerForm .form-group { margin-bottom:24px }
+        #registerSwitchMode { font-size:13px; margin-top:24px }
+        @media(max-width:790px) {
+            body.register-view { padding:14px 3% }
+            .register-view .login-frame { grid-template-columns:minmax(0,1fr); max-width:460px; min-height:0 }
+            .register-view .signup-map { padding:22px 6% }
+            .signup-map h1,.signup-group small { display:none }
+            .signup-groups { display:flex; justify-content:space-between }
+            .signup-group { flex-direction:column; gap:6px; margin-top:16px; font-size:12px }
+            .signup-group b { width:27px; height:27px; font-size:12px }
+            .register-view .tablet-shell { padding:30px 6% }
+            #signupQuestion { font-size:22px }
+            #registerForm .form-row { flex-wrap:wrap }
+        }
     </style>
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
+    <!-- 인터넷이 끊겼을 때 흰 화면·공룡 대신 "다시 시도" 안내 화면(offline.html)을 보여 주는 서비스 워커 -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+        }
+    </script>
+    <link rel="stylesheet" href="css/typography.css">
+<link rel="stylesheet" href="css/skeleton.css">
+<script>
+    document.documentElement.classList.add('sk-loading');
+    function finishPageSkeleton() {
+        document.documentElement.classList.remove('sk-loading');
+        const overlay = document.querySelector('[data-sk-overlay]');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    setTimeout(finishPageSkeleton, 4000);
+    window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
+</script>
 </head>
-<body>
+<body class="login-view">
 
-    <div id="kstLoadingOverlay" class="kst-loading-overlay">
-        <img src="assets/logo-stacked.png" alt="KST - Kind Strong Teacher">
-        <div class="kst-loading-bar"><div class="kst-loading-fill"></div></div>
-        <div class="kst-loading-subtext">로그인 화면을 불러오는 중...</div>
-    </div>
+    <div id="kstLoadingOverlay" data-sk-overlay class="kst-loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
 
     <!-- 🔧 점검 안내 오버레이 — Firebase의 siteMaintenance 값으로 마스터 페이지에서 켜고 끔.
          항상 라이트모드로 고정 표시 (다크모드 CSS 변수 영향 안 받음). -->
-    <div id="kstMaintenanceGate" style="display:none; position:fixed; inset:0; z-index:2147483647; background:#F2F4F6; color:#191F28; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; align-items:center; justify-content:center; text-align:center; padding:24px; box-sizing:border-box;">
+    <div id="kstMaintenanceGate" style="display:none; position:fixed; inset:0; z-index:2147483647; background:#F2F4F6; color:#191F28; font-family:var(--font-body); align-items:center; justify-content:center; text-align:center; padding:24px; box-sizing:border-box;">
         <div>
-            <div style="font-size:48px; margin-bottom:16px;">🔧</div>
-            <div style="font-size:20px; font-weight:700; margin-bottom:8px;">잠시 점검 중입니다</div>
-            <div style="font-size:14px; color:#8B95A1; margin-bottom:20px;">잠시 후 다시 이용해주세요.</div>
+            <div style="font-size:3.5rem; margin-bottom:16px;">🔧</div>
+            <div style="font-size:1.5rem; font-weight:700; margin-bottom:8px;">잠시 점검 중입니다</div>
+            <div style="font-size:1rem; color:#8B95A1; margin-bottom:20px;">잠시 후 다시 이용해주세요.</div>
             <div style="width:min(340px,86vw); margin:0 auto; text-align:left;">
-                <a href="https://swgwanggyo.u2math.co.kr/Login/Index" target="_blank" rel="noopener" style="display:flex; justify-content:space-between; align-items:center; padding:20px 4px; border-top:1px solid #E5E8EB; color:#191F28; text-decoration:none; font-size:17px; font-weight:700;"><span>유투엠 바로가기</span><span style="color:#8B95A1;">➔</span></a>
-                <a href="https://student.mathflat.com/" target="_blank" rel="noopener" style="display:flex; justify-content:space-between; align-items:center; padding:20px 4px; border-top:1px solid #E5E8EB; border-bottom:1px solid #E5E8EB; color:#191F28; text-decoration:none; font-size:17px; font-weight:700;"><span>매쓰플랫 바로가기</span><span style="color:#8B95A1;">➔</span></a>
+                <a href="https://swgwanggyo.u2math.co.kr/Login/Index" style="display:flex; justify-content:space-between; align-items:center; padding:20px 4px; border-top:1px solid #E5E8EB; color:#191F28; text-decoration:none; font-size:1.25rem; font-weight:700;"><span>유투엠 바로가기</span><span style="color:#8B95A1;">➔</span></a>
+                <a href="https://student.mathflat.com/" style="display:flex; justify-content:space-between; align-items:center; padding:20px 4px; border-top:1px solid #E5E8EB; border-bottom:1px solid #E5E8EB; color:#191F28; text-decoration:none; font-size:1.25rem; font-weight:700;"><span>매쓰플랫 바로가기</span><span style="color:#8B95A1;">➔</span></a>
             </div>
         </div>
     </div>
 
+    <!-- 최근 시험 순위가 있을 때만 표시하는 패널 -->
+    <main class="login-frame sk-login-frame">
+    <aside class="signup-map" aria-label="회원가입 진행 순서">
+        <h1>회원가입</h1>
+        <div class="signup-groups">
+            <div class="signup-group"><b>1</b><div>계정 정보<small>이름 · 아이디 · 비밀번호</small></div></div>
+            <div class="signup-group"><b>2</b><div>학교 정보<small>학교 · 학년 · 반</small></div></div>
+            <div class="signup-group"><b>3</b><div>학습 정보<small>담당 선생님 · 매쓰플랫</small></div></div>
+            <div class="signup-group"><b>4</b><div>가입 완료<small>약관 확인 및 동의</small></div></div>
+        </div>
+    </aside>
+    <aside class="daily-study" id="dailyStudyPanel" data-sk aria-label="오늘의 명언과 학원 소식">
+        <blockquote></blockquote>
+        <cite></cite>
+        <canvas class="construction" width="420" height="360" aria-hidden="true"></canvas>
+        <section class="daily-news" id="dailyNews" aria-label="학원 소식">
+            <div class="daily-news-label">학원 소식</div>
+            <div class="daily-news-text" id="dailyNewsText"></div>
+            <div class="daily-news-art" id="dailyNewsArt" aria-hidden="true"></div>
+            <div class="daily-news-dots" id="dailyNewsDots" aria-hidden="true"></div>
+        </section>
+    </aside>
+    <aside class="login-dashboard" id="examDashboard" data-sk aria-label="시험 순위">
+        <div class="dash-head">
+            <div class="dash-title">
+                <span class="dash-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/></svg></span>
+                <span>시험 순위</span>
+            </div>
+        </div>
+        <div class="dash-body">
+            <div class="dash-tabs" id="dashTabs" role="tablist"></div>
+            <div class="dash-exam">
+                <div class="dash-exam-name" id="dashExamName"></div>
+                <div class="dash-exam-meta" id="dashExamMeta"></div>
+            </div>
+            <ol class="dash-rank" id="dashRankList"></ol>
+            <p class="dash-rank-limit">Top10만 표시됩니다</p>
+        </div>
+    </aside>
+
     <div class="tablet-shell">
     <div class="container">
         <!-- 🟢 네이버 로그인처럼 로고를 카드 밖 맨 위에 독립적으로 배치 -->
-        <div class="header-zone" id="logoZone">
+        <div class="header-zone" id="logoZone" data-sk>
             <div class="logo-wrapper">
                 <img src="https://search.pstatic.net/common/?src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20250713_196%2F1752417299448f8dDm_PNG%2FKP%25BC%25F6%25C7%25D0%25C0%25D4%25BD%25C3%25C7%25D0%25BF%25F8_%25B7%25CE%25B0%25A1%25B7%25CE1.png" alt="K&amp;P 수학입시학원 로고" class="logo-img">
             </div>
@@ -400,15 +654,16 @@
 
         <div class="auth-shell">
         <!-- 학생 로그인 폼 카드 -->
-        <div id="loginCard" class="card-body">
+        <div id="loginCard" data-sk class="card-body">
+            <h1>로그인</h1>
             <form onsubmit="handleStudentLogin(event)">
                 <div class="form-group">
-                    <label>유투엠 아이디</label>
+                    <label for="loginId">유투엠 아이디</label>
                     <input type="text" id="loginId" value="ufes" inputmode="numeric" oninput="handleFixedPrefix(this)" onkeydown="protectPrefix(event, this)" required>
                 </div>
 
                 <div class="form-group">
-                    <label>유투엠 비밀번호</label>
+                    <label for="loginPassword">유투엠 비밀번호</label>
                     <div class="input-pw-wrapper">
                         <input type="password" id="loginPassword" placeholder="숫자 4자리 입력" maxlength="4" inputmode="numeric" required>
                         <div class="eyes" onclick="togglePasswordVisibility('loginPassword', this)">
@@ -417,15 +672,16 @@
                     </div>
                 </div>
 
-                <button type="submit" id="loginSubmitBtn" style="margin-top: 8px;">로그인하고 입장하기</button>
+                <button type="submit" id="loginSubmitBtn">로그인</button>
             </form>
         </div>
 
         <!-- 학생 회원가입 폼 카드 — 네이버 회원가입처럼 한 화면에 한 항목씩 입력 -->
         <div id="registerCard" class="card-body hidden">
-            <div class="step-progress-label" id="stepProgressLabel">STEP 1 / 8</div>
-            <div class="step-progress-bar"><div class="step-progress-fill" id="stepProgressFill" style="width:12.5%;"></div></div>
-
+            <div class="signup-line"><span id="signupCategory"></span><span id="stepProgressLabel"></span></div>
+            <div class="step-progress-bar" id="stepProgressBar"><div class="step-progress-fill" id="stepProgressFill"></div></div>
+            <h2 id="signupQuestion" aria-live="polite"></h2>
+            <div id="signupError" role="alert"></div>
             <form id="registerForm" onsubmit="handleStudentRegister(event)">
                 <!-- STEP 1: 이름 -->
                 <div id="step1" class="step-content">
@@ -522,7 +778,7 @@
                                 <option value="15">15반</option>
                             </select>
                         </div>
-                        <div class="info-text">※ 반 번호는 학교 시간표 조회에 사용됩니다. 모르면 비워두고 나중에 마이페이지에서 입력할 수 있어요.</div>
+                        <div class="info-text">※ 반 번호를 모르면 비워두고 나중에 마이페이지에서 입력할 수 있어요.</div>
                     </div>
                     <div class="btn-group">
                         <button type="button" class="btn-prev" onclick="prevStep()">이전</button>
@@ -541,8 +797,9 @@
                             <option value="차현준">차현준 선생님</option>
                             <option value="권준수">권준수 선생님</option>
                             <option value="박다희">박다희 선생님</option>
-                            <option value="정찬호">정찬호 선생님</option>
+                            <option value="김광수">김광수 선생님</option>
                             <option value="김영호">김영호 선생님</option>
+                            <option value="정지원">정지원 선생님</option>
                         </select>
                     </div>
                     <div class="btn-group">
@@ -578,85 +835,23 @@
                     </div>
                 </div>
 
-                <!-- STEP 8 -->
+                <!-- STEP 8: 약관 확인 및 동의 -->
 <div id="step8" class="step-content hidden">
     <div class="form-group">
-        <label>이용약관 및 개인정보처리방침 전문</label>
-        <textarea class="policy-text-box" style="height: 180px;" readonly>[K&P 수학입시학원 서비스 이용약관 및 개인정보 처리방침]
-
-제1장 총칙
-
-제1조 (목적)
-본 약관은 K&P 수학입시학원(이하 "학원")이 제공하는 수강생 학습 관리 온라인 웹/앱 서비스(이하 "서비스")의 이용과 관련하여, 학원과 수강생(이하 "회원") 간의 권리, 의무, 책임사항 및 기타 필요한 사항을 규정함을 목적으로 합니다.
-
-제2조 (약관의 효력 및 변경)
-1. 본 약관은 회원이 회원가입 시 동의함과 동시에 효력이 발생합니다.
-2. 학원은 필요하다고 인정되는 경우 관련 법령(개인정보 보호법, 정보통신망 이용촉진 및 정보보호 등에 관한 법률 등)을 위배하지 않는 범위 내에서 본 약관을 개정할 수 있습니다.
-3. 개정된 약관은 적용 일자 및 개정 사유를 명시하여 서비스 내 공지사항을 통해 사전 공지합니다.
-
-제3조 (약관 외 준칙)
-본 약관에 명시되지 않은 사항은 개인정보 보호법, 정보통신망법 등 관련 법령 및 학원이 정한 세부 운영 지침에 따릅니다.
-
-
-제2장 개인정보의 수집 및 이용
-
-제4조 (개인정보 수집 항목 및 방법)
-학원은 회원가입 및 서비스 제공을 위해 아래와 같은 최소한의 개인정보를 수집합니다.
-1. 필수 수집 항목(회원가입 시):
-   - 성명, 유투엠 식별 아이디, 유투엠 접근 비밀번호(숫자 4자리), 소속 학교명, NEIS 학교코드, 학년(초1~고3), 담당 선생님
-2. 선택 수집 항목(회원가입 시):
-   - 소속 반 번호(학교 시간표 조회용), 매쓰플랫 연동 아이디(학생 휴대폰 번호), 매쓰플랫 연동 비밀번호
-3. 서비스 이용 과정에서 자동 생성 및 수집되는 항목:
-   - 가입 타임스탬프(joinedAt), 출석·접속 기록, 기기 및 접속 상태 로그, 다크모드 등 화면 설정값
-4. 매 학년도 진급 확인 시 추가로 수집되는 항목:
-   - 매년 3월, 서비스는 회원에게 새 학년도 학년·반 정보를 확인받습니다. 초등학교 6학년에서 중학교 1학년으로, 중학교 3학년에서 고등학교 1학년으로 진급하는 경우에는 새로 진학하는 학교명 및 NEIS 학교코드를 다시 수집합니다.
-
-제5조 (개인정보의 수집 및 이용 목적)
-수집된 개인정보는 다음의 목적 이외의 용도로는 사용되지 않으며, 이용 목적이 변경될 시에는 사전 동의를 구할 예정입니다.
-1. 회원 관리: 본인 확인, 개인 식별, 불량 회원의 부정 이용 방지, 가입 의사 확인
-2. 서비스 제공 및 학습 관리: 학원 수강생 반 배정, 학년도별 학년·반·학교 정보 갱신, 학교 시간표 및 학사일정 조회, 학습 현황 및 과제 관리, 학습 연동 솔루션(유투엠, 매쓰플랫 등) 데이터 연동
-3. 공지 및 안내: 학원 주요 공지사항, 수업 일정 안내, 보안 이슈 전달
-
-제6조 (개인정보의 암호화 및 기술적/관리적 보호 대책)
-1. 학원은 회원의 주요 개인정보(성명, 유투엠 비밀번호, 매쓰플랫 연동 계정 및 비밀번호 등)를 군사 통신 표준 규격 수준인 AES-256(Advanced Encryption Standard) 알고리즘으로 강력하게 암호화하여 저장 및 관리합니다.
-2. 암호화된 개인정보는 승인된 관리 시스템 및 데이터베이스 접근 권한자 외에는 복호화가 불가능하도록 조치되어 있어 외부 탈취 및 유출로부터 안전하게 보호됩니다.
-3. 데이터 전송 시 SSL/TLS 암호화 통신을 적용하여 구간 보안을 유지합니다.
-
-제7조 (개인정보의 보유 및 이용 기간)
-1. 회원의 개인정보는 원칙적으로 회원 가입일로부터 서비스 이용 계약 해지(퇴원, 졸업 또는 계정 삭제 요청) 시까지 보유 및 이용합니다.
-2. 매 학년도 진급 확인 과정에서 갱신되는 학년·반·학교 정보는 최신 정보로 덮어써 관리하며, 별도로 요청하지 않는 한 이전 학년도 정보는 보관하지 않습니다.
-3. 회원 탈퇴 요청 또는 학원 퇴원 처리 시 수집된 개인정보는 지체 없이 파기합니다. 단, 관계 법령에 따라 보존할 필요가 있는 경우 해당 법령이 정한 기간 동안 보관합니다.
-
-제8조 (개인정보의 파기 절차 및 방법)
-1. 파기 절차: 이용 목적이 달성된 개인정보는 별도의 DB로 옮겨져(종이의 경우 별도의 서류함) 내부 방침 및 기타 관련 법령에 의한 정보보호 사유에 따라 일정 기간 저장된 후 파기됩니다.
-2. 파기 방법: 전자적 파일 형태로 저장된 개인정보는 기록을 재생할 수 없는 기술적 방법을 사용하여 삭제합니다.
-
-
-제3장 회원 및 학원의 의무
-
-제9조 (회원의 의무 및 계정 관리)
-1. 회원은 자신의 아이디 및 비밀번호에 대한 관리 책임을 집니다.
-2. 회원은 자신의 계정을 제3자에게 양도, 대여, 증여할 수 없으며, 타인의 정보를 도용하여 가입을 진행해서는 안 됩니다.
-3. 회원은 매 학년도 진급 확인 요청이 왔을 때 실제 학년·반·학교 정보를 정확하게 입력해야 하며, 허위 정보 입력으로 발생하는 시간표·학사일정 조회 오류에 대해 학원은 책임지지 않습니다.
-4. 회원은 서비스 이용과 관련하여 타인의 명예를 훼손하거나 불법적인 행위를 해서는 안 됩니다.
-
-제10조 (학원의 의무)
-1. 학원은 관련 법령과 본 약관이 금지하거나 미풍양속에 반하는 행위를 하지 않으며, 지속적이고 안정적으로 서비스를 제공하기 위해 최선을 다합니다.
-2. 학원은 회원의 개인정보를 보호하기 위해 보안 시스템을 구축하고 개인정보 처리방침을 준수합니다.
-
-
-제4장 기타
-
-제11조 (동의 거부 권리 및 불이익 안내)
-회원은 본 개인정보 수집 및 이용 동의를 거부할 권리가 있습니다. 단, 필수 수집 항목에 대한 동의를 거부할 경우 K&P 수학입시학원 회원가입 및 수강생 전용 학습 관리 서비스 이용이 제한될 수 있습니다.
-
-본 개정 약관은 2026년 3월 1일부터 적용됩니다.</textarea>
+        <label>이용약관 및 개인정보 처리방침</label>
+        <div class="policy-summary">
+            <p>KST HUB 및 K&P 수학입시학원 학습 관리 서비스 이용에 필요한 약관과 개인정보 처리 내용을 안내합니다.</p>
+            <div class="policy-summary-links">
+                <a href="./terms.html">이용약관 전문 보기 <span aria-hidden="true">↗</span></a>
+                <a href="./privacy.html">개인정보 처리방침 전문 보기 <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
     </div>
 
     <div class="form-group">
         <label class="agree-container">
             <input type="checkbox" id="registerAgreement">
-            <span class="agree-text">위 이용약관 및 개인정보 보관에 동의합니다. (필수)</span>
+            <span class="agree-text">이용약관 및 개인정보 처리방침을 확인하고 동의합니다. (필수)</span>
         </label>
     </div>
 
@@ -671,7 +866,7 @@
 
         <!-- 🔗 네이버의 "아이디 찾기 | 비밀번호 찾기 | 회원가입" 링크 줄 자리 -->
         <div class="switch-mode" id="loginSwitchMode">
-            처음 왔나요? <span class="switch-link" onclick="toggleMode('register')">회원가입 하기</span>
+            처음 오셨나요? <span class="switch-link" onclick="toggleMode('register')">회원가입</span>
         </div>
         <div class="switch-mode hidden" id="registerSwitchMode">
             이미 계정이 있나요? <span class="switch-link" onclick="toggleMode('login')">로그인하러 가기</span>
@@ -680,13 +875,13 @@
         <!-- 🔗 유투엠 | 매쓰플랫 바로가기 — 네이버 로그인 화면에서 광고 배너가 있는 자리 -->
         <!-- 유투엠 바로가기는 www가 아니라 학원 전용 주소로 직접 연다: www에서 로그인하면 유투엠이 http://swgwanggyo...로 넘겨서
              업데이트 전 앱(usesCleartextTraffic=false)이 ERR_CLEARTEXT_NOT_PERMITTED로 막는다. 학원 주소에서 직접 로그인하면 https로만 이동한다. -->
-        <div class="quick-link-card" id="quickLinkCard">
-            <a href="https://swgwanggyo.u2math.co.kr/Login/Index" target="_blank" rel="noopener" class="quick-link-item">
+        <div class="quick-link-card" id="quickLinkCard" data-sk>
+            <a href="https://swgwanggyo.u2math.co.kr/Login/Index" class="quick-link-item">
                 <div class="quick-link-icon"><img src="assets/u2m-icon.png" alt="유투엠"></div>
                 <span class="quick-link-label">유투엠</span>
             </a>
             <div class="quick-link-divider"></div>
-            <a href="https://student.mathflat.com/" target="_blank" rel="noopener" class="quick-link-item">
+            <a href="https://student.mathflat.com/" class="quick-link-item">
                 <div class="quick-link-icon"><img src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="매쓰플랫"></div>
                 <span class="quick-link-label">매쓰플랫</span>
             </a>
@@ -698,6 +893,223 @@
         </div>
     </div>
     </div>
+
+    </main>
+    <script>
+        (() => {
+            const panel = document.querySelector('.daily-study');
+            const logo = document.getElementById('logoZone');
+            const copy = logo.cloneNode(true);
+            copy.removeAttribute('id');
+            copy.addEventListener('click', () => logo.click());
+            panel.prepend(copy);
+            const signupLogo = copy.cloneNode(true);
+            signupLogo.addEventListener('click', () => logo.click());
+            document.querySelector('.signup-map').prepend(signupLogo);
+
+            const quotes = [
+                ["아는 사람은 좋아하는 사람만 못하고, 좋아하는 사람은 즐기는 사람만 못하다.","공자 · 논어〈옹야〉"],
+                ["작은 걸음을 쌓지 않으면 천 리에 이를 수 없다.","순자 · 권학〈군서치요〉"],
+                ["남이 한 번에 해내면 나는 백 번을 한다.","중용"],
+                ["아는 것을 안다고 하고 모르는 것을 모른다고 하는 것이 앎이다.","공자 · 논어〈위정〉"],
+                ["배워 본 뒤에야 자신의 부족함을 알고, 가르쳐 본 뒤에야 막히는 곳을 안다.","예기〈학기〉"],
+                ["배우고 때때로 익히니 즐겁지 않은가?","공자 · 논어〈학이〉"],
+                ["나는 열다섯에 배움에 뜻을 두었다.","공자 · 논어〈위정〉"],
+                ["옛것을 익혀 새것을 알면 스승이 될 수 있다.","공자 · 논어〈위정〉"],
+                ["배우기만 하고 생각하지 않으면 어둡고, 생각만 하고 배우지 않으면 위태롭다.","공자 · 논어〈위정〉"],
+                ["많이 듣되 의심스러운 것은 판단을 미뤄 두어라.","공자 · 논어〈위정〉"],
+                ["잘못을 고치기를 두려워하지 마라.","공자 · 논어〈학이〉"],
+                ["나는 전해 받은 것을 익혔는가?","증자 · 논어〈학이〉"],
+                ["어진 사람을 보면 그와 같아지기를 생각하고, 어질지 못한 사람을 보면 자신을 돌아보라.","공자 · 논어〈이인〉"],
+                ["그는 영민하고 배우기를 좋아하며 아랫사람에게 묻기를 부끄러워하지 않았다.","공자 · 논어〈공야장〉"],
+                ["힘이 부족한 사람은 가다가 중간에 그만둔다. 지금 너는 스스로 선을 긋고 있다.","공자 · 논어〈옹야〉"],
+                ["배울 때는 미처 따라가지 못할 듯이 하고, 배운 것은 잃어버릴까 두려워하라.","공자 · 논어〈태백〉"],
+                ["묵묵히 마음에 새기고, 배우는 데 싫증 내지 않으며, 가르치는 데 지치지 않는다.","공자 · 논어〈술이〉"],
+                ["배운 것을 깊이 탐구하지 않는 것이 나의 걱정이다.","공자 · 논어〈술이〉"],
+                ["나는 태어나면서부터 알았던 사람이 아니다. 옛것을 좋아해 부지런히 찾아온 사람이다.","공자 · 논어〈술이〉"],
+                ["세 사람이 함께 길을 가면 그중에 반드시 내 스승이 있다.","공자 · 논어〈술이〉"],
+                ["남의 좋은 점은 골라 따르고, 좋지 않은 점은 내게서 찾아 고친다.","공자 · 논어〈술이〉"],
+                ["많이 듣고 좋은 것을 골라 따르며, 많이 보고 기억한다.","공자 · 논어〈술이〉"],
+                ["분발하면 밥 먹는 것도 잊고, 즐거워서 걱정도 잊는다.","공자 · 논어〈술이〉"],
+                ["날마다 모르던 것을 알고 달마다 할 수 있던 것을 잊지 않으면 배움을 좋아한다고 할 만하다.","자하 · 논어〈자장〉"],
+                ["널리 배우고 뜻을 굳게 하며, 절실하게 묻고 가까운 데서 생각하라.","자하 · 논어〈자장〉"],
+                ["장인은 작업장에서 일을 이루고, 군자는 배움으로 도에 이른다.","자하 · 논어〈자장〉"],
+                ["선생님께서 어디에서인들 배우지 않으셨겠는가? 어찌 정해진 스승이 있었겠는가?","자공 · 논어〈자장〉"],
+                ["장인이 일을 잘하려면 먼저 연장을 날카롭게 갈아야 한다.","공자 · 논어〈위령공〉"],
+                ["모두가 싫어해도 반드시 살펴보고, 모두가 좋아해도 반드시 살펴보라.","공자 · 논어〈위령공〉"],
+                ["잘못하고도 고치지 않는 것이 진짜 잘못이다.","공자 · 논어〈위령공〉"],
+                ["온종일 먹지 않고 밤새 자지 않고 생각해 보았지만, 배우는 것만 못했다.","공자 · 논어〈위령공〉"],
+                ["가르침에는 차별이 없다.","공자 · 논어〈위령공〉"],
+                ["옥은 다듬어야 그릇이 되고, 사람은 배워야 도를 안다.","예기〈학기〉"],
+                ["좋은 음식도 먹어 봐야 맛을 알고, 훌륭한 도리도 배워 봐야 그 가치를 안다.","예기〈학기〉"],
+                ["자신의 부족함을 알아야 스스로 돌아볼 수 있다.","예기〈학기〉"],
+                ["가르침과 배움은 서로를 자라게 한다.","예기〈학기〉"],
+                ["배우는 데는 단계를 뛰어넘지 않는다.","예기〈학기〉"],
+                ["서로 지켜보며 좋은 점을 배우는 것을 갈고닦음이라 한다.","예기〈학기〉"],
+                ["혼자 배우며 벗이 없으면 견문이 좁아진다.","예기〈학기〉"],
+                ["길을 안내하되 끌고 가지 말고, 힘을 북돋되 억누르지 말라.","예기〈학기〉"],
+                ["실마리를 열어 주고 끝까지 다 설명하지 않으면 스스로 생각하게 된다.","예기〈학기〉"],
+                ["배우는 이의 마음을 알아야 그의 잘못을 바로잡을 수 있다.","예기〈학기〉"],
+                ["가르침이란 좋은 점을 키우고 잘못을 바로잡는 일이다.","예기〈학기〉"],
+                ["노래를 잘하는 사람은 남이 그 소리를 잇게 하고, 잘 가르치는 사람은 그 뜻을 잇게 한다.","예기〈학기〉"],
+                ["잘 배우는 사람은 스승의 수고를 덜고도 두 배의 성과를 거둔다.","예기〈학기〉"],
+                ["질문을 잘하는 사람은 단단한 나무를 다루듯 쉬운 곳부터 시작해 옹이로 나아간다.","예기〈학기〉"],
+                ["질문에 잘 답하는 사람은 종과 같다. 작게 두드리면 작게, 크게 두드리면 크게 울린다.","예기〈학기〉"],
+                ["배움을 좋아하면 지혜에 가까워진다.","중용"],
+                ["널리 배우고 자세히 묻고 신중히 생각하고 분명히 구별하고 착실하게 실천하라.","중용"],
+                ["배우기 시작했으면 할 수 있을 때까지 멈추지 마라.","중용"],
+                ["묻기 시작했으면 알 때까지 멈추지 마라.","중용"],
+                ["넓고 큰 데까지 이르면서도 아주 작은 데까지 살펴라.","중용"],
+                ["순임금은 묻기를 좋아하고 평범한 말도 자세히 살폈다.","중용"],
+                ["사물에는 근본과 말단이 있고 일에는 시작과 끝이 있다. 앞뒤를 알면 도에 가깝다.","대학"],
+                ["마음이 편안해진 뒤에야 깊이 생각할 수 있고, 생각한 뒤에야 얻을 수 있다.","대학"],
+                ["아무리 잘 자라는 것도 하루 볕을 쬐고 열흘 추위에 두면 자라지 못한다.","맹자 · 고자상"],
+                ["바둑은 작은 기술이지만 마음과 뜻을 집중하지 않으면 익힐 수 없다.","맹자 · 고자상"],
+                ["학문의 길은 잃어버린 마음을 찾는 데 있을 뿐이다.","맹자 · 고자상"],
+                ["마음의 역할은 생각하는 것이다. 생각하면 얻고 생각하지 않으면 얻지 못한다.","맹자 · 고자상"],
+                ["우물을 깊이 파고도 샘에 이르지 못하면 버린 우물과 같다.","맹자 · 진심상"],
+                ["천하의 인재를 얻어 가르치는 것이 세 번째 즐거움이다.","맹자 · 진심상"],
+                ["군자의 가르침에는 때맞춰 내리는 비처럼 사람을 변화시키는 것이 있다.","맹자 · 진심상"],
+                ["군자가 올바른 길을 따라 깊이 파고드는 까닭은 스스로 깨닫기 위해서다.","맹자 · 이루하"],
+                ["널리 배우고 자세히 설명하는 것은 다시 간결하게 말하기 위해서다.","맹자 · 이루하"],
+                ["《서경》을 전부 믿을 바에는 차라리 《서경》이 없는 편이 낫다.","맹자 · 진심하"],
+                ["장인은 자와 그림쇠를 남에게 줄 수 있지만, 그를 솜씨 좋게 만들어 줄 수는 없다.","맹자 · 진심하"],
+                ["스승은 도를 전하고 학업을 가르치며 의문을 풀어 주는 사람이다.","한유 · 사설"],
+                ["사람이 태어나면서부터 아는 것이 아닌데 누가 의문이 없겠는가?","한유 · 사설"],
+                ["나보다 늦게 태어났어도 나보다 먼저 도를 깨달았다면 그를 스승으로 삼는다.","한유 · 사설"],
+                ["성인에게는 정해진 스승이 없다.","한유 · 사설"],
+                ["제자가 꼭 스승보다 못한 것도 아니고, 스승이 꼭 제자보다 나은 것도 아니다.","한유 · 사설"],
+                ["도를 깨닫는 데에는 앞뒤가 있고 학문과 기술에는 저마다 전문 분야가 있다.","한유 · 사설"],
+                ["학업은 부지런함으로 깊어지고 놀기만 하면 황폐해진다.","한유 · 진학해"],
+                ["배움에는 고요함이 필요하고 재능에는 배움이 필요하다.","제갈량 · 계자서"],
+                ["배우지 않으면 재능을 넓힐 수 없고 뜻이 없으면 학문을 이룰 수 없다.","제갈량 · 계자서"],
+                ["마음이 고요하지 않으면 멀리 갈 수 없다.","제갈량 · 계자서"],
+                ["배움은 그쳐서는 안 된다.","순자 · 권학〈군서치요〉"],
+                ["푸른 물감은 쪽에서 나오지만 쪽보다 더 푸르다.","순자 · 권학〈군서치요〉"],
+                ["작은 물줄기를 모으지 않으면 강과 바다를 이룰 수 없다.","순자 · 권학〈군서치요〉"],
+                ["높은 산에 오르지 않으면 하늘이 얼마나 높은지 모른다.","순자 · 권학〈군서치요〉"],
+                ["깊이 마음에 남을 생각을 얻으려면 몇몇 뛰어난 사상가에게 오래 머물며 그들의 저작을 소화해야 한다.","세네카 · 루킬리우스에게 보내는 편지 2"],
+                ["여러 생각을 훑어본 뒤에는 그날 충분히 소화할 하나를 골라라.","세네카 · 루킬리우스에게 보내는 편지 2"],
+                ["사람은 가르치면서 배운다.","세네카 · 루킬리우스에게 보내는 편지 7"],
+                ["모르는 것이 있는 한 계속 배워야 한다. 삶이 끝날 때까지라도.","세네카 · 루킬리우스에게 보내는 편지 76"],
+                ["학문은 타고난 능력을 다듬고, 경험은 학문을 다듬는다.","프랜시스 베이컨 · 학문에 관하여"],
+                ["약삭빠른 사람은 학문을 얕보고, 순진한 사람은 학문에 감탄하고, 지혜로운 사람은 학문을 활용한다.","프랜시스 베이컨 · 학문에 관하여"],
+                ["반박하려고도, 무턱대고 믿으려고도, 이야깃거리를 찾으려고도 말고, 저울질하고 숙고하기 위해 읽어라.","프랜시스 베이컨 · 학문에 관하여"],
+                ["어떤 책은 맛보고, 어떤 책은 삼키고, 몇몇 책은 꼭꼭 씹어 소화해야 한다.","프랜시스 베이컨 · 학문에 관하여"],
+                ["독서는 사람을 충실하게 하고, 토론은 기민하게 하며, 글쓰기는 정확하게 한다.","프랜시스 베이컨 · 학문에 관하여"],
+                ["아무리 좋은 생각도 무비판적으로 받아들이면 해를 입고, 비판적으로 검토하면 더 잘 자란다.","조지 폴리아"],
+                ["유추는 우리의 모든 사고에 스며 있다.","조지 폴리아"],
+                ["주어진 문제가 풀리지 않으면 그와 관련된 더 쉬운 문제를 먼저 풀어 보라.","조지 폴리아"],
+                ["우리는 논리로 증명하고 직관으로 발견한다.","앙리 푸앵카레"],
+                ["모든 것을 의심하는 것과 모든 것을 믿는 것은 똑같이 편리하다. 둘 다 생각할 필요를 없애 주기 때문이다.","앙리 푸앵카레"],
+                ["수학자가 연구하는 것은 대상들 사이의 관계다.","앙리 푸앵카레"],
+                ["우리가 실제로 무언가 할 수 있다면 너무 작거나 하찮은 문제란 없다.","리처드 파인만"],
+                ["첫 번째 원칙은 자신을 속이지 않는 것이다. 가장 속이기 쉬운 사람이 바로 자신이다.","리처드 파인만"],
+                ["기하학에는 왕도가 없다.","에우클레이데스 · 프로클로스가 전한 일화"],
+                ["수학은 올바르게 보면 진리와 더불어 지극한 아름다움도 지니고 있다.","버트런드 러셀"],
+                ["의문을 품은 상태를 유지하며 체계적으로 끈기 있게 탐구하는 것이 생각의 핵심이다.","존 듀이"]
+            ];
+            const colors = ['#e4efff','#dff1f7','#e8eaff','#e2f2f1','#e0edfa','#eceafd','#e4f1ff'];
+            function drawGeometry(index) {
+              const ctx = document.querySelector('.construction').getContext('2d');
+              if (!ctx) return;
+              ctx.setTransform(2,0,0,2,210,180);
+              ctx.clearRect(-105,-90,210,180);
+              ctx.strokeStyle = '#004bbf65';
+              ctx.lineWidth = 1;
+              function circle(x,y,r) {
+                ctx.beginPath();
+                ctx.arc(x,y,r,0,2*Math.PI);
+                ctx.stroke();
+              }
+              function path(points, closed = false) {
+                ctx.beginPath();
+                for (const [x,y] of points) ctx.lineTo(x,y);
+                if (closed) {
+                  ctx.closePath();
+                  ctx.fillStyle = '#004bbf0d';
+                  ctx.fill();
+                }
+                ctx.stroke();
+                ctx.fillStyle = '#477ac9';
+                for (const [x,y] of points) {
+                  ctx.beginPath();
+                  ctx.arc(x,y,2.6,0,2*Math.PI);
+                  ctx.fill();
+                }
+              }
+              function polygon(n,r,angle) {
+                const vertices = Array.from({length:n},(_,i)=>{
+                  const theta = angle + i*2*Math.PI/n;
+                  return [r*Math.cos(theta),r*Math.sin(theta)];
+                });
+                path(vertices,true);
+              }
+              switch(index) {
+                case 0:
+                  ctx.rotate(-0.2);
+                  circle(0,0,68);
+                  path([[-68,0],[40.8,-54.4],[68,0]],true);
+                  break;
+                case 1:
+                  circle(-32,0,60);
+                  circle(32,0,60);
+                  path([[-32,0],[0,-Math.sqrt(2576)],[32,0],[0,Math.sqrt(2576)]],true);
+                  break;
+                case 2:
+                  polygon(4,76,Math.PI/4);
+                  polygon(4,76/Math.SQRT2,0);
+                  polygon(4,38,Math.PI/4);
+                  break;
+                case 3:
+                  path([[-90,33],[90,33]]);
+                  path([[0,-77],[0,65]]);
+                  ctx.beginPath();
+                  ctx.moveTo(-75,-65);
+                  ctx.quadraticCurveTo(0,175,75,-65);
+                  ctx.stroke();
+                  break;
+                case 4:
+                  circle(0,0,72);
+                  polygon(6,72,0);
+                  polygon(3,72,0);
+                  break;
+                case 5:
+                  for(let i=0;i<6;i++){
+                    const angle = i*Math.PI/3;
+                    circle(38*Math.cos(angle),38*Math.sin(angle),38);
+                  }
+                  circle(0,0,38);
+                  break;
+                case 6:
+                  path([[0,-75],[66,-37],[66,39],[0,77],[-66,39],[-66,-37]],true);
+                  path([[-66,-37],[0,1],[66,-37]]);
+                  path([[0,1],[0,77]]);
+              }
+            }
+            // 한국 시각 자정에 갱신하고, 절전 상태에서 돌아올 때도 날짜를 확인한다.
+            const dayMs = 86400000;
+            let timer;
+            function refresh() {
+                const now = Date.now() + 9 * 3600000;
+                const day = Math.floor(now / dayMs);
+                const [text, source] = quotes[day % quotes.length];
+                const quote = panel.querySelector('blockquote');
+                quote.textContent = text;
+                quote.classList.toggle('long', text.length > 40);
+                panel.querySelector('cite').textContent = source;
+                panel.style.setProperty('--wash', colors[day % colors.length]);
+                clearTimeout(timer);
+                timer = setTimeout(refresh, dayMs - now % dayMs + 50);
+                drawGeometry(day % 7);
+            }
+            refresh();
+            window.addEventListener('pageshow', refresh);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) refresh();
+            });
+        })();
+    </script>
 
     <!-- 토스트(Toast) 시스템 UI -->
     <div id="toast" class="toast-container">
@@ -733,6 +1145,60 @@
             }
         });
 
+        // 🎉 학원 소식 — 활성 소식이 있으면 명언 대신 왼쪽 패널에 일러스트와 함께 표시한다.
+        // SVG는 이 파일 안의 고정 템플릿만 사용하고, 소식 본문은 textContent로 출력한다.
+        (function () {
+            const panel = document.getElementById('dailyStudyPanel');
+            const textEl = document.getElementById('dailyNewsText');
+            const artEl = document.getElementById('dailyNewsArt');
+            const dotsEl = document.getElementById('dailyNewsDots');
+            let all = [], list = [], idx = 0, timer = null;
+            const art = {
+                announcement: '<svg viewBox="0 0 240 180" fill="none"><path d="M32 66 192 24v112L32 94V66Z" fill="#DCEAFF" stroke="#3678D8" stroke-width="4" stroke-linejoin="round"/><path d="M32 66 10 70v20l22 4M70 105l18 45h28L96 114" fill="#8FB8FA" stroke="#3678D8" stroke-width="4" stroke-linejoin="round"/><path d="m205 47 18-10M211 82h22M205 117l18 10" stroke="#3678D8" stroke-width="5" stroke-linecap="round"/><path d="m55 49 105-27v70L55 65V49Z" fill="#fff" fill-opacity=".65"/></svg>',
+                achievement: '<svg viewBox="0 0 240 180" fill="none"><path d="M82 28h76v48c0 28-17 46-38 46S82 104 82 76V28Z" fill="#FFD66E" stroke="#D69A22" stroke-width="4"/><path d="M82 43H52v16c0 24 14 37 37 37M158 43h30v16c0 24-14 37-37 37" stroke="#D69A22" stroke-width="8" stroke-linecap="round"/><path d="M120 50 128 68l19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2 8-18Z" fill="#fff"/><path d="M108 122h24v20h-24zM85 145h70v13H85z" fill="#3678D8"/><path d="m35 32 5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1 5-12Z" fill="#8FB8FA"/></svg>',
+                wedding: '<svg viewBox="0 0 240 180" fill="none"><path d="M54 95c-17-17-13-43 5-51 16-7 31 4 39 20 8-16 23-27 39-20 18 8 22 34 5 51L98 137 54 95Z" fill="#FFF1F0" stroke="#E7A9A8" stroke-width="3"/><circle cx="92" cy="81" r="35" stroke="#E8B84E" stroke-width="12"/><circle cx="145" cy="81" r="35" stroke="#E8B84E" stroke-width="12"/><path d="M112 81h13" stroke="#E8B84E" stroke-width="9" stroke-linecap="round"/><path d="M52 138c13-17 25-17 38 0 13-17 25-17 38 0 13-17 25-17 38 0" stroke="#6BA58D" stroke-width="5" stroke-linecap="round"/><path d="M120 17c0 0 6 10 17 11-11 1-17 11-17 11s-6-10-17-11c11-1 17-11 17-11Z" fill="#F29C9C"/><path d="m190 43 5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1 5-12Z" fill="#F2C96D"/></svg>',
+                graduation: '<svg viewBox="0 0 240 180" fill="none"><path d="m25 61 95-38 95 38-95 39-95-39Z" fill="#31558D"/><path d="M68 82v34c28 23 76 23 104 0V82l-52 22-52-22Z" fill="#8FB8FA" stroke="#31558D" stroke-width="3"/><path d="M215 62v50" stroke="#D9A52E" stroke-width="5" stroke-linecap="round"/><circle cx="215" cy="117" r="7" fill="#D9A52E"/><path d="M75 139h90v12H75z" fill="#fff" stroke="#3678D8" stroke-width="3"/><path d="m94 139 11-20 11 20" fill="#DCEAFF" stroke="#3678D8" stroke-width="3"/></svg>',
+                celebration: '<svg viewBox="0 0 240 180" fill="none"><path d="M42 137 93 65l38 28-51 72-38-28Z" fill="#8FB8FA" stroke="#3678D8" stroke-width="4"/><path d="m93 65 21-31 38 28-21 31" fill="#DCEAFF" stroke="#3678D8" stroke-width="4"/><path d="m152 44 6-25M184 70l27-12M170 112l29 11M118 20l-8-14" stroke="#E8B84E" stroke-width="6" stroke-linecap="round"/><path d="m64 31 7 13 15 2-11 10 3 15-14-8-13 8 3-15-11-10 15-2 6-13Z" fill="#F6C85F"/></svg>',
+                letter: '<svg viewBox="0 0 240 180" fill="none"><rect x="28" y="38" width="184" height="112" rx="14" fill="#fff" stroke="#8FB8FA" stroke-width="4"/><path d="m33 48 87 69 87-69" stroke="#3678D8" stroke-width="5" stroke-linejoin="round"/><path d="M120 117 34 145M120 117l86 28" stroke="#8FB8FA" stroke-width="4"/><circle cx="184" cy="42" r="25" fill="#3678D8"/><path d="M184 28v17M184 54v1" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'
+            };
+            const active = () => { const now = Date.now(); return all.filter(n => n.startAt <= now && now <= n.endAt); };
+            function show(i) {
+                if (!list.length) return;
+                idx = ((i % list.length) + list.length) % list.length;
+                const n = list[idx];
+                textEl.textContent = n.text;
+                artEl.innerHTML = art[n.illustration] || art.announcement;
+                dotsEl.querySelectorAll('.daily-news-dot').forEach((d,k) => d.classList.toggle('on', k === idx));
+            }
+            function render() {
+                const next = active();
+                const same = next.length === list.length && next.every((n,k) => n.id === list[k].id && n.text === list[k].text && n.illustration === list[k].illustration);
+                list = next;
+                panel.classList.toggle('has-news', list.length > 0);
+                if (!list.length) { clearInterval(timer); timer = null; return; }
+                if (!same) {
+                    dotsEl.replaceChildren();
+                    if (list.length > 1) list.forEach(() => { const d=document.createElement('span'); d.className='daily-news-dot'; dotsEl.appendChild(d); });
+                    show(Math.min(idx,list.length-1));
+                }
+                clearInterval(timer); timer = null;
+                if (list.length > 1) timer = setInterval(() => show(idx+1), 6000);
+            }
+            try {
+                database.ref('academyNews').limitToLast(30).on('value', snap => {
+                    all = [];
+                    snap.forEach(c => {
+                        const v = c.val() || {};
+                        if (typeof v.text === 'string' && v.text && typeof v.startAt === 'number' && typeof v.endAt === 'number') {
+                            all.push({ id:c.key, text:v.text.slice(0,120), illustration:typeof v.illustration === 'string' ? v.illustration : 'announcement', startAt:v.startAt, endAt:v.endAt });
+                        }
+                    });
+                    render();
+                }, () => { all=[]; render(); });
+                setInterval(render, 60000);
+            } catch (e) {}
+        })();
+
         const BACKEND_URL = "https://kst-backend-yhwings21-4601s-projects.vercel.app";
 
         function escapeHTML(str) {
@@ -741,8 +1207,115 @@
             );
         }
 
+        // 공개 시험 순위는 최근 성적이 있을 때만 로그인 화면에 표시한다.
+        (function initExamDashboard() {
+            const panel = document.getElementById('examDashboard');
+            if (!panel) return;
+            let data = null, active = 0, loading = false, failed = false;
+
+            function shortExamLabel(name) {
+                const title = name.trim().replace(/^(?:초|중|고)\s*[1-6](?:\s*[-–]\s*[12])?\s*/, '');
+                const schoolYear = /^(.+?)\s*[(（]\s*(20\d{2})\s*년?\s*[)）]/.exec(title);
+                if (!schoolYear) return title || name;
+                const school = schoolYear[1].replace(/\s+(?:(?:중간|기말)\s*)?기출(?:\s*유사)?$/, '').trim();
+                return `${school}(${schoolYear[2]})`;
+            }
+
+            function renderRanking() {
+                const g = data.grades[active];
+                const examNames = g.exam.names ?? g.exam.name.split(' · ');
+
+                const shortNames = examNames.map(shortExamLabel);
+                const examLabels = new Map(examNames.map((name, i) => {
+                    const label = shortNames[i];
+                    return [name, shortNames.indexOf(label) === shortNames.lastIndexOf(label) ? label : name];
+                }));
+                document.getElementById('dashExamName').innerHTML =
+                    examNames.map(name => `<div>${escapeHTML(name)}</div>`).join('');
+                const shortDate = date => {
+                    const parts = /^\d{4}-(\d{2})-(\d{2})/.exec(date || '');
+                    return parts ? `${Number(parts[1])}/${Number(parts[2])}` : '';
+                };
+                const start = shortDate(g.exam.inputStartDate);
+                const end = shortDate(g.exam.inputEndDate);
+                const date = start && end && start !== end ? `${start}~${end}` : start || end || shortDate(g.exam.date);
+                document.getElementById('dashExamMeta').textContent = date ? `${date} 성적` : '';
+                const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
+                const list = document.getElementById('dashRankList');
+                list.innerHTML = g.ranking.map((r, i) => {
+                    // 메달권이 아닌데 바로 위 줄과 순위가 같으면(공동) 숫자를 흐리게 보여 준다.
+                    const tie = i > 0 && !medals[r.rank] && g.ranking[i - 1].rank === r.rank;
+                    const examName = r.examName || (examNames.length === 1 ? examNames[0] : '');
+                    const examLabel = examLabels.get(examName) || shortExamLabel(examName);
+                    const total = `${r.total}문제`;
+                    const rowMeta = examLabel ? `${total} | ${examLabel}` : total;
+                    const fullMeta = examName ? `${total} | ${examName}` : total;
+                    return `
+                    <li class="${r.rank <= 3 ? 'r' + r.rank : ''}">
+                        <span class="rk${tie ? ' tie' : ''}" ${tie ? `aria-label="공동 ${r.rank}위"` : ''}>${medals[r.rank] || r.rank}</span>
+                        <span class="nick">${escapeHTML(r.nickname)}</span>
+                        <span class="stat">
+                            <span class="rt">${Number.isInteger(r.rate) ? r.rate : r.rate.toFixed(1)}<small>%</small></span>
+                            <span class="rank-meta" title="${escapeHTML(fullMeta)}">${escapeHTML(rowMeta)}</span>
+                        </span>
+                    </li>`;
+                }).join('');
+                list.scrollTop = 0;
+                updateFade();
+            }
+
+            function updateFade() {
+                const list = document.getElementById('dashRankList');
+                list.classList.toggle('more-below', list.scrollHeight - list.scrollTop - list.clientHeight > 4);
+            }
+            document.getElementById('dashRankList').addEventListener('scroll', updateFade, { passive: true });
+            window.addEventListener('resize', updateFade);
+
+            function renderTabs() {
+                const tabs = document.getElementById('dashTabs');
+                tabs.innerHTML = data.grades.map((g, i) =>
+                    `<button type="button" class="dash-tab${i === active ? ' active' : ''}" role="tab" data-i="${i}">${escapeHTML(g.grade)}</button>`).join('');
+                tabs.querySelectorAll('.dash-tab').forEach(btn => btn.addEventListener('click', () => {
+                    active = Number(btn.dataset.i);
+                    renderTabs();
+                    renderRanking();
+                }));
+            }
+
+            async function load() {
+                if (loading) return;
+                loading = true;
+                failed = false;
+                try {
+                    const res = await fetch(`${BACKEND_URL}/api/weather?data=exam-ranking`);
+                    const json = res.ok ? await res.json() : null;
+                    if (!json || !Array.isArray(json.grades)) throw new Error('Invalid exam ranking');
+                    const grades = json.grades.filter(grade => Array.isArray(grade?.ranking) && grade.ranking.length > 0);
+                    if (!grades.length) {
+                        document.body.classList.remove('has-exam-ranking');
+                        return;
+                    }
+                    data = { ...json, grades };
+                    active = 0;
+                    renderTabs();
+                    renderRanking();
+                    document.body.classList.add('has-exam-ranking');
+                    updateFade();
+                } catch (e) {
+                    // 순위 조회 오류도 로그인 화면에는 표시하지 않는다.
+                    failed = true;
+                    document.body.classList.remove('has-exam-ranking');
+                } finally {
+                    loading = false;
+                }
+            }
+
+            window.addEventListener('online', () => { if (failed) load(); });
+            load();
+        })();
+
         let toastTimeout = null;
-        let isMathflatSkipped = false; 
+        let isMathflatSkipped = false;
 
         const schoolInput = document.getElementById('registerSchool');
         const schoolList = document.getElementById('schoolList');
@@ -751,25 +1324,36 @@
 
         let currentStep = 1;
 
+        // 학년 <select>의 value는 서버(/api/register)의 GRADES 집합과 반드시 같은 형식
+        // (초1~초6 / 중1~중3 / 고1~고3)이어야 한다. 다른 형식을 넣으면 서버가 무조건
+        // "학년을 선택해 주세요." 로 가입을 막는다.
         function updateGradeOptions(schoolName) {
             const currentSelectedGrade = gradeSelect.value;
             gradeSelect.innerHTML = '<option value="" disabled selected>학년 선택</option>';
-            
+
+            let prefix = "초";
             let maxGrade = 6;
-            if (schoolName.includes("중학교") || schoolName.includes("중")) {
+            if (schoolName.endsWith("초등학교")) {
+                prefix = "초";
+            } else if (schoolName.includes("고등학교") || schoolName.endsWith("고")) {
+                prefix = "고";
+                maxGrade = 3;
+            } else if (schoolName.includes("중학교") || schoolName.includes("중")) {
+                prefix = "중";
                 maxGrade = 3;
             } else if (schoolName.includes("초등학교") || schoolName.includes("초")) {
+                prefix = "초";
                 maxGrade = 6;
             }
 
             for (let i = 1; i <= maxGrade; i++) {
                 const opt = document.createElement('option');
-                opt.value = `${i}학년`;
-                opt.textContent = `${i}학년`;
+                opt.value = `${prefix}${i}`;
+                opt.textContent = `${prefix}${i}`;
                 gradeSelect.appendChild(opt);
             }
 
-            if (currentSelectedGrade && parseInt(currentSelectedGrade) <= maxGrade) {
+            if (currentSelectedGrade && gradeSelect.querySelector(`option[value="${currentSelectedGrade}"]`)) {
                 gradeSelect.value = currentSelectedGrade;
             }
         }
@@ -803,11 +1387,12 @@
         }
 
         function skipMathflat() {
+            if (isRegisterSubmitting || currentStep !== 7) return;
             isMathflatSkipped = true;
             document.getElementById('registerMathflatPhone').value = '';
             document.getElementById('registerMathflatPw').value = '';
             showToast('매쓰플랫 정보를 스킵하고 다음으로 이동합니다!', '💡');
-            updateStepView(currentStep + 1);
+            nextStep();
         }
 
         function resetMathflatSkip() {
@@ -848,6 +1433,7 @@
         }
 
         function hideKstLoading() {
+            finishPageSkeleton();
             const overlay = document.getElementById('kstLoadingOverlay');
             if (overlay) overlay.classList.add('hidden');
         }
@@ -865,6 +1451,7 @@
         const TOTAL_REGISTER_STEPS = 8;
 
         function updateStepView(targetStep) {
+            cancelIdCheck();
             for (let i = 1; i <= TOTAL_REGISTER_STEPS; i++) {
                 document.getElementById(`step${i}`).classList.add('hidden');
             }
@@ -874,63 +1461,160 @@
             document.getElementById('stepProgressFill').style.width = `${(targetStep / TOTAL_REGISTER_STEPS) * 100}%`;
 
             currentStep = targetStep;
+            clearSignupError();
+            const group = targetStep <= 3 ? 0 : targetStep <= 5 ? 1 : targetStep <= 7 ? 2 : 3;
+            document.getElementById('signupCategory').textContent = ['계정 정보','학교 정보','학습 정보','약관 동의'][group];
+            document.getElementById('signupQuestion').textContent = [
+                '학생 이름을 알려 주세요', '유투엠 아이디를 입력해 주세요', '유투엠 비밀번호를 입력해 주세요',
+                '어느 학교에 다니나요?', '학년과 반을 알려 주세요', '담당 선생님은 누구인가요?',
+                '매쓰플랫을 연결해 주세요', '약관을 확인해 주세요'
+            ][targetStep - 1];
+            document.querySelectorAll('.signup-group').forEach((el, i) => {
+                el.classList.toggle('done', i < group);
+                if (i === group) el.setAttribute('aria-current', 'step');
+                else el.removeAttribute('aria-current');
+                el.querySelector('b').textContent = i < group ? '✓' : i + 1;
+            });
         }
 
-        // 현재 단계(currentStep)의 입력값만 검증하고 통과하면 다음 단계로 이동한다.
-        function nextStep() {
-            if (currentStep === 1) {
-                const studentName = document.getElementById('registerName').value.trim();
-                if (!studentName) { showToast('학생 이름을 입력하세요.', '✍️'); return; }
-            }
+        const registration = document.getElementById('registerForm');
+        const signupError = document.getElementById('signupError');
+        const teacherNames = new Set(Array.from(document.getElementById('registerTeacher').options, o => o.value).filter(Boolean));
+        let selectedSchool = null;
+        let searchRevision = 0;
 
-            if (currentStep === 2) {
-                const u2mId = document.getElementById('registerId').value.trim().toLowerCase();
-                if (u2mId.length <= 4) { showToast('ufes 뒤에 숫자를 입력해 주세요.', '⚠️'); return; }
-            }
+        function clearSignupError() {
+            signupError.textContent = '';
+            registration.querySelectorAll('[aria-invalid]').forEach(field => {
+                field.removeAttribute('aria-invalid');
+                field.removeAttribute('aria-describedby');
+            });
+        }
+        registration.addEventListener('input', clearSignupError);
 
-            if (currentStep === 3) {
-                const phoneTail = document.getElementById('registerParentPhone').value.trim();
-                if (!/^\d{4}$/.test(phoneTail)) { showToast('유투엠 비밀번호는 숫자 4자리로 입력해주세요.', '🔑'); return; }
-            }
+        function rejectStep(step, id, message) {
+            if (currentStep !== step) updateStepView(step);
+            const field = document.getElementById(id);
+            signupError.textContent = message;
+            field.setAttribute('aria-invalid', 'true');
+            field.setAttribute('aria-describedby', 'signupError');
+            field.focus();
+            return false;
+        }
 
-            if (currentStep === 4) {
-                const schoolName = schoolInput.value.trim();
-                const schoolCode = schoolCodeInput.value.trim();
-                if (!schoolName || !schoolCode) { showToast('자동완성 리스트에서 학교를 선택해 주세요.', '🏫'); return; }
-            }
-
-            if (currentStep === 5) {
-                const studentGrade = gradeSelect.value;
-                if (!studentGrade) { showToast('학년을 선택해 주세요.', '🎓'); return; }
-            }
-
-            if (currentStep === 6) {
-                const selectedTeacher = document.getElementById('registerTeacher').value;
-                if (!selectedTeacher) { showToast('담당 선생님을 선택해 주세요.', '👨‍🏫'); return; }
-            }
-
-            if (currentStep === 7) {
-                if (!isMathflatSkipped) {
-                    const mathflatPhone = document.getElementById('registerMathflatPhone').value.trim();
-                    const mathflatPw = document.getElementById('registerMathflatPw').value.trim();
-
-                    if (!mathflatPhone || !mathflatPw) {
-                        showToast('매쓰플랫 정보를 입력하시거나,\n모르시는 경우 [잘 모르겠어요 💡] 버튼을 눌러주세요!', '⚠️', 3500);
-                        return;
-                    }
-
-                    if (mathflatPhone.replace(/[^0-9]/g, '').length < 10) {
-                        showToast('올바른 매쓰플랫 아이디(휴대폰 번호)를 입력해 주세요.', '📲');
-                        return;
-                    }
+        function validateStep(step) {
+            clearSignupError();
+            const value = id => document.getElementById(id).value.trim();
+            const fail = (id, message) => rejectStep(step, id, message);
+            switch (step) {
+                case 1: {
+                    const name = value('registerName').replace(/[\u0000-\u001f\u007f]/g, '').trim();
+                    if (!name || name.length > 30) return fail('registerName', '학생 이름을 1~30자로 입력해 주세요.');
+                    break;
                 }
+                case 2:
+                    if (!/^ufes\d{1,12}$/.test(value('registerId'))) return fail('registerId', 'ufes 뒤에 숫자 1~12자리를 입력해 주세요.');
+                    break;
+                case 3:
+                    if (!/^\d{4}$/.test(value('registerParentPhone'))) return fail('registerParentPhone', '유투엠 비밀번호는 숫자 4자리로 입력해 주세요.');
+                    break;
+                case 4:
+                    if (!selectedSchool || schoolInput.value !== selectedSchool.name || schoolCodeInput.value !== selectedSchool.code ||
+                        !schoolInput.value.trim() || schoolInput.value.trim().length > 60 || !/^[0-9A-Za-z]{3,12}$/.test(schoolCodeInput.value))
+                        return fail('registerSchool', '검색 결과에서 학교를 선택해 주세요.');
+                    break;
+                case 5:
+                    if (!/^(초[1-6]|[중고][1-3])$/.test(gradeSelect.value)) return fail('registerGrade', '학년을 선택해 주세요.');
+                    if (!/^\d{0,2}$/.test(value('registerClass'))) return fail('registerClass', '반을 다시 선택해 주세요.');
+                    break;
+                case 6:
+                    if (!teacherNames.has(value('registerTeacher'))) return fail('registerTeacher', '담당 선생님을 선택해 주세요.');
+                    break;
+                case 7: {
+                    const phone = value('registerMathflatPhone');
+                    const pw = value('registerMathflatPw');
+                    if (isMathflatSkipped && !phone && !pw) break;
+                    if (!/^[0-9 -]+$/.test(phone) || !/^\d{10,11}$/.test(phone.replace(/\D/g, '')))
+                        return fail('registerMathflatPhone', '휴대폰 번호 10~11자리를 입력하거나 ‘잘 모르겠어요’를 선택해 주세요.');
+                    if (!pw || pw.length > 64) return fail('registerMathflatPw', '매쓰플랫 비밀번호를 1~64자로 입력해 주세요.');
+                    break;
+                }
+                case 8:
+                    if (!document.getElementById('registerAgreement').checked) return fail('registerAgreement', '이용약관과 개인정보 처리방침에 동의해 주세요.');
+                    break;
+                default: return false;
             }
+            return true;
+        }
 
+        const idInput = document.getElementById('registerId');
+        const idNext = document.querySelector('#step2 .btn-group button:last-child');
+        let pendingIdCheck = null;
+
+        function cancelIdCheck() {
+            if (!pendingIdCheck) return;
+            pendingIdCheck.abort();
+            pendingIdCheck = null;
+            idNext.disabled = false;
+            idNext.textContent = '다음';
+        }
+        idInput.addEventListener('input', cancelIdCheck);
+
+        async function checkStudentId() {
+            const id = idInput.value;
+            const controller = new AbortController();
+            pendingIdCheck = controller;
+            idNext.disabled = true;
+            idNext.textContent = '확인 중…';
+            const fail = message => rejectStep(2, 'registerId', message);
+            const timer = setTimeout(() => {
+                if (pendingIdCheck !== controller) return;
+                cancelIdCheck();
+                fail('확인이 지연되고 있어요. 다시 시도해 주세요.');
+            }, 12000);
+            try {
+                const recaptchaToken = await getRecaptchaV3Token('register_id');
+                if (controller.signal.aborted) return;
+                const response = await fetch(`${BACKEND_URL}/api/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'checkId', id, recaptchaToken }),
+                    signal: controller.signal
+                });
+                const data = await response.json().catch(() => null);
+                if (controller.signal.aborted || idInput.value !== id || currentStep !== 2) return;
+                if (response.status === 429) return fail('확인 요청이 많아요. 잠시 후 다시 시도해 주세요.');
+                if (response.status === 403) return fail('보안 인증에 실패했어요. 다시 시도해 주세요.');
+                if (!response.ok || typeof data?.available !== 'boolean') throw new Error('ID check failed');
+                if (!data.available) return fail('이미 등록된 유투엠 아이디입니다. 아이디를 확인하거나 로그인해 주세요.');
+                updateStepView(3);
+            } catch {
+                if (!controller.signal.aborted) fail('아이디를 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+            } finally {
+                clearTimeout(timer);
+                if (pendingIdCheck === controller) cancelIdCheck();
+            }
+        }
+
+        function nextStep() {
+            if (isRegisterSubmitting || pendingIdCheck || currentStep >= TOTAL_REGISTER_STEPS || !validateStep(currentStep)) return;
+            if (currentStep === 2) return checkStudentId();
             updateStepView(currentStep + 1);
         }
 
         function prevStep() {
-            updateStepView(currentStep - 1);
+            if (!isRegisterSubmitting && currentStep > 1) updateStepView(currentStep - 1);
+        }
+
+        function validateRegistration() {
+            if (currentStep !== TOTAL_REGISTER_STEPS) {
+                nextStep();
+                return false;
+            }
+            for (let step = 1; step <= TOTAL_REGISTER_STEPS; step++) {
+                if (!validateStep(step)) return false;
+            }
+            return true;
         }
 
         let logoClickCount = 0;
@@ -948,6 +1632,11 @@
         });
 
         schoolInput.addEventListener('input', function() {
+            const revision = ++searchRevision;
+            selectedSchool = null;
+            schoolCodeInput.value = '';
+            schoolList.replaceChildren();
+            schoolList.classList.add('hidden');
             const query = this.value.trim();
             updateGradeOptions(query);
 
@@ -963,6 +1652,7 @@
             fetch(url)
                 .then(response => response.json())
                 .then(data => {
+                    if (revision !== searchRevision || query !== schoolInput.value.trim()) return;
                     schoolList.innerHTML = '';
                     if (data.schoolInfo && data.schoolInfo[1] && data.schoolInfo[1].row) {
                         const rows = data.schoolInfo[1].row;
@@ -974,6 +1664,8 @@
                             div.addEventListener('click', () => {
                                 schoolInput.value = item.SCHUL_NM;
                                 schoolCodeInput.value = item.SD_SCHUL_CODE;
+                                selectedSchool = { name: schoolInput.value, code: schoolCodeInput.value };
+                                clearSignupError();
                                 updateGradeOptions(item.SCHUL_NM);
                                 schoolList.innerHTML = '';
                                 schoolList.classList.add('hidden');
@@ -995,6 +1687,9 @@
         });
 
         function toggleMode(mode) {
+            cancelIdCheck();
+            document.body.classList.toggle('login-view', mode !== 'register');
+            document.body.classList.toggle('register-view', mode === 'register');
             const quickLinkCard = document.getElementById('quickLinkCard');
             const loginSwitch = document.getElementById('loginSwitchMode');
             const registerSwitch = document.getElementById('registerSwitchMode');
@@ -1005,7 +1700,6 @@
                 if (quickLinkCard) quickLinkCard.classList.add('hidden');
                 if (loginSwitch) loginSwitch.classList.add('hidden');
                 if (registerSwitch) registerSwitch.classList.remove('hidden');
-                isMathflatSkipped = false;
                 updateStepView(1);
 
                 const regInput = document.getElementById('registerId');
@@ -1035,11 +1729,7 @@
             e.preventDefault();
             if (isRegisterSubmitting) return;
 
-            const isAgreed = document.getElementById('registerAgreement').checked;
-            if (!isAgreed) {
-                showToast('이용약관 및 개인정보처리방침에 동의하셔야 회원가입이 완료됩니다.', '📜');
-                return;
-            }
+            if (!validateRegistration()) return;
 
             const payload = {
                 id: document.getElementById('registerId').value.trim().toLowerCase(),
@@ -1051,7 +1741,8 @@
                 schoolClassNum: document.getElementById('registerClass').value.trim(),
                 teacher: document.getElementById('registerTeacher').value,
                 mathflatPhone: document.getElementById('registerMathflatPhone').value.trim().replace(/[^0-9]/g, ''),
-                mathflatPw: document.getElementById('registerMathflatPw').value.trim()
+                mathflatPw: document.getElementById('registerMathflatPw').value.trim(),
+                policyConsent: true
             };
 
             isRegisterSubmitting = true;
@@ -1070,12 +1761,16 @@
                 if (res.ok) {
                     showToast('회원가입 완료! 발급된 정보로 로그인해 주세요.', '🎉', 4000);
                     setTimeout(() => {
-                        document.getElementById('registerForm').reset();
+                        registration.reset();
+                        selectedSchool = null;
+                        schoolCodeInput.value = '';
+                        isMathflatSkipped = false;
+                        searchRevision++;
                         toggleMode('login');
                         document.getElementById('loginId').value = payload.id;
                     }, 1200);
                 } else if (res.status === 409) {
-                    showToast("이미 등록된 유투엠 아이디입니다.", "⚠️");
+                    rejectStep(2, 'registerId', '이미 등록된 유투엠 아이디입니다.');
                 } else if (res.status === 429) {
                     showToast("가입 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.", "⏳");
                 } else if (res.status === 403 && data.error === 'bot') {
@@ -1170,3 +1865,4 @@
     </script>
 </body>
 </html>
+

@@ -1,0 +1,23 @@
+{
+  "name": "kst-rules-test",
+  "private": true,
+  "version": "1.0.0",
+  "description": "database.rules.json 과 로그인 보안(잠금·IP 제한·관리자 서버 로그인)을 Firebase 에뮬레이터에서 검증하는 테스트",
+  "scripts": {
+    "test": "firebase emulators:exec --only database --project demo-kst \"node rules.test.js\"",
+    "test:auth": "firebase emulators:exec --only auth,database --project demo-kst \"node auth.test.js\"",
+    "abuse": "firebase emulators:exec --only database --project demo-kst \"node abuse-baseline.test.js\"",
+    "test:e2e:chat-student": "cd ../.. && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/chat-student.e2e.js\"",
+    "test:e2e:chat-teacher": "cd ../.. && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/chat-teacher.e2e.js\"",
+    "test:e2e:admin-v2": "cd ../.. && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/admin-v2.e2e.js\"",
+    "test:e2e": "npm run test:e2e:chat-student && npm run test:e2e:chat-teacher && npm run test:e2e:admin-v2 && npm run test:e2e:news",
+    "test:e2e:news": "cd ../.. && backend/rules-test/node_modules/.bin/firebase emulators:exec --config backend/rules-test/firebase.e2e.json --only auth,database --project demo-kst \"node backend/rules-test/news.e2e.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.0",
+    "crypto-js": "^4.1.1",
+    "firebase": "^10.0.0",
+    "firebase-admin": "^12.1.0",
+    "firebase-tools": "^13.0.0"
+  }
+}

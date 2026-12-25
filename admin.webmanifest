@@ -1,0 +1,17 @@
+{
+  "name": "K&P 선생님",
+  "short_name": "K&P 선생님",
+  "description": "K&P 수학입시학원 선생님 페이지 — 학생 대화와 공지·자막 방송",
+  "id": "admin.html",
+  "start_url": "admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F4F6",
+  "theme_color": "#004bbf",
+  "lang": "ko",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -8,20 +8,173 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 |---|---|---|
 | `POST /api/student-login` | 없음(reCAPTCHA·락아웃·IP 한도) | 아이디+PIN을 서버가 검증하고 Firebase 커스텀 토큰 발급 |
 | `POST /api/register` | 없음(reCAPTCHA·IP 한도) | 학생 가입(계정 생성·암호화·DB 기록을 서버가 수행) |
-| `POST /api/account` | ID 토큰 | `set-pin`(로그인 PIN 변경) / `delete`(PIN 확인 후 회원 탈퇴, 관련 기록 전부 삭제) |
+| `POST /api/account` | ID 토큰(`consent-status`/`consent-accept`/`delete`는 동의 전에도 호출 가능) | `set-pin`(로그인 PIN 변경) / `delete`(PIN 확인 후 회원 탈퇴, 관련 기록 전부 삭제) / `consent-status`(현재 약관·개인정보 버전에 동의했는지) / `consent-accept`(동의 저장) |
 | `POST /api/admin` | ID 토큰(마스터 UID만) | 마스터 운영 도구: `locks`/`unlock`, `reset-pin`, `students`, `set-disabled`, `delete-student`, `attendance-get`/`attendance-set`, `status`, `lotto-resync`/`lotto-set-draw`/`lotto-clear-predictions` |
 | `POST /api/attendance` | ID 토큰 | 서버 시각 기준 오늘 출석 기록 + 랭킹용 횟수 + 출석 업적 |
 | `POST /api/lotto` | ID 토큰 | `status`(당첨번호·회차·접수 가능 여부) / `submit`(예측 제출) |
 | `GET /api/lotto` | `CRON_SECRET` | Vercel 크론: 추첨 직후 당첨번호 저장 + 예측 판정 + 로또 업적 지급 |
 | `POST /api/encrypt`, `/api/decrypt` | ID 토큰 | AES 암복호화(복호화는 본인/검증된 이름/관리자만) |
-| `GET /api/neis`, `/api/comcigan`, `/api/weather` | 없음 | 외부 API 프록시 |
+| `GET /api/neis`, `/api/weather` | 없음 | 외부 API 프록시. `GET /api/weather?data=exam-ranking`은 로그인 화면 대시보드용 시험 순위(아래 참고) |
 | `GET /api/health` | 없음(상세는 마스터 토큰) | 익명이면 `{ok:true}`만. 마스터 ID 토큰을 보내면 필수 환경변수 설정 여부를 true/false로 보여줌(값은 노출 안 함) |
 
-## 학생 인증 구조
+`backend/api/[kstRoute].js`는 학생 계정·인증·출석·암복호화·NEIS·health URL을 기존 핸들러(`backend/handlers/`)에 연결합니다. 관리·로또·날씨는 각각 독립 함수로 배포되어 Vercel 함수는 총 4개입니다. 기존 API 주소·메서드·인증은 동일합니다.
 
-학생의 Firebase 비밀번호는 **무작위 값**이다. PIN(4자리)은 `loginSecrets/{uid}`에 `scrypt(salt + PIN_PEPPER)` 해시로만 저장하고
-(클라이언트 접근 불가), 검증은 `/api/student-login`만 한다. 그래서 Firebase REST API를 직접 두드려도 PIN을 대입할 수 없다.
-기존 계정은 첫 로그인 때 자동 이전되고, `scripts/migrate-student-auth.js`로 한꺼번에 이전할 수도 있다.
+## 새 대화(학생별 대화방) — 설계와 이전
+
+학생과 선생님의 대화를 **학생마다 대화방 하나**로 바꾸는 새 구조. 예전에는 학생 글(`messages`)·선생님 답장(`student_messages`)·답장 사본(`messages/{id}/replies`)이 세 곳에 따로 쌓여서 화면이 매번 합쳐 보여 줬고, 대화 목록·읽음 표시·사진이 없었다.
+
+| 경로 | 내용 | 읽기 | 쓰기 |
+|---|---|---|---|
+| `chatMeta/{학생uid}` | 대화방 요약: `teacher`(담당) · `studentName`(암호문) · `lastAt`/`lastFrom`/`lastText`(마지막 말 미리보기, 암호문) · `unreadForTeacher`/`unreadForStudent`(안 읽은 수) · `studentReadAt`/`teacherReadAt`(여기까지 읽음) | 본인·선생님 | 학생은 정해진 필드만(담당은 프로필과 같아야 함, 안 읽은 수는 +1만, 읽음은 서버 시각만) |
+| `chatMsgs/{uid}/{id}` | 글 하나: `from`('student'/'teacher') · `teacher` · `text`(AES 암호문) · `img`(true면 사진 있음) · `at`(서버 시각) | 본인·선생님 | 학생은 새 글만(3초 간격, `writeThrottle` 기록과 같은 쓰기), 수정·삭제 불가 |
+| `chatImages/{uid}/{id}` | 사진: 압축한 JPEG의 base64(30만 자 미만) | 본인·선생님 | 메시지(`img:true`)와 **같은 쓰기**에서만 |
+| `chatTemplates/{선생님}/{id}` | 자주 쓰는 답변 | 선생님 | 선생님 |
+| `siteSettings/chatV2/enabled` | 새 대화 사용 스위치 | 로그인 사용자 | 마스터 |
+
+- **읽음 표시:** 글마다 읽음 여부를 쓰지 않고 "여기까지 읽음" 시각 하나로 계산한다(글이 `studentReadAt`보다 이르면 학생이 읽은 것). 안 읽은 수는 `ServerValue.increment`로 올리고 읽을 때 0으로.
+- **글 id:** Firebase push id 규칙(앞 8자 = 시각)을 따라 key 순서가 곧 시간순이다. 옛 대화를 옮길 때도 같은 규칙으로 만든다(`lib/chatMigration.js`).
+- **담당 선생님만 답한다:** 대화 목록은 `chatMeta`를 `teacher`로 걸러 보여 준다. ⚠️ 선생님 페이지가 공용 계정 하나로 로그인하므로 **규칙으로 선생님끼리 서로의 대화를 못 보게 막을 수는 없다**(화면에서만 가림). 선생님별 계정이 생기면 그때 규칙으로 막는다.
+- **사진:** Firebase Storage는 쓰지 않고(요금제 설정 필요) 클라이언트가 줄인 JPEG를 DB에 base64로 둔다. 오래된 사진은 정리 기능으로 지울 계획(단계 D).
+- **이전:** 마스터 화면 → 학생 관리 → "💬 새 대화 시스템" ① 옛 대화 옮기기 → ② 스위치 켜기. 옛 `messages`·`student_messages`는 **지우지 않고** 그대로 둔다(백업, 스위치를 끄면 예전 방식으로 돌아감). 답장 사본(`replies`)은 옮기지 않는다(중복). 선생님 바꾸기도 새 대화방의 담당을 함께 옮긴다.
+- **규칙 게시 순서:** 새 규칙은 옛 경로를 건드리지 않는 **추가**라서 먼저 게시해도 안전하다. 새 화면은 스위치가 켜질 때만 나타난다.
+- **화면:** 학생 `js/chat-student.js`(대화방·사진·읽음·보내는 중/실패 다시 보내기) · 선생님 `js/chat-teacher.js`(학생 목록·검색·필터·대화방·자주 쓰는 답변·소리/바탕화면 알림) · 공통 `js/chat-common.js` · 스타일 `css/chat.css`. 스위치가 꺼져 있으면 두 화면 모두 옛 방식 그대로 동작한다(`admin.html`의 `body.chat-v2` 클래스로 구분).
+- **글 복호화:** `/api/decrypt`가 `chatId`를 받아 본인 대화방의 글(또는 마지막 말 미리보기)만 풀어 준다. 관리자는 모두 풀 수 있다.
+- **사진 정리:** 사진은 DB에 base64로 들어가 용량을 먹는다. 마스터 화면 "🧹 오래된 사진 정리"(`chat-purge-images`, 기본 30일·최소 7일, 먼저 개수 미리보기)가 오래된 **사진만** 지우고 글은 남긴다. 화면에는 "사진을 볼 수 없어요"로 보인다.
+
+### 선생님 설치형 앱(PWA, 학원 Windows PC)
+`admin.webmanifest` + 아이콘(`assets/icon-*.png`)으로 선생님 페이지를 크롬/엣지에서 **앱으로 설치**할 수 있다(상단 [앱으로 설치] 버튼 또는 주소창의 설치 아이콘). 설치하면 바탕화면 아이콘·독립 창·작업표시줄 고정이 되고, 안 읽은 대화 수가 앱 아이콘 배지와 창 제목에 보인다.
+- 알림(소리·바탕화면)은 **창이 열려 있어야** 동작한다. 닫지 말고 **최소화**해 두도록 안내할 것. Windows "집중 지원(방해 금지)"이 켜져 있으면 바탕화면 알림이 안 보일 수 있다(소리·배지는 동작).
+- 공용 PC에서는 사용 후 로그아웃. 설치형이어도 로그인 정보는 브라우저 저장소에 남는다.
+- 서비스 워커(`sw.js`)는 오프라인 안내 화면만 담당한다(푸시 알림 없음). 창을 닫은 상태의 알림이 필요하면 별도 단계(FCM)가 필요하다.
+
+### 학원 소식(로그인 화면 카드)
+`academyNews/{id}` = `text`(1~120자) · `icon`(8자 이하) · `startAt`/`endAt`(ms, 끝 ≥ 시작) · `createdAt`. **읽기는 누구나(로그인 전 포함), 쓰기는 마스터만**(선생님 페이지에는 올리는 화면이 없다). 올리는 곳: 마스터 페이지 → 공지 & 전광판 → 🎉 학원 소식. 글은 화면에서 `textContent`로만 넣어 HTML이 실행되지 않는다. 게시 순서: `database.rules.json`을 먼저 게시해야 마스터 페이지에서 올릴 수 있다(안 올리면 "올리지 못했어요").
+
+### 검증
+- 규칙: `cd backend/rules-test && npm test`(110개) · `npm run test:auth`(이전·복호화·사진 정리·토큰 폐기·랭킹 이름·정책 동의 포함 123개) · `node backend/lib/chatMigration.test.js`(19개).
+- 화면 e2e(진짜 규칙 + Playwright): `npm run test:e2e`(학생 46 · 선생님 48 · 선생님 페이지 통합 35 · 학원 소식(로그인 화면+마스터) 22). 스크린샷은 `SHOT_DIR`(없으면 임시 폴더)에 저장.
+
+## 로그인 보안 (무차별 대입 방어)
+
+**원칙:** Firebase 로그인 주소(`signInWithPassword`)는 공개 웹 키만 있으면 누구나 서버를 거치지 않고 직접 두드릴 수 있어서, 우리가 잠금·IP 제한을 걸 수 없다. 그래서 **모든 계정의 Firebase 비밀번호는 아무도 모르는 무작위 값**으로 바꾸고, 실제 비밀번호(PIN)는 `loginSecrets/{uid}`에 `scrypt(salt + PIN_PEPPER)` 해시로만 저장해(클라이언트 접근 불가) 서버가 검증한다. 검증을 통과하면 Firebase 커스텀 토큰을 발급해 `signInWithCustomToken`으로 로그인한다.
+
+| 대상 | 로그인 경로 | 방어 |
+|---|---|---|
+| 학생 | `POST /api/student-login` `{ id, pin }` | 계정별 잠금(연속 실패 3회 30초 → 5회 2분 → 8회 10분 → 12회 1시간 → 30회 24시간), 실패 기억 **30일**(성공하면 즉시 초기화), IP별 시간당 300회, **IP별 "실패" 시간당 40회**(여러 계정에 흔한 PIN을 돌려 보는 스프레이 차단), reCAPTCHA |
+| 선생님 공용·마스터 | 같은 엔드포인트 `{ admin: true, email, password }` (`lib/adminLogin.js`) | 계정별 잠금(3회 1분 → 5회 10분 → 8회 1시간, 서비스 거부 방지로 최대 1시간), IP별 시간당 30회, **IP별 실패 시간당 10회**, 학생 계정은 이 경로 불가 |
+
+- 한 계정을 여러 IP로 분산 공격해도 30일 동안 서버가 평가하는 PIN 대입은 약 59회(예전엔 24시간 기억이라 약 650회). 계정마다 4자리 PIN 전체(1만 가지)를 돌리는 건 사실상 불가능하다.
+- **관리자 비밀번호:** Firebase의 "비밀번호 최대 6자" 정책과 무관하게 긴 비밀번호를 쓸 수 있다. 마스터 화면 → "로그인 잠금" → "🔑 관리자·마스터 비밀번호"에서 12자 이상(영문+숫자)으로 바꾼다. 약한 비밀번호는 시도 횟수가 제한되어도 결국 추측되므로 꼭 바꿔 둘 것.
+- **첫 로그인 자동 전환:** 아직 전환 안 된 관리자·학생 계정은 첫 로그인 때 Firebase 비밀번호를 한 번 확인(진실의 원천)한 뒤 해시를 저장하고 Firebase 비밀번호를 무작위로 교체한다. 전환된 계정은 Firebase 주소를 직접 두드려도 대입할 수 없다.
+- **옛 학생 계정 일괄 보호:** 로그인하지 않은 옛 계정은 Firebase 비밀번호가 `"00"+PIN` 그대로라 직접 대입에 노출된다. 마스터 화면의 "🛡️ 옛 학생 계정 보호" 버튼(또는 `scripts/migrate-student-auth.js`)으로 한꺼번에 전환한다(`lib/authMigration.js`). 저장된 PIN과 실제 비밀번호가 다른 계정은 건드리지 않고 목록으로 알려 준다(그 학생이 한 번 로그인하면 서버가 전환한다).
+- **잠금 풀기:** 마스터 화면 "로그인 잠금" 목록(관리자 계정은 `admin:이메일`로 보임). 마스터 로그인 자체가 안 될 때는 `scripts/reset-admin-login.js`(서비스 계정 키 필요)로 비밀번호를 새로 정하고 잠금을 푼다.
+- **알려진 한계:** 존재하지 않는 학생 아이디는 잠금 기록을 만들지 않아서, 같은 아이디에 3번 틀렸을 때 "잠김" 응답이 오느냐로 아이디가 존재하는지 짐작할 수 있다(아이디 형식이 `ufes숫자`로 정해져 있어 위험은 낮다). 누군가 일부러 틀려서 특정 학생을 잠글 수도 있다 — 마스터 화면에서 풀어 준다.
+- **검증:** `cd backend/rules-test && npm install && npm run test:auth` — 실제 Auth·Database 에뮬레이터 위에서 핸들러를 직접 호출해 123개 시나리오(30일 분산 공격 시뮬레이션, 스프레이, 같은 와이파이의 정상 로그인, 관리자 전환·무차별 대입·잠금 해제, 옛 계정 직접 대입 차단, 토큰 폐기, 새 대화 복호화 권한, 랭킹 이름, 정책 동의)를 돌린다.
+
+> **규칙 파일 위치:** `database.rules.json`은 2026-12-02에 소유자가 공개 저장소에서 삭제했다(Firebase 콘솔의 규칙이 실제 기준). 규칙 테스트·e2e는 `RULES_FILE=경로` 또는 `backend/rules-test/database.rules.json`(git 무시 사본)을 쓴다. 이 문서의 "`database.rules.json`을 게시"는 "최신 규칙을 Firebase 콘솔에 게시"로 읽는다. ⚠️ 파일을 지워도 **과거 커밋에는 남아 있어** 누구나 볼 수 있다(규칙은 비밀이 아니라 서버가 강제하는 것).
+
+## 정책 동의 (이용약관·개인정보 처리방침)
+
+2026-12에 추가된 필수 동의 절차(**이 변경은 이 세션이 아니라 다른 작업에서 이루어졌다** — `backend/lib/consent.js`, `consent.html`, `terms.html`, `privacy.html`, 그리고 `requireAuth`에 추가된 동의 검사가 전부 해당). 구조:
+
+- `backend/lib/consent.js`: `TERMS_VERSION`/`PRIVACY_VERSION`(날짜 문자열) 상수와 `hasCurrentConsent(database, uid)`. `consents/{uid}`에 `termsAgreed`·`privacyAgreed`·`termsVersion`·`privacyVersion`이 전부 현재 값과 같아야 동의한 것으로 본다. 약관을 고치면 이 버전 문자열을 올려서 전원 재동의를 요구할 수 있다.
+- `backend/lib/firebaseAdmin.js`의 `requireAuth(req, { checkRevoked, allowUnconsented })`: **`allowUnconsented`를 안 주면(기본값 false)** 토큰 검증 후 `ADMIN_UIDS`(관리자·마스터)가 아닌 사용자는 `hasCurrentConsent`를 확인하고, 동의가 없으면 `403 { error: "consent_required" }`로 막는다. **즉 `requireAuth(req)`를 쓰는 모든 API(encrypt, decrypt, attendance, lotto, health, account의 set-pin)는 기본적으로 동의를 강제한다.** 동의 전에도 호출돼야 하는 액션(`account.js`의 `consent-status`/`consent-accept`/`delete`)만 `allowUnconsented: true`를 명시한다. 관리자·마스터 UID는 이 검사 자체를 건너뛴다.
+- `POST /api/account`:
+  - `consent-status` → `{ required, termsVersion, privacyVersion }`(관리자면 `{ required:false, admin:true }`)
+  - `consent-accept` `{ termsAgreed:true, privacyAgreed:true }` → 둘 다 `true`가 아니면 `400 both_required`. 통과하면 `consents/{uid}`에 현재 버전과 `agreedAt`(서버 시각)·`method:"authenticated_web"`을 저장.
+- `backend/handlers/register.js`: 가입 시점에 `consents/{uid}`를 `method:"registration"`으로 함께 저장(새로 가입하는 학생은 가입 화면 자체가 동의를 포함하므로 추가 동의 화면을 보지 않음).
+- `consent.html`: 로그인은 됐지만 동의가 없는 학생이 오는 화면. `consent-status`를 불러 이미 동의했으면 바로 `index.html`로 보내고, 아니면 이용약관·개인정보 처리방침(각각 `terms.html`/`privacy.html`로 링크) 체크박스 두 개를 모두 체크해야 `consent-accept`를 호출한다. "동의하지 않음"을 누르면 로그아웃하고 `login.html`로 보낸다.
+- 어디서 `consent.html`로 보내는가: `index.html`의 로그인 초기화 흐름이 `consent-status`를 확인해 필요하면 리다이렉트한다(정확한 위치는 `index.html`에서 `consent.html` 검색).
+
+**이게 뜻하는 것(중요):** 기존에 이미 가입돼 있던 학생은 이 기능이 배포된 뒤 **한 번은 반드시 `consent.html`을 통과해야** 대화·출석·암복호화가 필요한 모든 기능이 다시 동작한다. 동의 전에는 멀쩡해 보이던 화면에서 복호화가 전부 실패(빈 문자열/오류)하거나 출석이 안 눌릴 수 있다 — **버그가 아니라 의도된 차단**이다. 새 API를 추가할 때 이 문서를 모르고 `requireAuth(req)`만 쓰면 자동으로 이 제약이 걸리니, 동의 없이도 불러야 하는 API라면 꼭 `allowUnconsented: true`를 명시할 것.
+
+**검증:** `backend/rules-test/auth.test.js`의 `[16] 정책 동의` 구간(동의 전 전부 차단 → 반쪽 동의 거부 → 동의 저장 → 동의 후 정상 → 버전이 바뀌면 다시 차단 → 탈퇴는 예외 → 관리자·마스터는 면제, 13개 시나리오). ⚠️ 이 테스트는 이번 점검에서 새로 추가한 것이다 — 동의 기능 자체가 배포될 때는 이 검사를 검증하는 자동 테스트가 전혀 없었고, 그래서 `[13]`/`[14]`/`[15]` 구간(새 대화 복호화·토큰 폐기·랭킹 이름 테스트)이 전부 `consent_required`로 조용히 깨져 있었다(테스트 계정에 동의 기록이 없었으므로). 지금은 그 세 구간 모두 테스트 계정에 `consents/{uid}`를 미리 심어 두도록 고쳤다.
+
+## 보안 점검 기록 (2026-12)
+전체 코드를 읽고 로컬 에뮬레이터에서 테스트로 확인했다(운영 서버에 실제 공격은 하지 않음).
+
+**고친 것**
+- `students/{uid}`: 학생이 자기 프로필에 **아무 이름의 칸이든, 아무리 큰 값이든** 쓸 수 있었다(모양 검사 없음). 이제 학생 화면이 실제로 쓰는 칸(이름·전화·담당·학교·학년·반·매쓰플랫·진급연도·다크모드 등)만, 칸마다 500자 이하·문자/숫자/참거짓만 허용한다. 목록에 없는 칸은 선생님(관리자)·마스터만 쓸 수 있고(서버는 규칙과 무관), 서버가 넣은 칸(`joinedAt` 등)은 학생이 못 바꾼다. 새 칸을 학생 화면에서 쓰게 되면 `database.rules.json`의 `students/$uid`에 추가해야 한다.
+- 마스터 API(`/api/admin`)와 계정 변경 API(`/api/account`): 계정을 정지하거나 로그인 정보를 폐기해도 **이미 발급된 토큰(최대 1시간)이 계속 통하던** 문제 → `requireAuth(req, { checkRevoked: true })`로 즉시 거부. 호출이 잦은 암복호화 API에는 켜지 않는다(조회 비용). PIN 변경은 10분에 10번으로 제한.
+- `backend/package-lock.json` 추가(설치 버전 고정, `npm audit` 가능).
+
+**랭킹 이름이 전부 "학생"으로 뜨던 문제(2026-12)**: 랭킹 화면은 `public_students/{uid}/name`(공개 사본)의 암호문을 서버(`/api/decrypt`)에 보내 푸는데, 서버는 그 값이 `students/{uid}/name`과 글자 그대로 같을 때만 풀어 줬다. 이름은 암호화할 때마다 암호문이 달라서, 학생이 프로필을 저장하면 `students` 쪽만 새 암호문이 되고 `public_students`는 그대로라 둘이 어긋났고, 서버가 거부하면 화면이 "학생"으로 대체했다. 이제 서버는 두 곳 중 어느 쪽과 같아도 "그 학생의 이름"으로 인정한다(`public_students`는 관리자·서버만 쓸 수 있어 학생이 값을 심을 수 없음). 그래도 `public_students` 기록 자체가 없는 학생은 "학생"으로 뜨므로 마스터 → 학생 관리의 **이름 동기화 점검·수정**으로 맞춘다.
+
+**점검했고 문제 없던 것**
+- 화면의 `innerHTML`: 사용자 글이 들어가는 곳은 모두 `escapeHTML`/`textContent`를 거침. 숫자만 들어가는 곳은 `typeof number` 확인.
+- 외부 요청(NEIS·KMA·로또): 호스트가 코드에 고정돼 있어 SSRF 없음. NEIS는 허용 엔드포인트 목록 + 파라미터 정규식 + 서버 키 덮어쓰기.
+- 출석·계정 변경: 토큰의 uid만 사용(다른 학생 uid를 넣는 방식의 접근 불가). 마스터 API는 맨 앞에서 마스터만 통과, 동작 이름은 `hasOwnProperty`로 조회.
+- 가입: IP 한도 + reCAPTCHA + 입력 허용 목록 + 이름 길이 제한. 탈퇴: PIN 잠금.
+- 저장소에 비밀키·서비스 계정·`.env` 없음(`.env.example`은 빈 칸). 클릭재킹 방지는 login/index/admin/master에 이미 있음.
+- 안드로이드 앱: 서버 인증서 오류는 무조건 거부, `AndroidApp` 다리는 우리 사이트에만 열고 다른 사이트에는 거둠, 사이트 판정은 호스트 기준.
+
+**알려진 한계·권장(미적용)**
+- 의존성 `uuid`(중간 위험 8건): `buf`를 직접 넘길 때만 문제라 우리 코드와 무관. 고치려면 `firebase-admin` 메이저 업그레이드가 필요해 보류.
+- `/api/decrypt`의 "본인 것" 판정은 "암호문이 본인 기록 안에 있는가"인데 학생이 자기 기록에 아무 글자를 쓸 수 있다. 지금은 학생이 읽을 수 있는 남의 암호문이 이름(랭킹용, 공개 의도)뿐이라 새는 정보는 없다. **학생이 읽을 수 있는 노드에 민감한 암호문을 새로 두지 말 것.**
+- 앱(`u2m/app`): `MIXED_CONTENT_ALWAYS_ALLOW`(앱은 평문 통신을 이미 막아 실효는 작음), `allowBackup="true"`, 앱 다리 허용 판정이 `http`도 인정 — 기기 테스트 후 `COMPATIBILITY_MODE`·`allowBackup=false`·https만 허용으로 조이는 것을 권장.
+- 학생이 프로필의 `teacher`·`grade`를 목록 밖 값으로 바꿀 수 있다(가입은 목록으로 검사). 해가 크지 않아 보류.
+- 선생님 페이지는 공용 계정 하나라 선생님끼리 서로의 대화를 규칙으로 막을 수 없다(위 대화 설계 참고).
+
+## 시험 순위(노션 공개 페이지)
+
+로그인 화면 **왼쪽 가장자리에 붙어 항상 열려 있는 "시험 순위" 패널**(900px 이상에서 로그인 카드 옆, 페이지가 열릴 때 왼쪽에서 한 번 튀어나옴)이 **학년별 가장 최근 시험의 순위**를 보여준다(행마다 닉네임(실명이면 가린 이름)·정답률만 표시하고, 문제 수는 시험 이름 아래에 `총 22문제`로 한 번만 표시. 학생마다 문제 수가 다를 때만 줄마다 표시. 맞은 문제 수는 보여주지 않음). 로그인 전에 누구나 볼 수 있는 공개 데이터라서 **닉네임과 점수만** 나간다(닉네임이 비어 있는 학생만 `홍*동`처럼 가운데 글자를 가린 이름).
+(`GET /api/weather?data=exam-ranking` — Vercel 무료 플랜의 서버 함수 12개 제한 때문에 `weather.js`에 같이 두었다. 구현은 `lib/examRanking.js`, `lib/notionPublic.js`.)
+
+**데이터 출처와 한계** — 노션의 공식 API(토큰)가 아니라, "웹에 공개"된 노션 페이지가 화면을 그릴 때 쓰는 내부 주소(`loadCachedPageChunkV2`/`queryCollection`/`syncRecordValuesMain`)를 읽는다.
+- 토큰은 필요 없지만, 노션이 화면 구조를 바꾸면 깨질 수 있고 **페이지가 계속 "웹에 공개"여야** 한다. 필요한 열이 없으면 `schema_changed`로 바로 실패하고(잘못된 값을 내보내지 않음), 직전에 성공한 결과를 `stale: true`로 계속 내보낸다.
+- `점수`·평균/최고/최저는 노션의 **수식 열**이라 공개 데이터에 값이 없다. 그래서 **점수 = 총문항 − 오답(맞은 문항 수)**, **정답률(%) = 맞은 수 ÷ 총문항**(소수 첫째 자리)으로 서버가 계산하고, 순위는 정답률 기준이다. 노션 수식이 다른 기준(예: 100점 환산)이라면 `lib/notionPublic.js`의 `computeResult`만 고치면 된다.
+
+**규칙**
+- **학년 탭은 시험 이름이 우선**: 이름에 `중1`·`중2`·`중3`·`고1`·`고2`·`고3`이 있으면 노션의 "학년" 칸과 상관없이 그 학년 탭에 넣는다(`gradeFromName`). `중1-2`처럼 뒤에 붙은 `-2`(학기)는 학년으로 읽지 않고, 학교급 글자 바로 뒤의 숫자 한 자리만 보며 이름에서 가장 먼저 나온 학년을 쓴다. 이름에서 학년을 못 찾으면 노션 "학년" 칸의 값을 쓴다.
+- **같은 이름 구분**: 화면에 나가는 순위 안에서 닉네임(또는 가린 이름)이 같은 **서로 다른 학생**이 있으면 이름 뒤에 `①②③…`을 붙인다(`numberSameNames`, 순위가 높은 학생부터 ①, 21명째부터는 `(21)`). 학생 구분은 노션 학생 페이지 기준이고, 겹치지 않는 이름·확인되지 않은 "익명"에는 붙이지 않는다.
+- **중복 줄 정리**: 한 시험에서 **같은 학생(노션 학생 페이지가 같음)의 같은 점수(맞은 수·총 문항) 줄이 여러 개면 한 줄만** 남긴다(`dedupeEntries` — 노션에 같은 성적이 중복 입력된 경우). 닉네임이 같아도 학생이 다르면 서로 다른 사람이라 그대로 두고, 같은 학생이라도 점수가 다르면(재응시 등) 그대로 둔다. 학생 연결이 없는 줄은 합치지 않는다. 순위·응시 인원·평균은 중복을 뺀 뒤 계산한다(5명 이상 입력됐는지 보는 기준은 노션에 입력된 줄 수).
+- 시험DB에서 오늘(KST)까지 치른(날짜·학년이 있는) 시험 중 **최근 90일 안의 시험**만 학년별로 최근 순으로 보고(`MAX_EXAM_AGE_DAYS` — 오래전에 치른 시험은 순위에 쓰지 않으며, 그 학년은 새 시험이 입력될 때까지 대시보드에서 빠진다), **5명 이상 입력된 가장 최근 날짜**를 고른다(입력 중인 시험만 있는 날짜는 건너뜀, `MIN_PARTICIPANTS`). 학생별성적의 `시험지` 연결로 점수를 모아 상위 10명을 만든다(동점은 같은 등수, 10위에 걸린 동점자는 함께 표시).
+- **같은 학년·같은 날 시험은 한 순위표로 합친다.** 실력별로 같은 날 시험을 둘(상위반/하위반 등)로 나눠 보는 경우가 있어서, 고른 날짜에 그 학년 시험이 여러 개면(응시 인원이 각각 5명 이상인 것만) 탭을 나누지 않고 **정답률 기준 하나의 순위**로 합친다(상위 10명도 시험을 가리지 않고 전체에서 뽑는다). 각 줄에는 그 학생이 어느 시험을 봤는지(`ranking[i].examName`)가 같이 나가서, 화면은 시험이 둘 이상일 때만 점수 아래에 작게 시험 이름을 보여 준다(하나뿐이면 지금처럼 안 보임). 제목(`exam.name`)도 시험이 여럿이면 이름을 모두 이어 붙인다("중2 기말(상위반) · 중2 기말(하위반)"). 참여 인원·평균/최고/최저 정답률은 합친 전체 기준이다. 중복 줄 정리(`dedupeEntries`)는 **시험마다 따로** 하므로, 서로 다른 시험 문서에 우연히 같은 학생 번호·점수가 있어도 합치지 않는다. 같은 날 시험 중 인원이 모자란 쪽만 조용히 빠지고, 날짜 자체에 5명 이상인 시험이 하나도 없으면 그 전 날짜로 넘어간다.
+- **닉네임이 실명을 드러내지 않게 막는다.** 순위에 오른 모든 학생의 이름(학생 페이지 제목)을 한 번에 읽어서, 닉네임이 **없거나 / 실명과 같거나 / 실명을 포함하거나 / 이름(성 뺀 두 글자)을 담았거나 / 실명의 일부(2글자 이상)이면** 서버에서 바로 `홍*동`처럼 가린 이름으로 바꾼다(3글자 `홍*동`, 4글자 `남**수`, 2글자 `이*`, 이름 뒤 괄호 영문 표기는 먼저 제거). 공백·대소문자·괄호는 무시하고, 우연히 글자가 겹치는 오탐은 안전 쪽이라 허용한다. (실제 데이터에서 닉네임이 있는 학생의 약 60%가 닉네임에 실명을 썼다.)
+- **다른 학생의 실명을 담은 닉네임도 가린다.** 성적표에 나오는 모든 학생(약 140명)의 이름을 함께 읽어, 닉네임이 (본인이 아닌) 다른 학생의 3글자 이상 실명을 담으면 가린다. 흔한 낱말이 걸리지 않게 전체 이름만 비교한다. 성만 적은 한 글자 닉네임(`박`)은 그대로 보여 준다.
+- **새 시험의 빈 닉네임은 이전 시험 닉네임을 이어 쓴다.** 닉네임은 시험마다 손으로 적어서 새 시험은 한동안 비어 있다. 그때는 같은 학생이 이전 시험에 적은 가장 최근 닉네임을 쓰고(이번에 직접 적은 닉네임이 우선), 위의 실명 검사를 똑같이 거친다. 어느 시험에도 닉네임이 없는 학생만 가린 이름이 나간다.
+- **확인할 수 없으면 숨긴다.** 이름을 읽지 못한 학생(학생 연결이 없거나 페이지 제목이 비어 있음)은 닉네임이 있어도 `익명`으로 내보내고, 이름 조회 요청 자체가 실패하면 닉네임이 실명인지 확인할 수 없으므로 **순위를 내보내지 않는다**(`name_lookup_failed` → 직전 결과 또는 502). 닉네임은 12자까지, 제어문자는 제거한다.
+- **실명은 어디에도 남기지 않는다.** 이름은 요청을 처리하는 동안 지역 변수로만 쓰고 버린다 — 응답·서버 캐시·로그에 없다(가린 값조차 따로 캐시하지 않는다). 응답에는 학생 페이지 id도 없다.
+- 한계: 닉네임이 영문 표기·별명처럼 실명과 글자가 겹치지 않으면서 실명을 암시하는 경우는 걸러내지 못한다. 완전히 막으려면 닉네임을 쓰지 않고 항상 가린 이름만 내보내면 된다.
+- 서버 메모리 10분 + Vercel 엣지 캐시(5분)로 노션 호출을 줄이고, IP별 시간당 300회로 제한한다. 오류는 502 `notion_unavailable`이고, 화면은 어느 경우든 대시보드를 숨길 뿐 로그인에는 영향이 없다.
+- 필요한 열: 시험DB `이름·날짜·학년`, 학생별성적 `시험지·학생이름·닉네임·총문항·오답`. 이름이 바뀌면 `lib/notionPublic.js`의 `REQUIRED_*_PROPS`와 읽는 곳을 같이 고친다.
+
+| 환경변수(모두 선택) | 설명 |
+|---|---|
+| `NOTION_PUBLIC_HOST` | 공개 노션 호스트(기본 `cool-sailboat-c27.notion.site`) |
+| `NOTION_PUBLIC_SCORES_PAGE_ID` / `NOTION_PUBLIC_EXAMS_PAGE_ID` | 학생별성적 / 시험DB 페이지 id(32자리, 기본값 내장) |
+
+테스트: `node backend/lib/notionPublic.test.js` (가짜 fetch, 네트워크·Firebase 불필요)
+
+## 요청 제한 (남용 방지)
+
+**Firebase 규칙** (`database.rules.json`, 콘솔에서 직접 게시) — 로그인한 학생이 직접 쓰는 경로의 연속 쓰기와 모양을 제한한다.
+- `messages`(학생→선생님): **3초 간격**. `timestamp`는 서버 시각이어야 하고, **같은 쓰기에서 `writeThrottle/{내uid}/messages`도 서버 시각으로 갱신**해야 받아 준다(규칙은 간격을 저장된 마지막 시각으로만 판단할 수 있다). 학생이 첫 메시지에 가짜 선생님 답글(`replies`)·정의되지 않은 필드를 붙이는 것도 막는다.
+- `suggestions`(원장 문의): **30초 간격**, 같은 방식(`writeThrottle/{uid}/suggestions`).
+- `device_status`: **20초 간격**(앱은 60초마다 보고), 모양 고정(`battery` 0~100, `lastUpdated` 서버 시각).
+- `student_messages`: 학생은 자기 알림의 `read` 표시만 바꿀 수 있다(알림 생성·내용 수정은 선생님만).
+- `mathQuizProgress`: 정답 번호(0~99)·`true`·`updatedAt` 모양만 허용.
+- 학생 화면(`index.html`)은 `pushWithThrottle()`로 새 글과 제한 기록을 한 번의 `update()`로 저장하고, 3초/30초 안에 다시 누르면 안내 문구를 보여 준다.
+- ⚠️ 규칙을 게시하기 **전에** 이 화면 변경이 먼저 배포돼 있어야 한다. 규칙을 먼저 게시하면 예전 화면(캐시된 페이지)에서는 메시지·문의가 거절된다(새로고침하면 정상).
+- 검증: `cd backend/rules-test && npm install && npm test` — 실제 Realtime Database 에뮬레이터(Java 필요)로 53개 시나리오를 돌린다. `npm run abuse`는 연타·쓰레기 데이터 시도가 막히는지 숫자로 보여 준다.
+
+**서버 API** — IP별(공개 API) 한도는 `lib/guard.js`의 `rejectIfRateLimited`, **로그인한 계정별** 한도는 `rejectIfUserRateLimited`(UID를 해시해 `rateLimits/user-{버킷}/` 아래에 센다. 관리자·마스터는 제외, DB 오류면 막지 않음).
+| API | 한도 |
+|---|---|
+| `/api/encrypt` | 계정당 분당 60회 |
+| `/api/decrypt` | 계정당 분당 300회 |
+| `/api/attendance` | 계정당 분당 20회 |
+- 초과하면 `429 user_limited` + `Retry-After`. 계산부는 `lib/quota.js`(테스트: `node backend/lib/quota.test.js`).
+
+## 태블릿 허용 사이트
+
+학원 태블릿 앱(브라우저)이 열 수 있는 사이트 목록을 서버에서 관리한다(`lib/tabletSites.js`).
+
+- **저장:** RTDB `config/tabletSites` `{ hosts, updatedAt, updatedBy }` (서버 관리자 SDK만 쓴다). 저장된 게 없으면 내장 기본 목록(우리 사이트·유투엠·매쓰플랫·나이스).
+- **앱이 읽기(공개):** `GET /api/weather?data=tablet-sites` → `{ ok, hosts, updatedAt }`. 호스트 이름뿐이라 비밀이 아니며, 서버 캐시 1분 + 엣지 캐시, IP당 한도 1200/시간(학원 태블릿이 같은 공유기를 쓰므로 넉넉히). 읽기에 실패하면 502이고, 앱은 마지막으로 받아 저장해 둔 목록을 계속 쓴다. (Vercel 함수 12개 제한 때문에 `weather.js`의 `data` 갈래로 붙였다.)
+- **마스터가 편집:** `POST /api/admin` `action: "tablet-sites-get" | "tablet-sites-set"` (마스터 UID만). 저장 시 `https://`·`www.`·경로를 떼어 호스트로 정리하고, 우리 사이트(`u2mkst.github.io`)는 항상 맨 앞에 넣는다. `co.kr`·`github.io` 같은 공용 도메인(그 아래 모든 사이트가 열림)이나 형식이 틀린 항목이 하나라도 있으면 **아무것도 저장하지 않고** `400 bad_hosts` + `rejected` 목록을 돌려준다. 최대 50개. 화면은 `master.html` "태블릿 허용 사이트".
+- **적용 시점:** 앱이 켤 때·10분마다·화면이 다시 켜질 때 받아 온다. 서버 캐시가 있어 저장 후 반영까지 최대 약 1~2분 + 태블릿 갱신 주기(최대 10분).
+- 검사 규칙은 앱의 `SiteAccessPolicy.java`와 같아야 한다(바꿀 때 양쪽을 같이). 테스트: `node backend/lib/tabletSites.test.js`.
 
 ## 로또
 
@@ -32,7 +185,9 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 ## 스크립트(`scripts/`)
 
 - `backfill-public-students.js`: 랭킹용 공개 노드 채우기(일회성)
-- `migrate-student-auth.js`: 기존 학생 계정을 서버 PIN 검증 방식으로 이전(미리보기 → `--apply`)
+- `migrate-student-auth.js`: 기존 학생 계정을 서버 PIN 검증 방식으로 이전(미리보기 → `--apply`). 마스터 화면 버튼과 같은 코드(`lib/authMigration.js`)를 쓴다
+- `reset-admin-login.js`: 관리자·마스터 로그인 복구(새 비밀번호 지정 + 잠금 해제)
+- `rotate-aes-key.js`: AES 키 교체(DB 전체의 암호문을 새 키로 다시 암호화). 기본은 미리보기, `--apply`로 실행, `--restore 백업파일`로 되돌림. `AES_KEY`를 바꿀 때만 쓴다(평소엔 안 씀).
 
 환경변수 목록은 `.env.example` 참고.
 

@@ -1,0 +1,57 @@
+/* Placeholders use the rendered content's own box. */
+html { scrollbar-gutter: stable; }
+:root { --sk-base:#e8eef5; --sk-glint:#f5f8fc; }
+:root[data-theme="dark"] { --sk-base:#283341; --sk-glint:#354251; }
+.sk-loading [data-sk], [data-sk-pending] {
+    position:relative; isolation:isolate; pointer-events:none; color:transparent!important;
+}
+.sk-loading [data-sk] > *, [data-sk-pending] > * { visibility:hidden!important; }
+.sk-loading [data-sk]::after, [data-sk-pending]::after {
+    content:""; position:absolute; inset:0; z-index:1; border-radius:10px;
+    background:linear-gradient(100deg,var(--sk-base) 25%,var(--sk-glint) 45%,var(--sk-base) 65%);
+    background-size:240% 100%; animation:sk-sweep 1.6s ease-in-out infinite;
+}
+@keyframes sk-sweep { from { background-position:100% 0; } to { background-position:0 0; } }
+@media(prefers-reduced-motion:reduce) {
+    .sk-loading [data-sk]::after,[data-sk-pending]::after { animation:none; background:var(--sk-base); }
+}
+body > [data-sk-overlay] { background:transparent!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }
+#mfBody { min-height:0; flex:none; block-size:clamp(24rem,55vh,40rem); overflow:auto; scrollbar-gutter:stable; }
+#mfBody > [data-sk-pending] { min-height:100%; }
+#weatherDetails { min-block-size:2.7em; }
+#studentListZone.student-list { block-size:220px; overflow:auto; }
+body.login-view .sk-login-frame { height:max(650px,min(78svh,780px)); grid-template-rows:minmax(0,1fr); }
+.login-view .sk-login-frame :is(.daily-study,.login-dashboard,.tablet-shell) { min-height:0; min-width:0; overflow:auto; }
+.login-view .sk-login-frame .tablet-shell { display:block; align-content:safe center; }
+.login-view .sk-login-frame .tablet-shell > .container { margin-inline:auto; }
+@media(max-width:760px) {
+    body.login-view .sk-login-frame { height:auto; grid-template-rows:auto 350px; }
+    .login-view .sk-login-frame .tablet-shell { grid-row:1; }
+    body.login-view .sk-login-frame :is(.daily-study,.login-dashboard) { grid-row:2; height:350px; min-height:0; }
+    .login-view .sk-login-frame #logoZone { display:flex; }
+    .login-view .sk-login-frame .daily-study { justify-content:safe center; }
+}
+
+/* Late news and ranking updates keep the form in the same row. */
+.login-view .sk-login-frame #logoZone { display:flex; }
+@media(min-width:761px) {
+    .login-view:not(.has-exam-ranking) .sk-login-frame #logoZone { visibility:hidden; }
+}
+.login-view .sk-login-frame #newsCard {
+    display:block; box-sizing:border-box; height:70px; overflow:auto; margin-bottom:12px;
+}
+.login-view .sk-login-frame #newsCard:not(.on) { visibility:hidden; }
+@media(max-width:760px) {
+    .login-view .sk-login-frame .daily-study .header-zone { display:none; }
+}
+#view-home .main-grid {
+    box-sizing:border-box; block-size:clamp(560px,72svh,760px); overflow:auto;
+    scrollbar-gutter:stable;
+}
+#view-home .home-rail #ddayText { min-block-size:4.5em; }
+@media(max-width:767px) {
+    #view-home .main-grid { block-size: min(72svh,720px); min-block-size:340px; }
+}
+:is(#adm-student-list,#adm-lock-list,#sched-list,#news-list,#sites-list) {
+    max-block-size:55svh; overflow:auto;
+}

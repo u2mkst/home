@@ -19,434 +19,353 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
 
-    <!-- 폰트 2종 적용: Plus Jakarta Sans (헤더/강조용), Pretendard (본문/입력용) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
 
     <style>
+        /* ============================================================
+           K&P 마스터 콘솔 — 리뉴얼(2026-12)
+           admin.html(선생님 페이지)과 같은 디자인 토큰(css/tokens.css, --kst-*)을 쓴다.
+           예전엔 유리같이 흐린 카드(backdrop-filter)·3겹으로 덧씌운 스타일이 섞여 있었는데,
+           전부 걷어내고 한 벌의 평평한(flat) 스타일로 다시 썼다. 기능(id·onclick)은 그대로 둔다.
+           ============================================================ */
         :root {
-            --font-title: 'Plus Jakarta Sans', -apple-system, sans-serif;
-            --font-body: 'Pretendard', -apple-system, sans-serif;
 
-            --sidebar-bg: #0b1830;
-            --sidebar-bg-2: #12294a;
-            --sidebar-text: rgba(255,255,255,0.65);
+
+
+            /* 아래는 모두 css/tokens.css의 --kst-* 를 그대로 가리킨다(이름만 옛날 것을 유지해
+               기존 인라인 style="...var(--border)..." 같은 참조가 깨지지 않게 한다). */
+            --primary: var(--kst-blue);
+            --primary-2: var(--kst-blue-hover);
+            --primary-light: var(--kst-blue-soft);
+            --text-main: var(--kst-text);
+            --text-sub: var(--kst-text-muted);
+            --text-muted: var(--kst-text-muted);
+            --border: var(--kst-border);
+            --border-color: var(--kst-border);
+            --danger: var(--kst-danger);
+            --success: var(--kst-success);
+            --warning: #b45309;
+            --warning-soft: #fef3e2;
+
+            --sidebar-bg: #15202e;
+            --sidebar-bg-2: #0e1621;
+            --sidebar-text: rgba(255, 255, 255, .68);
             --sidebar-text-active: #ffffff;
+            --sidebar-border: rgba(255, 255, 255, .08);
 
-            --glass-card: rgba(255, 255, 255, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.9);
-            --glass-shine: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.15) 100%);
-            --glass-blur: blur(26px) saturate(180%);
-
-            --primary: #004bbf;
-            --primary-2: #003a94;
-            --primary-light: rgba(0, 75, 191, 0.1);
-            --text-main: #0f172a;
-            --text-sub: #64748b;
-            --danger: #ef4444;
-            --success: #10b981;
-            --warning: #f59e0b;
-
-            --shadow-glass: 0 16px 36px 0 rgba(31, 38, 135, 0.09), inset 0 1px 1px rgba(255,255,255,0.7);
-            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+            --spring: cubic-bezier(.22, 1, .36, 1);
         }
-        @keyframes lgPopIn { 0% { opacity: 0; transform: scale(0.85) translateY(14px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-        @keyframes fadeSlideIn { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+
+        @keyframes mcPopIn { from { opacity: 0; transform: scale(.96) translateY(10px); } to { opacity: 1; transform: none; } }
+        @keyframes mcFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
         * { box-sizing: border-box; }
-
         html, body { height: 100%; }
         body {
             font-family: var(--font-body);
-            background: radial-gradient(1200px 800px at 100% 0%, #dbeafe 0%, transparent 55%),
-                        radial-gradient(1000px 700px at 0% 100%, #e0f2fe 0%, transparent 55%),
-                        #eef1f8;
+            background: var(--kst-page);
             margin: 0;
             min-height: 100vh;
             color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
         }
-
         .hidden { display: none !important; }
 
         /* ===================== 로그인 화면 ===================== */
-        #login-view {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-        }
+        #login-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
         .login-card {
-            width: 100%;
-            max-width: 400px;
-            background: var(--glass-card);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--shadow-glass);
-            border-radius: 28px;
-            padding: 36px 28px;
-            text-align: center;
-            animation: lgPopIn 0.5s var(--spring);
+            width: 100%; max-width: 400px; background: var(--kst-surface);
+            border: 1px solid var(--kst-border); box-shadow: var(--kst-shadow-card);
+            border-radius: var(--kst-radius-xl); padding: 40px 32px;
+            text-align: center; animation: mcPopIn .4s var(--spring);
         }
         .login-emblem {
-            width: 56px; height: 56px; border-radius: 18px; margin: 0 auto 16px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-2));
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 10px 24px rgba(0,75,191,0.35);
+            width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 18px;
+            background: var(--primary); display: flex; align-items: center; justify-content: center;
         }
-        .login-emblem img { width: 30px; height: auto; filter: brightness(0) invert(1); }
-        .admin-title {
-            font-family: var(--font-title);
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 4px;
-            letter-spacing: -0.5px;
-        }
-        .admin-subtitle {
-            font-family: var(--font-title);
-            font-size: 0.85rem;
-            color: var(--text-sub);
-            font-weight: 600;
-            margin-bottom: 26px;
-        }
+        .login-emblem img { width: 28px; height: auto; filter: brightness(0) invert(1); }
+        .admin-title { font-family: var(--font-title); font-size: 1.4rem; font-weight:700; color: var(--text-main); margin-bottom: 4px; letter-spacing: -.4px; }
+        .admin-subtitle { font-size: .88rem; color: var(--text-sub); font-weight: 600; margin-bottom: 26px; }
 
-        /* 폼 제어 */
-        .form-group { margin-bottom: 14px; text-align: left; }
-        .form-group label {
-            display: block; font-size: 0.83rem; font-weight: 600;
-            color: var(--text-sub); margin-bottom: 6px;
-        }
+        /* ===================== 입력 폼 ===================== */
+        .form-group { margin-bottom: 16px; text-align: left; }
+        .form-group label { display: block; font-size: .83rem; font-weight: 700; color: var(--text-sub); margin-bottom: 7px; }
         .form-control {
-            width: 100%; padding: 12px 16px; border: 1px solid rgba(15,23,42,0.1);
-            border-radius: 14px; background: rgba(255,255,255,0.8);
-            font-family: var(--font-body); font-size: 0.95rem; color: var(--text-main);
-            transition: all 0.25s ease;
+            width: 100%; padding: 12px 14px; border: 1px solid var(--kst-border);
+            border-radius: var(--kst-radius-md); background: var(--kst-surface-soft);
+            font-family: var(--font-body); font-size: .95rem; color: var(--text-main);
+            transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
         }
-        .form-control:focus {
-            outline: none; border-color: var(--primary); background: #fff;
-            box-shadow: 0 0 0 4px rgba(0, 75, 191, 0.12);
-        }
-        textarea.form-control { resize: none; }
+        .form-control:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: var(--kst-focus-ring); }
+        textarea.form-control { resize: vertical; min-height: 64px; line-height: 1.5; }
+        select.form-control { cursor: pointer; }
 
-        /* ===================== 버튼 시스템 ===================== */
+        /* ===================== 버튼 ===================== */
         .btn-block {
-            font-family: var(--font-title);
-            display: inline-flex; justify-content: center; align-items: center;
-            width: 100%; padding: 12px 18px; border-radius: 14px;
-            font-size: 0.92rem; font-weight: 700; border: none; cursor: pointer;
-            margin-bottom: 10px; text-align: center;
-            transition: transform 0.3s var(--spring), box-shadow 0.3s var(--ease-smooth), filter 0.2s ease;
+            font-family: var(--font-body);
+            display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+            width: 100%; padding: 12px 18px; border-radius: var(--kst-radius-md);
+            font-size: .92rem; font-weight: 700; border: 1px solid transparent; cursor: pointer;
+            margin-bottom: 10px; text-align: center; line-height: 1.3;
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
         }
-        .btn-block:hover { transform: translateY(-2px); filter: brightness(1.03); }
-        .btn-block:active { transform: scale(0.97); }
+        .btn-block:active { transform: scale(.98); }
+        .btn-block:disabled, .btn-secondary { cursor: not-allowed; opacity: .6; }
 
-        .btn-purple { background: linear-gradient(135deg, #1f6fe0, var(--primary)); color: white; box-shadow: 0 8px 20px rgba(0, 75, 191, 0.3); }
-        .btn-green { background: linear-gradient(135deg, #34d399, var(--success)); color: white; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
-        .btn-orange { background: linear-gradient(135deg, #fbbf24, var(--warning)); color: white; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3); }
-        .btn-red { background: rgba(239, 68, 68, 0.12); color: var(--danger); box-shadow: none; }
-        .btn-red:hover { background: var(--danger); color: white; }
-        .btn-gray { background-color: rgba(15,23,42,0.06); color: var(--text-sub); box-shadow: none; }
-        .btn-secondary { background-color: rgba(15,23,42,0.06); color: var(--text-sub); box-shadow: none; cursor: not-allowed; }
+        .btn-purple { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .btn-purple:hover:not(:disabled) { background: var(--primary-2); border-color: var(--primary-2); }
+        .btn-green { background: var(--success); border-color: var(--success); color: #fff; }
+        .btn-green:hover { filter: brightness(1.08); }
+        .btn-orange { background: #fff; border-color: var(--kst-border-strong); color: var(--text-main); }
+        .btn-orange:hover { background: var(--kst-surface-soft); }
+        .btn-red { background: var(--kst-danger-soft); border-color: var(--kst-danger-border); color: var(--danger); }
+        .btn-red:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+        .btn-secondary { background: #fff; border-color: var(--kst-border-strong); color: var(--text-main); }
 
         .btn-group-flex { display: flex; gap: 8px; margin-top: 10px; }
-        .btn-group-flex .btn-block { margin-bottom: 0; padding: 10px; font-size: 0.85rem; }
+        .btn-group-flex .btn-block { margin-bottom: 0; }
 
-        /* ===================== 앱 셸 (사이드바 레이아웃) ===================== */
+        /* ===================== 앱 셸(사이드바 + 본문) ===================== */
         #admin-view { display: none; min-height: 100vh; }
         .app-shell { display: flex; min-height: 100vh; }
 
         .sidebar {
-            width: 248px; flex-shrink: 0;
+            width: 258px; flex-shrink: 0;
             background: linear-gradient(180deg, var(--sidebar-bg), var(--sidebar-bg-2));
             color: var(--sidebar-text);
             display: flex; flex-direction: column;
-            padding: 22px 14px;
+            padding: 20px 14px;
             position: sticky; top: 0; height: 100vh; overflow-y: auto;
         }
         .sidebar-brand {
             display: flex; align-items: center; gap: 10px;
-            padding: 6px 10px 22px;
-            font-family: var(--font-title); font-weight: 800; color: #fff; font-size: 1.05rem;
+            padding: 4px 8px 18px;
+            font-family: var(--font-title); font-weight:700; color: #fff; font-size: 1.02rem;
         }
         .sidebar-brand .emblem {
-            width: 34px; height: 34px; border-radius: 10px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-2));
-            display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+            width: 32px; height: 32px; border-radius: 9px; flex: none;
+            background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1rem;
         }
+
+        /* 설정 찾기 — 메뉴가 많아 원하는 카드를 못 찾을 때 이름으로 바로 걸러 준다 */
+        .nav-search { position: relative; margin: 0 2px 14px; }
+        .nav-search input {
+            width: 100%; padding: 10px 14px 10px 34px; border-radius: 999px;
+            border: 1px solid var(--sidebar-border); background: rgba(255, 255, 255, .07);
+            color: #fff; font-family: var(--font-body); font-size: .85rem;
+        }
+        .nav-search input::placeholder { color: rgba(255, 255, 255, .45); }
+        .nav-search input:focus { outline: none; background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .3); }
+        .nav-search::before {
+            content: '🔎'; position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+            font-size: .82rem; opacity: .55; pointer-events: none;
+        }
+        .nav-empty { display: none; padding: 16px 12px; font-size: .82rem; color: rgba(255, 255, 255, .45); line-height: 1.5; }
+        .nav-empty.show { display: block; }
+
         .nav-group-label {
-            font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-            color: rgba(255,255,255,0.35); padding: 14px 12px 6px;
+            font-size: .68rem; font-weight:700; text-transform: uppercase; letter-spacing: .07em;
+            color: rgba(255, 255, 255, .32); padding: 14px 10px 6px;
         }
+        .nav-group-label:first-of-type { padding-top: 2px; }
         .nav-item {
             display: flex; align-items: center; gap: 10px;
-            padding: 11px 12px; border-radius: 12px; cursor: pointer;
-            font-size: 0.9rem; font-weight: 600; color: var(--sidebar-text);
-            transition: background 0.2s ease, color 0.2s ease;
-            margin-bottom: 2px;
+            padding: 10px 10px; border-radius: 10px; cursor: pointer;
+            font-size: .89rem; font-weight: 600; color: var(--sidebar-text);
+            transition: background-color .15s ease, color .15s ease;
+            margin-bottom: 1px; line-height: 1.35;
         }
-        .nav-item .nav-icon { font-size: 1.05rem; width: 22px; text-align: center; }
-        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
-        .nav-item.active { background: rgba(255,255,255,0.12); color: var(--sidebar-text-active); }
+        .nav-item .nav-icon { font-size: 1.02rem; width: 20px; text-align: center; flex: none; }
+        .nav-item:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+        .nav-item.active { background: var(--primary); color: #fff; }
         .nav-item .nav-badge {
-            margin-left: auto; background: var(--danger); color: #fff; font-size: 0.68rem;
-            font-weight: 800; padding: 1px 7px; border-radius: 999px; min-width: 18px; text-align: center;
+            margin-left: auto; background: var(--danger); color: #fff; font-size: .68rem;
+            font-weight:700; padding: 1px 7px; border-radius: 999px; min-width: 18px; text-align: center; flex: none;
         }
-        .sidebar-footer { margin-top: auto; padding-top: 14px; }
+        .sidebar-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--sidebar-border); }
         .sidebar-logout {
-            width: 100%; background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.75);
-            border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px;
-            font-family: var(--font-body); font-size: 0.85rem; font-weight: 700; cursor: pointer;
-            transition: all 0.2s ease;
+            width: 100%; background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .75);
+            border: 1px solid var(--sidebar-border); border-radius: var(--kst-radius-md); padding: 10px;
+            font-family: var(--font-body); font-size: .85rem; font-weight: 700; cursor: pointer;
+            transition: background-color .15s ease, color .15s ease; margin-top: 12px;
         }
-        .sidebar-logout:hover { background: rgba(239,68,68,0.25); color: #fff; }
+        .sidebar-logout:hover { background: rgba(217, 45, 32, .35); color: #fff; }
 
         .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
         .topbar {
             display: flex; align-items: center; justify-content: space-between;
-            padding: 20px 30px; gap: 16px; flex-wrap: wrap;
+            padding: 20px 32px; gap: 16px; flex-wrap: wrap;
+            background: var(--kst-surface); border-bottom: 1px solid var(--kst-border);
         }
-        .topbar-title { font-family: var(--font-title); font-size: 1.3rem; font-weight: 800; }
-        .topbar-sub { font-size: 0.82rem; color: var(--text-sub); font-weight: 600; margin-top: 2px; }
+        .topbar-title { font-family: var(--font-title); font-size: 1.25rem; font-weight:700; letter-spacing: -.3px; }
+        .topbar-sub { font-size: .82rem; color: var(--text-sub); font-weight: 600; margin-top: 2px; }
         .conn-pill {
             display: inline-flex; align-items: center; gap: 6px;
-            background: rgba(16,185,129,0.12); color: var(--success);
-            font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+            background: #eafaf2; color: var(--success);
+            font-size: .78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px;
         }
-        .conn-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+        .conn-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); flex: none; }
 
-        .content-scroll { padding: 0 30px 40px; flex: 1; }
-        .content-section { display: none; animation: fadeSlideIn 0.35s var(--ease-smooth); }
+        .content-scroll { padding: 24px 32px 48px; flex: 1; max-width: 1040px; }
+        .content-section { display: none; animation: mcFadeIn .25s var(--spring); }
         .content-section.active { display: block; }
 
         /* 개요 통계 카드 */
-        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
-        .stat-card {
-            background: var(--glass-card); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--glass-border); border-radius: 20px; padding: 18px 20px; box-shadow: var(--shadow-glass);
-        }
-        .stat-card .stat-label { font-size: 0.78rem; color: var(--text-sub); font-weight: 700; margin-bottom: 8px; }
-        .stat-card .stat-value { font-family: var(--font-title); font-size: 1.5rem; font-weight: 800; }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: var(--kst-surface); border: 1px solid var(--kst-border); border-radius: var(--kst-radius-lg); padding: 18px 20px; box-shadow: var(--kst-shadow-card); }
+        .stat-card .stat-label { font-size: .78rem; color: var(--text-sub); font-weight: 700; margin-bottom: 8px; }
+        .stat-card .stat-value { font-family: var(--font-title); font-size: 1.4rem; font-weight:700; line-height: 1.2; }
         .stat-card.ok .stat-value { color: var(--success); }
         .stat-card.warn .stat-value { color: var(--danger); }
 
-        /* 패널 카드 */
+        /* 패널 카드 — 화면을 구성하는 기본 단위 */
         .panel-card {
-            position: relative;
-            background: var(--glass-card);
-            padding: 24px 22px;
-            border-radius: 24px;
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--shadow-glass);
-            margin-bottom: 20px;
-            overflow: hidden;
-        }
-        .panel-card::before {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-            background: var(--glass-shine);
+            background: var(--kst-surface); padding: 24px; border-radius: var(--kst-radius-xl);
+            border: 1px solid var(--kst-border); box-shadow: var(--kst-shadow-card);
+            margin-bottom: 18px;
         }
         .panel-card h3 {
-            font-family: var(--font-title); margin-top: 0; margin-bottom: 6px;
-            font-size: 1.05rem; color: var(--text-main); font-weight: 800;
-            display: flex; align-items: center; gap: 8px;
+            font-family: var(--font-title); margin: 0 0 8px; font-size: 1.08rem; color: var(--text-main);
+            font-weight:700; display: flex; align-items: center; gap: 8px; letter-spacing: -.2px;
         }
-        .panel-desc { font-size: 0.82rem; color: var(--text-sub); margin: 0 0 16px; line-height: 1.5; }
+        .panel-desc { font-size: .87rem; color: var(--text-sub); margin: 0 0 18px; line-height: 1.6; }
+        .panel-desc b { color: var(--text-main); }
+        .adm-meta { font-size: .83rem; color: var(--text-sub); line-height: 1.6; word-break: break-word; }
 
-        /* 학교 검색 자동완성 */
-        .autocomplete-list {
-            position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 50;
-            background: #fff; border: 1px solid rgba(15,23,42,0.08); border-radius: 14px; box-shadow: var(--shadow-glass);
-            max-height: 220px; overflow-y: auto; list-style: none; margin: 0; padding: 6px; text-align: left;
-        }
-        .autocomplete-item { padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; color: var(--text-main); cursor: pointer; }
-        .autocomplete-item:hover { background: rgba(0, 75, 191, 0.1); }
-        .autocomplete-item .school-region { font-size: 0.76rem; color: var(--text-sub); margin-left: 6px; }
-        .selected-school-badge {
-            display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600;
-            color: var(--primary); background: var(--primary-light); padding: 6px 12px; border-radius: 999px;
-            margin: -6px 0 14px 0;
-        }
-
-        /* 피드 리스트 */
-        .feed-container { display: flex; flex-direction: column; gap: 12px; }
-        .feed-bulkbar {
-            display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap;
-        }
-        .feed-select-all {
-            display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600;
-            color: var(--text-sub); cursor: pointer; user-select: none;
-        }
+        /* 피드 리스트(알림 수신함 등) */
+        .feed-container { display: flex; flex-direction: column; gap: 10px; }
+        .feed-bulkbar { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+        .feed-select-all { display: flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 600; color: var(--text-sub); cursor: pointer; user-select: none; }
         .feed-select-all input { width: 16px; height: 16px; cursor: pointer; }
-        .feed-selected-count { font-size: 0.8rem; font-weight: 700; color: var(--primary); }
-        .feed-bulk-delete-btn { width: auto; margin: 0; padding: 8px 16px; font-size: 0.82rem; }
+        .feed-selected-count { font-size: .8rem; font-weight: 700; color: var(--primary); }
+        .feed-bulk-delete-btn { width: auto; margin: 0; padding: 8px 16px; font-size: .82rem; }
         .feed-item-header { display: flex; align-items: flex-start; gap: 10px; }
         .feed-item-cb { width: 16px; height: 16px; margin-top: 3px; cursor: pointer; flex-shrink: 0; }
         .feed-item-body { flex: 1; min-width: 0; }
-        .feed-item {
-            background: rgba(255,255,255,0.65); border: 1px solid rgba(15,23,42,0.05);
-            border-radius: 18px; padding: 16px; text-align: left; transition: transform 0.3s var(--spring);
-        }
-        .feed-item:hover { transform: translateY(-2px); }
-        .feed-badge {
-            display: inline-block; font-family: var(--font-title); font-size: 0.75rem; font-weight: 700;
-            padding: 3px 9px; border-radius: 8px; margin-bottom: 8px;
-        }
-        .badge-inquiry { background-color: var(--primary-light); color: var(--primary); }
-        .feed-meta { font-size: 0.82rem; color: var(--text-sub); margin-bottom: 6px; }
+        .feed-item { background: var(--kst-surface-soft); border: 1px solid var(--kst-border); border-radius: var(--kst-radius-lg); padding: 14px 16px; text-align: left; }
+        .feed-badge { display: inline-block; font-family: var(--font-title); font-size: .74rem; font-weight: 700; padding: 3px 9px; border-radius: var(--kst-radius-sm); margin-bottom: 8px; }
+        .badge-inquiry { background: var(--kst-blue-soft); color: var(--primary); }
+        .feed-meta { font-size: .82rem; color: var(--text-sub); margin-bottom: 6px; }
         .feed-meta b { color: var(--text-main); }
-        .feed-body {
-            font-size: 0.9rem; color: var(--text-main); line-height: 1.45; white-space: pre-wrap;
-            background: rgba(255,255,255,0.9); padding: 12px; border-radius: 12px;
-            border: 1px solid rgba(15,23,42,0.05); margin-bottom: 8px;
-        }
-        .no-data { text-align: center; color: var(--text-sub); padding: 30px 0; font-size: 0.88rem; }
+        .feed-body { font-size: .9rem; color: var(--text-main); line-height: 1.55; white-space: pre-wrap; background: #fff; padding: 12px; border-radius: var(--kst-radius-sm); border: 1px solid var(--kst-border); margin-bottom: 8px; }
+        .no-data { text-align: center; color: var(--text-sub); padding: 32px 0; font-size: .88rem; line-height: 1.6; }
 
         /* DB 탐색기 */
-        .db-warning {
-            background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #92400e;
-            border-radius: 14px; padding: 12px 16px; font-size: 0.82rem; line-height: 1.5; margin-bottom: 16px;
-        }
+        .db-warning { background: var(--warning-soft); border: 1px solid #fbd9a3; color: #92400e; border-radius: var(--kst-radius-lg); padding: 12px 16px; font-size: .82rem; line-height: 1.6; margin-bottom: 16px; }
         .db-toolbar { display: flex; gap: 10px; margin-bottom: 16px; }
         .db-toolbar .form-control { margin: 0; }
         .db-toolbar button.btn-block { width: auto; white-space: nowrap; margin: 0; padding: 12px 18px; }
-        .db-tree-container {
-            background: rgba(15,23,42,0.03); border: 1px solid rgba(15,23,42,0.06); border-radius: 16px;
-            padding: 14px 16px; max-height: 60vh; overflow: auto; font-size: 0.85rem;
-        }
+        .db-tree-container { background: var(--kst-surface-soft); border: 1px solid var(--kst-border); border-radius: var(--kst-radius-lg); padding: 14px 16px; max-height: 60vh; overflow: auto; font-size: .85rem; }
         .db-node { margin-bottom: 2px; }
-        .db-node summary {
-            cursor: pointer; padding: 6px 8px; border-radius: 8px; list-style: none;
-            display: flex; align-items: center; gap: 8px;
-        }
+        .db-node summary { cursor: pointer; padding: 6px 8px; border-radius: var(--kst-radius-sm); list-style: none; display: flex; align-items: center; gap: 8px; }
         .db-node summary::-webkit-details-marker { display: none; }
-        .db-node summary:hover { background: rgba(79,70,229,0.08); }
-        .db-node summary::before { content: '▶'; font-size: 0.65rem; color: var(--text-sub); transition: transform 0.2s ease; }
+        .db-node summary:hover { background: var(--kst-blue-soft); }
+        .db-node summary::before { content: '▶'; font-size: .65rem; color: var(--text-sub); transition: transform .15s ease; }
         .db-node[open] > summary::before { transform: rotate(90deg); }
-        .db-children { margin-left: 18px; padding-left: 10px; border-left: 1px dashed rgba(15,23,42,0.12); }
+        .db-children { margin-left: 18px; padding-left: 10px; border-left: 1px dashed var(--kst-border-strong); }
         .db-key { font-weight: 700; color: var(--primary); font-family: 'SFMono-Regular', Consolas, monospace; }
-        .db-count { font-size: 0.72rem; color: var(--text-sub); font-weight: 600; }
+        .db-count { font-size: .72rem; color: var(--text-sub); font-weight: 600; }
         .db-leaf { padding: 4px 8px; word-break: break-all; }
         .db-val { color: var(--text-main); font-family: 'SFMono-Regular', Consolas, monospace; }
-        .db-dec-badge { font-size: 0.68rem; font-weight: 700; color: var(--success); background: rgba(16,185,129,0.12); padding: 1px 6px; border-radius: 999px; cursor: help; }
+        .db-dec-badge { font-size: .68rem; font-weight: 700; color: var(--success); background: #eafaf2; padding: 1px 6px; border-radius: 999px; cursor: help; }
 
-        /* 모달 레이아웃 */
-        .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(10px) saturate(140%); z-index: 1000;
-            justify-content: center; align-items: center;
-        }
-        .modal-box {
-            background: rgba(255,255,255,0.9); width: 90%; max-width: 380px; padding: 24px;
-            border-radius: 28px; border: 1px solid var(--glass-border);
-            box-shadow: 0 28px 56px -12px rgba(0,0,0,0.3); box-sizing: border-box;
-            animation: lgPopIn 0.4s var(--spring);
-        }
+        /* 모달 */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 1000; justify-content: center; align-items: center; padding: 16px; }
+        .modal-box { background: #fff; width: 90%; max-width: 380px; padding: 24px; border-radius: var(--kst-radius-xl); border: 1px solid var(--kst-border); box-shadow: var(--kst-shadow-modal); box-sizing: border-box; animation: mcPopIn .3s var(--spring); }
 
         /* 반응형: 좁은 화면에서는 사이드바를 상단 가로 탭으로 */
         @media (max-width: 860px) {
             .app-shell { flex-direction: column; }
-            .sidebar {
-                width: 100%; height: auto; position: sticky; top: 0; z-index: 40;
-                flex-direction: row; align-items: center; overflow-x: auto; overflow-y: hidden;
-                padding: 10px 12px; gap: 4px;
-            }
+            .sidebar { width: 100%; height: auto; position: sticky; top: 0; z-index: 40; flex-direction: row; align-items: center; overflow-x: auto; overflow-y: hidden; padding: 10px 12px; gap: 4px; }
             .sidebar-brand { padding: 0 10px 0 0; }
-            .nav-group-label { display: none; }
+            .nav-search, .nav-group-label, .nav-empty { display: none; }
             .nav-item { flex-shrink: 0; margin-bottom: 0; }
-            .sidebar-footer { margin-top: 0; margin-left: 4px; }
-            .content-scroll { padding: 0 16px 30px; }
+            .sidebar-footer { margin-top: 0; padding-top: 0; border-top: 0; margin-left: 4px; }
+            .content-scroll { padding: 18px 16px 32px; }
             .topbar { padding: 16px; }
         }
 
-        /* 로딩 오버레이 (모든 페이지 공통 디자인) */
+        /* 로딩 오버레이(모든 페이지 공통) */
         .kst-loading-overlay {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(245, 247, 250, 0.96); z-index: 999999;
+            position: fixed; inset: 0; background: rgba(242, 244, 246, .97); z-index: 999999;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            opacity: 1; transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity .4s var(--spring), visibility .4s var(--spring);
         }
         .kst-loading-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
         .kst-loading-overlay img { height: 110px; width: auto; margin-bottom: 24px; }
-        .kst-loading-bar { width: 180px; height: 4px; background: rgba(0, 75, 191, 0.15); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
-        .kst-loading-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #004bbf, #8FB8FA); animation: kstLoadingProgress 1.4s infinite ease-in-out; transform-origin: left; }
-        @keyframes kstLoadingProgress { 0% { transform: scaleX(0); } 50% { transform: scaleX(0.7); } 100% { transform: scaleX(1); opacity: 0; } }
-        .kst-loading-subtext { font-family: 'Paperlogy', -apple-system, sans-serif; font-size: 0.85rem; color: #86868b; font-weight: 600; }
-    
-/* === KST FLAT DESIGN OVERRIDES === */
+        .kst-loading-bar { width: 180px; height: 4px; background: var(--kst-blue-soft); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+        .kst-loading-fill { width: 100%; height: 100%; background: var(--primary); animation: kstLoadingProgress 1.4s infinite ease-in-out; transform-origin: left; }
+        @keyframes kstLoadingProgress { 0% { transform: scaleX(0); } 50% { transform: scaleX(.7); } 100% { transform: scaleX(1); opacity: 0; } }
+        .kst-loading-subtext { font-family: var(--font-body); font-size: .85rem; color: var(--text-sub); font-weight: 600; }
 
-/* KST Flat UI — flat common components; preserve master sidebar structure */
-:root{--font-title:'FlightSans','Plus Jakarta Sans','Pretendard',-apple-system,sans-serif;--font-body:'Pretendard',-apple-system,sans-serif;--glass-card:#fff;--glass-border:#E5E8EB;--glass-shine:none;--glass-blur:none;--primary:#004bbf;--primary-2:#003a94;--primary-light:rgba(0,75,191,.08);--text-main:#191F28;--text-sub:#6B7280;--shadow-glass:0 2px 10px rgba(15,23,42,.05)}
-body{background:#F2F4F6;color:#191F28}
-.login-card,.panel-card,.stat-card,.modal-box,.content-section>.card{background:#fff;border:1px solid #E5E8EB;border-radius:20px;box-shadow:0 2px 10px rgba(15,23,42,.05);backdrop-filter:none;-webkit-backdrop-filter:none}
-.panel-card:before{display:none}
-.form-control,input,select,textarea{background:#F7F8FA;border:1px solid #E5E8EB;border-radius:12px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.form-control:focus,input:focus,select:focus,textarea:focus{background:#fff;border-color:#004bbf;box-shadow:0 0 0 3px rgba(0,75,191,.1);outline:none}
-.btn-block,.btn-purple{background:#004bbf;border:1px solid #004bbf;border-radius:12px;box-shadow:none;transition:background-color .18s ease,border-color .18s ease}
-.btn-block:hover,.btn-purple:hover{background:#003a94;box-shadow:none;transform:none}.btn-block:active{transform:scale(.99)}
-.btn-gray,.btn-secondary{background:#fff;color:#344054;border:1px solid #D0D5DD;box-shadow:none}.btn-gray:hover,.btn-secondary:hover{background:#F7F8FA;box-shadow:none}
-.topbar{background:#fff;border-bottom:1px solid #E5E8EB;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.stat-card,.panel-card{border-radius:16px}.feed-item,.autocomplete-item,.selected-school-badge{border-radius:12px}
-.sidebar{box-shadow:none}.kst-loading-overlay{background:rgba(242,244,246,.98)}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-
-        /* ---- 운영 도구(학생/잠금/상태/로또) ---- */
+        /* ---- 운영 도구 공통(학생·잠금·상태·로또 목록에서 두루 쓰임) ---- */
         .adm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .adm-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; align-items: center; }
-        .adm-toolbar .form-control { flex: 1 1 180px; min-width: 0; }
-        .adm-small { width: auto !important; padding: 10px 16px !important; font-size: 0.85rem !important; }
-        .adm-count { font-size: 0.82rem; color: var(--text-sub); margin: 4px 2px 10px; }
-        .adm-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid rgba(15,23,42,0.08); border-radius: 12px; background: rgba(255,255,255,0.7); margin-bottom: 8px; }
+        .adm-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+        .adm-toolbar .form-control { flex: 1 1 180px; min-width: 0; margin: 0; }
+        .adm-small { width: auto !important; padding: 10px 16px !important; font-size: .85rem !important; margin: 0 !important; }
+        .adm-count { font-size: .82rem; color: var(--text-sub); margin: 2px 2px 10px; }
+        .adm-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 15px; border: 1px solid var(--kst-border); border-radius: var(--kst-radius-lg); background: var(--kst-surface-soft); margin-bottom: 8px; }
         .adm-item .adm-main { min-width: 180px; flex: 1 1 220px; }
-        .adm-item .adm-name { font-weight: 800; color: var(--text-main); }
-        .adm-item .adm-meta { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; word-break: break-all; }
+        .adm-item .adm-name { font-weight:700; color: var(--text-main); font-size: .96rem; }
+        .adm-item .adm-meta { margin-top: 3px; }
         .adm-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-        .adm-btn { border: 1px solid rgba(15,23,42,0.12); background: #fff; color: var(--text-main); border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-        .adm-btn:hover { background: #f1f5f9; }
-        .adm-btn.danger { color: var(--danger); border-color: rgba(239,68,68,0.35); }
-        .adm-tag { display: inline-block; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
-        .adm-tag.red { background: rgba(239,68,68,0.12); color: var(--danger); }
-        .adm-tag.amber { background: rgba(245,158,11,0.15); color: #b45309; }
+        .adm-btn { border: 1px solid var(--kst-border-strong); background: #fff; color: var(--text-main); border-radius: var(--kst-radius-sm); padding: 6px 11px; font-size: .78rem; font-weight: 700; cursor: pointer; transition: background-color .15s ease; }
+        .adm-btn:hover { background: var(--kst-surface-soft); }
+        .adm-btn.danger { color: var(--danger); border-color: var(--kst-danger-border); }
+        .adm-btn.danger:hover { background: var(--kst-danger-soft); }
+        .adm-tag { display: inline-block; font-size: .68rem; font-weight:700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+        .adm-tag.red { background: var(--kst-danger-soft); color: var(--danger); }
+        .adm-tag.amber { background: var(--warning-soft); color: var(--warning); }
+        .adm-tag.green { background: #eafaf2; color: var(--success); }
         .adm-balls { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
         .adm-status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-        .adm-status-cell { padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; background: rgba(16,185,129,0.10); color: #047857; }
-        .adm-status-cell.bad { background: rgba(239,68,68,0.10); color: var(--danger); }
-        .adm-status-cell.warn { background: rgba(245,158,11,0.14); color: #b45309; }
-        .adm-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+        .adm-status-cell { padding: 11px 13px; border-radius: var(--kst-radius-md); font-size: .85rem; font-weight: 700; background: #eafaf2; color: var(--success); }
+        .adm-status-cell.bad { background: var(--kst-danger-soft); color: var(--danger); }
+        .adm-status-cell.warn { background: var(--warning-soft); color: var(--warning); }
+        .adm-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, .5); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
         .adm-overlay.open { display: flex; }
-        .adm-modal { background: #fff; border-radius: 16px; width: min(480px, 100%); max-height: 86vh; overflow: auto; padding: 22px; }
+        .adm-modal { background: #fff; border-radius: var(--kst-radius-xl); width: min(480px, 100%); max-height: 86vh; overflow: auto; padding: 24px; box-shadow: var(--kst-shadow-modal); }
         .adm-days { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
         @media (max-width: 640px) { .adm-row { grid-template-columns: 1fr; } .adm-balls { grid-template-columns: repeat(3, 1fr); } }
+
 </style>
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
+    <!-- 인터넷이 끊겼을 때 흰 화면·공룡 대신 "다시 시도" 안내 화면(offline.html)을 보여 주는 서비스 워커 -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+        }
+    </script>
+    <link rel="stylesheet" href="css/typography.css">
+<link rel="stylesheet" href="css/skeleton.css">
+<script>
+    document.documentElement.classList.add('sk-loading');
+    function finishPageSkeleton() {
+        document.documentElement.classList.remove('sk-loading');
+        const overlay = document.querySelector('[data-sk-overlay]');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    setTimeout(finishPageSkeleton, 4000);
+    window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
+</script>
 </head>
 <body>
 
-    <div id="kstLoadingOverlay" class="kst-loading-overlay">
-        <img src="assets/logo-stacked.png" alt="KST - Kind Strong Teacher">
-        <div class="kst-loading-bar"><div class="kst-loading-fill"></div></div>
-        <div class="kst-loading-subtext">마스터 페이지를 불러오는 중...</div>
-    </div>
+    <div id="kstLoadingOverlay" data-sk-overlay class="kst-loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
 
     <!-- 로그인 뷰 -->
     <div id="login-view">
         <div class="login-card">
-            <div class="login-emblem"><img src="assets/logo-icon.png" alt="KST"></div>
-            <div class="admin-title">K&P 마스터</div>
-            <div class="admin-subtitle">총관리자 인증이 필요합니다</div>
+            <div class="login-emblem" data-sk><img src="assets/logo-icon.png" alt="KST"></div>
+            <div class="admin-title" data-sk>K&P 마스터</div>
+            <div class="admin-subtitle" data-sk>총관리자 인증이 필요합니다</div>
 
-            <div class="form-group">
+            <div class="form-group" data-sk>
                 <label for="admin-email">관리자 이메일</label>
                 <input type="email" id="admin-email" class="form-control" placeholder="example@email.com" autocomplete="username">
             </div>
-            <div class="form-group" style="margin-bottom: 24px;">
+            <div class="form-group" data-sk style="margin-bottom: 24px;">
                 <label for="admin-password">비밀번호</label>
                 <input type="password" id="admin-password" class="form-control" placeholder="••••••••" autocomplete="current-password" onkeyup="if(window.event.keyCode==13){handleAdminLogin()}">
             </div>
@@ -461,45 +380,51 @@ body{background:#F2F4F6;color:#191F28}
             <aside class="sidebar">
                 <div class="sidebar-brand"><span class="emblem">🛠️</span> K&P 총관리센터</div>
 
+                <div class="nav-search">
+                    <input type="search" id="navSearchInput" placeholder="설정 찾기" oninput="filterNav(this.value)" onkeydown="if(event.key==='Escape'){this.value='';filterNav('');this.blur();}">
+                </div>
+
                 <div class="nav-group-label">현황</div>
-                <div class="nav-item active" data-section="section-overview" onclick="switchSection('section-overview')">
+                <div class="nav-item active" data-section="section-overview" data-keywords="환영 통계" onclick="switchSection('section-overview')">
                     <span class="nav-icon">🏠</span> 개요
                 </div>
 
                 <div class="nav-group-label">운영</div>
-                <div class="nav-item" data-section="section-maintenance" onclick="switchSection('section-maintenance')">
+                <div class="nav-item" data-section="section-maintenance" data-keywords="점검모드 매쓰플랫 학습현황카드" onclick="switchSection('section-maintenance')">
                     <span class="nav-icon">🚧</span> 점검 모드
                 </div>
-                <div class="nav-item" data-section="section-notice" onclick="switchSection('section-notice')">
+                <div class="nav-item" data-section="section-notice" data-keywords="메인공지 전광판 공지예약 학원소식 로그인화면 축하" onclick="switchSection('section-notice')">
                     <span class="nav-icon">📢</span> 공지 &amp; 전광판
                 </div>
-                <div class="nav-item" data-section="section-comcigan" onclick="switchSection('section-comcigan')">
-                    <span class="nav-icon">🗓️</span> 컴시간 등록
-                </div>
-                <div class="nav-item" data-section="section-inbox" onclick="switchSection('section-inbox')">
+                <div class="nav-item" data-section="section-inbox" data-keywords="문의 건의사항" onclick="switchSection('section-inbox')">
                     <span class="nav-icon">📬</span> 알림 수신함
                     <span id="inboxNavBadge" class="nav-badge hidden">0</span>
                 </div>
 
                 <div class="nav-group-label">학생 · 계정</div>
-                <div class="nav-item" data-section="section-students" onclick="switchSection('section-students')">
+                <div class="nav-item" data-section="section-students" data-keywords="PIN초기화 정지 해제 출석 삭제 선생님바꾸기 담당교체 새대화 대화방 채팅 사진정리" onclick="switchSection('section-students')">
                     <span class="nav-icon">👥</span> 학생 관리
                 </div>
-                <div class="nav-item" data-section="section-locks" onclick="switchSection('section-locks')">
+                <div class="nav-item" data-section="section-locks" data-keywords="옛학생계정보호 무차별대입 비밀번호 관리자 마스터 이름동기화 랭킹" onclick="switchSection('section-locks')">
                     <span class="nav-icon">🔒</span> 로그인 잠금
                     <span id="locksNavBadge" class="nav-badge hidden">0</span>
                 </div>
 
                 <div class="nav-group-label">시스템</div>
-                <div class="nav-item" data-section="section-status" onclick="switchSection('section-status')">
+                <div class="nav-item" data-section="section-status" data-keywords="상태점검" onclick="switchSection('section-status')">
                     <span class="nav-icon">🩺</span> 시스템 상태
                 </div>
-                <div class="nav-item" data-section="section-lotto" onclick="switchSection('section-lotto')">
+                <div class="nav-item" data-section="section-sites" data-keywords="태블릿 허용사이트 키오스크" onclick="switchSection('section-sites')">
+                    <span class="nav-icon">📱</span> 태블릿 허용 사이트
+                </div>
+                <div class="nav-item" data-section="section-lotto" data-keywords="당첨번호 랭킹초기화 참여분포 적중" onclick="switchSection('section-lotto')">
                     <span class="nav-icon">🎰</span> 로또 · 랭킹
                 </div>
-                <div class="nav-item" data-section="section-dbexplorer" onclick="switchSection('section-dbexplorer')">
+                <div class="nav-item" data-section="section-dbexplorer" data-keywords="데이터베이스 firebase" onclick="switchSection('section-dbexplorer')">
                     <span class="nav-icon">🗄️</span> DB 탐색기
                 </div>
+
+                <div class="nav-empty" id="navEmptyMsg">찾는 설정이 없어요. 다른 낱말로 검색해 보세요.</div>
 
                 <div class="sidebar-footer">
                     <button class="sidebar-logout" onclick="handleAdminLogout()">🚪 관리자 로그아웃</button>
@@ -528,15 +453,11 @@ body{background:#F2F4F6;color:#191F28}
                                 <div class="stat-label">📬 미확인 알림</div>
                                 <div class="stat-value" id="overviewInboxValue">0건</div>
                             </div>
-                            <div class="stat-card">
-                                <div class="stat-label">🗓️ 컴시간 등록 학교</div>
-                                <div class="stat-value" id="overviewComciganValue">0개</div>
-                            </div>
                         </div>
                         <div class="panel-card">
                             <h3>👋 오신 것을 환영합니다</h3>
                             <p class="panel-desc" style="margin-bottom:0;">
-                                왼쪽 메뉴에서 원하는 기능으로 이동하세요. 사이트 점검 모드, 공지/전광판, 컴시간 학교명 등록, 학생 문의 수신함, 그리고 Firebase 데이터베이스 전체 탐색기를 이 화면 하나에서 관리할 수 있습니다.
+                                왼쪽 메뉴에서 원하는 기능으로 이동하세요. 사이트 점검 모드, 공지/전광판, 학생 문의 수신함, 그리고 Firebase 데이터베이스 전체 탐색기를 이 화면 하나에서 관리할 수 있습니다.
                             </p>
                         </div>
                     </section>
@@ -566,7 +487,7 @@ body{background:#F2F4F6;color:#191F28}
                     <section id="section-notice" class="content-section">
                         <div class="panel-card">
                             <h3>📢 메인 공지 및 전광판</h3>
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="input-notice">학생 메인 공지사항 (비우면 팝업 숨김)</label>
                                 <textarea id="input-notice" class="form-control" rows="3" placeholder="휴강 정보 및 주요 일정을 입력하세요."></textarea>
                             </div>
@@ -574,7 +495,7 @@ body{background:#F2F4F6;color:#191F28}
 
                             <div style="height: 10px;"></div>
 
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="input-reminder">하단 흐르는 긴급 전광판 문구 (비우면 숨김)</label>
                                 <input type="text" id="input-reminder" class="form-control" placeholder="텍스트가 좌측으로 자막 방송됩니다.">
                             </div>
@@ -584,48 +505,45 @@ body{background:#F2F4F6;color:#191F28}
                         <div class="panel-card">
                             <h3>⏰ 공지 예약</h3>
                             <p class="panel-desc">정해둔 시간 동안만 학생 화면에 공지 팝업이 뜹니다. 위의 "즉시 배포" 공지가 비어 있을 때만 예약 공지가 보입니다. 기록은 보관하지 않고, 끝난 예약은 목록에서 지워도 됩니다.</p>
-                            <div class="form-group">
+                            <div class="form-group" data-sk>
                                 <label for="sched-text">예약 공지 내용</label>
                                 <textarea id="sched-text" class="form-control" rows="3" maxlength="1000" placeholder="예: 10/9(목) 한글날은 휴강입니다."></textarea>
                             </div>
                             <div class="adm-row">
-                                <div class="form-group"><label for="sched-start">시작</label><input type="datetime-local" id="sched-start" class="form-control"></div>
-                                <div class="form-group"><label for="sched-end">종료</label><input type="datetime-local" id="sched-end" class="form-control"></div>
+                                <div class="form-group" data-sk><label for="sched-start">시작</label><input type="datetime-local" id="sched-start" class="form-control"></div>
+                                <div class="form-group" data-sk><label for="sched-end">종료</label><input type="datetime-local" id="sched-end" class="form-control"></div>
                             </div>
                             <button class="btn-block btn-purple" onclick="saveScheduledNotice()">예약 등록</button>
                             <div style="height: 12px;"></div>
                             <div id="sched-list" class="feed-container"><div class="no-data">예약된 공지가 없습니다.</div></div>
                         </div>
-                    </section>
 
-                    <!-- 컴시간 등록 -->
-                    <section id="section-comcigan" class="content-section">
                         <div class="panel-card">
-                            <h3>🗓️ 컴시간 학교명 등록</h3>
-                            <p class="panel-desc">
-                                컴시간(comcigan)에 등록된 학교명이 NEIS 정식 명칭과 다른 경우, 학교를 검색해 컴시간 검색용 이름을 등록해두면 학생 시간표에 자동 반영됩니다.
-                            </p>
-
-                            <div class="form-group" style="position: relative;">
-                                <label for="comcigan-school-search">학교 검색 (NEIS)</label>
-                                <input type="text" id="comcigan-school-search" class="form-control" placeholder="예: 광교호수중학교" autocomplete="off">
-                                <ul id="comcigan-school-list" class="autocomplete-list hidden"></ul>
+                            <h3>🎉 학원 소식 (로그인 화면)</h3>
+                            <p class="panel-desc">축하할 일이나 안내를 <b>학생 로그인 화면 왼쪽</b>에 일러스트와 함께 보여 줍니다. 정한 기간이 지나면 저절로 사라져요. 로그인 전에도 누구나 볼 수 있으니 <b>학생 개인정보는 쓰지 마세요.</b> 올리고 지우는 것은 마스터만 할 수 있어요.</p>
+                            <div class="adm-row">
+                                <div class="form-group" data-sk style="flex:0 0 160px;"><label for="news-illustration">일러스트</label>
+                                    <select id="news-illustration" class="form-control">
+                                        <option value="announcement">📣 일반 공지</option>
+                                        <option value="achievement">🏆 수상·성취</option>
+                                        <option value="wedding">💍 결혼 축하</option>
+                                        <option value="graduation">🎓 졸업·진학</option>
+                                        <option value="celebration">🎊 축하·행사</option>
+                                        <option value="letter">✉️ 새 소식</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" data-sk><label for="news-text">소식 내용 (120자까지)</label><input type="text" id="news-text" class="form-control" maxlength="120" placeholder="예) 김동진 선생님 결혼 축하드립니다!"></div>
                             </div>
-                            <input type="hidden" id="comcigan-school-code">
-                            <div id="comcigan-selected-school" class="selected-school-badge hidden"></div>
-
-                            <div class="form-group">
-                                <label for="comcigan-override-name">컴시간에 등록된 학교명</label>
-                                <input type="text" id="comcigan-override-name" class="form-control" placeholder="예: 호수중">
+                            <div class="adm-row">
+                                <div class="form-group" data-sk><label for="news-start">보여 주기 시작일</label><input type="date" id="news-start" class="form-control"></div>
+                                <div class="form-group" data-sk><label for="news-end">종료일 (이 날까지)</label><input type="date" id="news-end" class="form-control"></div>
                             </div>
-                            <button class="btn-block btn-purple" onclick="saveComciganOverride()">등록/수정 저장</button>
-
-                            <div style="height: 16px;"></div>
-                            <div id="comcigan-override-list" class="feed-container">
-                                <div class="no-data">등록된 매핑이 없습니다.</div>
-                            </div>
+                            <button class="btn-block btn-purple" onclick="saveNews()">소식 올리기</button>
+                            <div style="height: 12px;"></div>
+                            <div id="news-list" class="feed-container"><div class="no-data">올린 소식이 없습니다.</div></div>
                         </div>
                     </section>
+
 
                     <!-- 알림 수신함 -->
                     <section id="section-inbox" class="content-section">
@@ -664,6 +582,40 @@ body{background:#F2F4F6;color:#191F28}
                             <div id="adm-student-count" class="adm-count"></div>
                             <div id="adm-student-list" class="feed-container"><div class="no-data">불러오는 중...</div></div>
                         </div>
+
+                        <div class="panel-card">
+                            <h3>👩‍🏫 선생님 바꾸기</h3>
+                            <p class="panel-desc">선생님이 바뀌었거나 다른 선생님이 맡게 되면, 예전 이름으로 저장된 <b>학생·메시지</b>를 새 선생님께 옮겨 주세요. 옮기지 않으면 새 선생님 화면에 그 학생들이 보이지 않아요. 먼저 [몇 명인지 보기]로 확인하고 옮길 수 있어요. (새 선생님은 목록에 먼저 있어야 해요.)</p>
+                            <div class="form-group" data-sk>
+                                <label for="tr-from">예전 선생님 이름</label>
+                                <input type="text" id="tr-from" class="form-control" placeholder="예: 정찬호" maxlength="30" autocomplete="off">
+                            </div>
+                            <div class="form-group" data-sk>
+                                <label for="tr-to">새 선생님</label>
+                                <select id="tr-to" class="form-control"></select>
+                            </div>
+                            <button class="btn-block btn-purple adm-small" onclick="teacherRenameRun(true)">🔎 몇 명인지 보기</button>
+                            <div style="height: 8px;"></div>
+                            <button class="btn-block btn-purple" onclick="teacherRenameRun(false)">➡️ 학생·메시지 옮기기</button>
+                            <div id="tr-result" class="adm-meta" style="margin-top:12px;"></div>
+                        </div>
+
+                        <div class="panel-card">
+                            <h3>💬 새 대화 시스템</h3>
+                            <p class="panel-desc">학생과 선생님의 대화를 <b>학생별 대화방</b>으로 바꾸는 새 방식입니다(사진 보내기·읽음 표시·자주 쓰는 답변). 켜기 전에 <b>① 옛 대화를 새 대화방으로 옮기고</b> ② 스위치를 켜 주세요. 옛 대화는 지우지 않고 그대로 남아 있어요. 스위치를 끄면 언제든 예전 방식으로 돌아갈 수 있어요.</p>
+                            <div id="chat-status" class="adm-meta" style="margin-bottom:12px;">확인 중...</div>
+                            <button class="btn-block btn-purple" id="chat-run" onclick="runChatMigration()" disabled>① 옛 대화를 새 대화방으로 옮기기</button>
+                            <div id="chat-result" class="adm-meta" style="margin:12px 0; white-space:pre-wrap;"></div>
+                            <div id="chatV2SwitchText" style="font-weight:700; margin:16px 0 12px;">스위치 상태 확인 중...</div>
+                            <button id="chatV2SwitchBtn" class="btn-block btn-purple" onclick="toggleChatV2()">② 새 대화 켜기</button>
+                            <div style="height:1px;background:var(--border,#e5e8eb);margin:20px 0;"></div>
+                            <div style="font-weight:700;margin-bottom:8px;">🧹 오래된 사진 정리</div>
+                            <p class="panel-desc" style="margin-bottom:10px;">대화에 보낸 사진은 용량을 많이 차지해요. 보낸 지 <b>30일이 지난 사진만</b> 지우고 대화 글은 그대로 둬요(그 자리는 "사진을 볼 수 없어요"로 보여요).</p>
+                            <button class="btn-block btn-purple" onclick="purgeChatImages(true)">지울 사진이 몇 장인지 보기</button>
+                            <div style="height:8px;"></div>
+                            <button class="btn-block btn-red" onclick="purgeChatImages(false)">30일 지난 사진 지우기</button>
+                            <div id="chat-purge-result" class="adm-meta" style="margin-top:12px;"></div>
+                        </div>
                     </section>
 
                     <!-- 로그인 잠금 -->
@@ -675,6 +627,34 @@ body{background:#F2F4F6;color:#191F28}
                             <div style="height: 12px;"></div>
                             <div id="adm-lock-list" class="feed-container"><div class="no-data">불러오는 중...</div></div>
                         </div>
+
+                        <div class="panel-card">
+                            <h3>🛡️ 옛 학생 계정 보호</h3>
+                            <p class="panel-desc">예전 방식의 학생 계정은 Firebase 로그인 주소를 서버를 거치지 않고 직접 두드려 PIN을 알아낼 수 있어요. 아래 버튼은 그런 계정을 서버가 PIN을 검증하는 방식으로 이전해서 직접 대입을 막습니다. 학생은 아무것도 바꿀 필요가 없고, 이전해도 같은 PIN으로 그대로 로그인돼요.</p>
+                            <div id="legacy-status" class="adm-meta" style="margin-bottom:12px;">확인 중...</div>
+                            <button class="btn-block btn-purple" id="legacy-run" onclick="runLegacyMigration()" disabled>🛡️ 보호 안 된 계정 모두 보호하기</button>
+                            <div id="legacy-result" class="adm-meta" style="margin-top:12px;"></div>
+                        </div>
+
+                        <div class="panel-card">
+                            <h3>🔑 관리자 · 마스터 비밀번호</h3>
+                            <p class="panel-desc">관리자·마스터 로그인은 서버가 비밀번호를 검증하고, 틀리면 잠깁니다. 약한 비밀번호는 시간이 지나면 결국 추측되니 <b>12자 이상, 영문과 숫자를 함께</b> 쓰는 긴 비밀번호(문장)로 바꿔 두세요. 선생님들이 같이 쓰는 계정은 바꾼 뒤 선생님들께 알려 주세요.</p>
+                            <div id="adm-pw-accounts" class="feed-container"><div class="no-data">불러오는 중...</div></div>
+                            <div style="height: 12px;"></div>
+                            <div class="form-group" data-sk>
+                                <label for="adm-pw-target">바꿀 계정</label>
+                                <select id="adm-pw-target" class="form-control"></select>
+                            </div>
+                            <div class="form-group" data-sk>
+                                <label for="adm-pw-new">새 비밀번호 (12자 이상, 영문+숫자)</label>
+                                <input type="password" id="adm-pw-new" class="form-control" autocomplete="new-password">
+                            </div>
+                            <div class="form-group" data-sk>
+                                <label for="adm-pw-confirm">새 비밀번호 한 번 더</label>
+                                <input type="password" id="adm-pw-confirm" class="form-control" autocomplete="new-password">
+                            </div>
+                            <button class="btn-block btn-purple" onclick="changeAdminPassword()">🔑 비밀번호 변경</button>
+                        </div>
                     </section>
 
                     <!-- 시스템 상태 -->
@@ -684,6 +664,33 @@ body{background:#F2F4F6;color:#191F28}
                             <button class="btn-block btn-purple adm-small" onclick="loadStatus()">🔄 새로고침</button>
                             <div style="height: 12px;"></div>
                             <div id="adm-status-box"><div class="no-data">불러오는 중...</div></div>
+                        </div>
+                        <div class="panel-card">
+                            <h3>🏷️ 순위 화면 이름 동기화 점검</h3>
+                            <p style="font-size:0.85rem; color:var(--text-muted); margin:4px 0 12px;">순위(랭킹) 화면은 학생 이름을 보여줄 때 students와 public_students에 저장된 암호문이 완전히 같은지 서버가 대조한다. 어긋난 계정이 있으면 그 학생 이름만 "학생"으로 표시된다 — 아래로 어떤 계정이 어긋나 있는지 확인하고 고칠 수 있다.</p>
+                            <button class="btn-block btn-purple adm-small" onclick="checkNameSync()">🔍 점검하기</button>
+                            <div style="height: 12px;"></div>
+                            <div id="adm-namesync-box"><div class="no-data">아직 점검하지 않았습니다.</div></div>
+                        </div>
+                    </section>
+
+                    <!-- 태블릿 허용 사이트 -->
+                    <section id="section-sites" class="content-section">
+                        <div class="panel-card">
+                            <h3>📱 태블릿 허용 사이트</h3>
+                            <p class="panel-desc">학원 태블릿 앱(브라우저)에서 열 수 있는 사이트입니다. 여기에 없는 사이트는 "열 수 없는 사이트예요" 화면이 뜹니다. 저장하면 태블릿이 최대 10분 안에 새 목록을 받아 적용합니다(앱을 다시 켜면 바로). 우리 사이트(<b>u2mkst.github.io</b>)는 항상 허용되며 뺄 수 없습니다.</p>
+                            <div id="sites-status" class="adm-meta" style="margin-bottom:12px;">불러오는 중...</div>
+                            <div id="sites-list" class="feed-container"><div class="no-data">불러오는 중...</div></div>
+                            <div style="height: 14px;"></div>
+                            <div class="form-group" data-sk>
+                                <label for="sites-input">사이트 추가 (주소나 도메인)</label>
+                                <input type="text" id="sites-input" class="form-control" placeholder="예: https://www.example.com 또는 example.com" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();addTabletSite();}">
+                            </div>
+                            <button class="btn-block btn-purple adm-small" onclick="addTabletSite()">➕ 목록에 추가</button>
+                            <div style="height: 10px;"></div>
+                            <button class="btn-block btn-purple" id="sites-save" onclick="saveTabletSites()" disabled>💾 저장하고 태블릿에 적용</button>
+                            <div style="height: 8px;"></div>
+                            <button class="btn-block adm-small" style="background:#fff;border:1.5px solid var(--border-color,#E5E8EB);color:var(--text-main);" onclick="resetTabletSitesToDefault()">↩️ 기본 목록으로 되돌리기 (저장 전까지 적용 안 됨)</button>
                         </div>
                     </section>
 
@@ -706,10 +713,10 @@ body{background:#F2F4F6;color:#191F28}
                             <h3>✍️ 당첨번호 수동 입력</h3>
                             <p class="panel-desc">이미 추첨이 끝난 회차만 입력할 수 있습니다. 저장하면 그 회차 예측을 다시 판정하고, 새로 달성한 업적은 지급합니다(이미 준 업적은 회수되지 않습니다).</p>
                             <div class="adm-row">
-                                <div class="form-group"><label for="adm-draw-round">회차</label><input type="number" id="adm-draw-round" class="form-control" min="1"></div>
-                                <div class="form-group"><label for="adm-draw-bonus">보너스</label><input type="number" id="adm-draw-bonus" class="form-control" min="1" max="45"></div>
+                                <div class="form-group" data-sk><label for="adm-draw-round">회차</label><input type="number" id="adm-draw-round" class="form-control" min="1"></div>
+                                <div class="form-group" data-sk><label for="adm-draw-bonus">보너스</label><input type="number" id="adm-draw-bonus" class="form-control" min="1" max="45"></div>
                             </div>
-                            <div class="form-group"><label>당첨번호 6개 (1~45)</label>
+                            <div class="form-group" data-sk><label>당첨번호 6개 (1~45)</label>
                                 <div class="adm-balls">
                                     <input type="number" class="form-control adm-draw-num" min="1" max="45"><input type="number" class="form-control adm-draw-num" min="1" max="45"><input type="number" class="form-control adm-draw-num" min="1" max="45">
                                     <input type="number" class="form-control adm-draw-num" min="1" max="45"><input type="number" class="form-control adm-draw-num" min="1" max="45"><input type="number" class="form-control adm-draw-num" min="1" max="45">
@@ -720,7 +727,7 @@ body{background:#F2F4F6;color:#191F28}
                         <div class="panel-card">
                             <h3>🧹 회차 예측 초기화 (랭킹 초기화)</h3>
                             <p class="panel-desc">선택한 회차의 모든 학생 예측을 삭제합니다. 되돌릴 수 없습니다.</p>
-                            <div class="form-group"><label for="adm-clear-round">회차</label><input type="number" id="adm-clear-round" class="form-control" min="1"></div>
+                            <div class="form-group" data-sk><label for="adm-clear-round">회차</label><input type="number" id="adm-clear-round" class="form-control" min="1"></div>
                             <button class="btn-block btn-red" onclick="lottoClearPredictions()">이 회차 예측 모두 삭제</button>
                         </div>
                     </section>
@@ -850,6 +857,29 @@ body{background:#F2F4F6;color:#191F28}
             if (navEl) navEl.classList.add('active');
         }
 
+        // 메뉴가 많아 원하는 카드를 찾기 어려우니, 메뉴 이름뿐 아니라 그 안에 있는 카드 이름(data-keywords)으로도 찾을 수 있게 한다.
+        function filterNav(query) {
+            const q = query.trim().toLowerCase();
+            const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
+            let anyVisible = false;
+            items.forEach((el) => {
+                const text = (el.textContent + ' ' + (el.dataset.keywords || '')).toLowerCase();
+                const match = !q || text.includes(q);
+                el.style.display = match ? '' : 'none';
+                if (match) anyVisible = true;
+            });
+            document.querySelectorAll('.sidebar .nav-group-label').forEach((label) => {
+                let sib = label.nextElementSibling, hasVisible = false;
+                while (sib && !sib.classList.contains('nav-group-label')) {
+                    if (sib.classList.contains('nav-item') && sib.style.display !== 'none') hasVisible = true;
+                    sib = sib.nextElementSibling;
+                }
+                label.style.display = hasVisible ? '' : 'none';
+            });
+            const empty = document.getElementById('navEmptyMsg');
+            if (empty) empty.classList.toggle('show', q !== '' && !anyVisible);
+        }
+
         auth.onAuthStateChanged((user) => {
             const isAllowed = user && MASTER_ALLOWED_UIDS.includes(user.uid);
 
@@ -859,9 +889,10 @@ body{background:#F2F4F6;color:#191F28}
                 document.getElementById('welcome-bar').innerHTML = '<span class="dot"></span> 총관리자 연결됨';
 
                 initAdminDataFeed();
-                initComciganOverridePanel();
                 initNoticeSchedulePanel();
+                initNewsPanel();
                 initMathflatSwitch();
+                initChatV2Switch();
                 loadLocks();
             } else {
                 // 로그인은 되어 있지만(예: 학생 계정) 허용 목록에 없는 경우에도 관리자 화면 대신 로그인 화면을 보여준다.
@@ -873,18 +904,42 @@ body{background:#F2F4F6;color:#191F28}
         });
 
         function hideKstLoading() {
+            finishPageSkeleton();
             const overlay = document.getElementById('kstLoadingOverlay');
             if (overlay) overlay.classList.add('hidden');
         }
         setTimeout(hideKstLoading, 2500); // 안전장치
 
+        // 관리자 로그인은 서버(/api/student-login, admin:true)가 비밀번호를 검증한다.
+        // Firebase 로그인 주소를 직접 부르면 서버의 잠금·IP 제한을 거치지 않는 무차별 대입에 노출되기 때문이다.
+        function adminLoginErrorMessage(status, data) {
+            const mins = (ms) => Math.max(1, Math.ceil((ms - Date.now()) / 60000));
+            const until = data && data.lockedUntil ? data.lockedUntil : (data && data.retryAfterMs ? Date.now() + data.retryAfterMs : 0);
+            if (status === 401) return until > Date.now() ? `이메일 또는 비밀번호가 올바르지 않아요. 시도가 많아서 ${mins(until)}분 동안 잠겼어요.` : '이메일 또는 비밀번호가 올바르지 않아요.';
+            if (status === 429) return `로그인 시도가 너무 많아요. ${until > Date.now() ? mins(until) + '분' : '잠시'} 뒤에 다시 시도해 주세요.`;
+            if (status === 400) return '이메일과 비밀번호를 확인해 주세요.';
+            if (status === 403) return '사용할 수 없는 계정이에요.';
+            return '로그인 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+        }
+
+        async function serverAdminLogin(email, password) {
+            const res = await fetch(`${BACKEND_URL}/api/student-login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ admin: true, email, password })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.token) throw new Error(adminLoginErrorMessage(res.status, data));
+            return data.token;
+        }
+
         function handleAdminLogin() {
             const email = document.getElementById('admin-email').value.trim();
             const password = document.getElementById('admin-password').value.trim();
             if (!email || !password) { alert("이메일과 비밀번호를 입력하세요."); return; }
-            auth.signInWithEmailAndPassword(email, password).catch(err => {
-                alert("인증 실패: " + err.message);
-            });
+            serverAdminLogin(email, password)
+                .then((token) => auth.signInWithCustomToken(token))
+                .catch(err => { alert("인증 실패: " + err.message); });
         }
 
         function handleAdminLogout() {
@@ -987,115 +1042,6 @@ body{background:#F2F4F6;color:#191F28}
             if (overviewEl) overviewEl.textContent = `${count}건`;
         }
 
-        let comciganPanelBound = false;
-        function initComciganOverridePanel() {
-            renderComciganOverrideList();
-            if (comciganPanelBound) return;
-            comciganPanelBound = true;
-
-            const searchInput = document.getElementById('comcigan-school-search');
-            const searchList = document.getElementById('comcigan-school-list');
-            const codeInput = document.getElementById('comcigan-school-code');
-            const selectedBadge = document.getElementById('comcigan-selected-school');
-
-            searchInput.addEventListener('input', function () {
-                const query = this.value.trim();
-                codeInput.value = '';
-                selectedBadge.classList.add('hidden');
-                if (query.length < 2) {
-                    searchList.innerHTML = ''; searchList.classList.add('hidden');
-                    return;
-                }
-                const url = `${BACKEND_URL}/api/neis?endpoint=schoolInfo&Type=json&pIndex=1&pSize=20&SCHUL_NM=${encodeURIComponent(query)}`;
-                fetch(url).then(res => res.json()).then(data => {
-                    searchList.innerHTML = '';
-                    if (data.schoolInfo && data.schoolInfo[1] && data.schoolInfo[1].row) {
-                        const rows = data.schoolInfo[1].row;
-                        searchList.classList.remove('hidden');
-                        rows.forEach(item => {
-                            const li = document.createElement('li');
-                            li.className = 'autocomplete-item';
-                            li.innerHTML = `${escapeHTML(item.SCHUL_NM)} <span class="school-region">${escapeHTML(item.ATPT_OFCDC_SC_NM)}</span>`;
-                            li.addEventListener('click', () => {
-                                searchInput.value = item.SCHUL_NM;
-                                codeInput.value = item.SD_SCHUL_CODE;
-                                selectedBadge.textContent = `✅ 선택됨: ${item.SCHUL_NM} (${item.SD_SCHUL_CODE})`;
-                                selectedBadge.classList.remove('hidden');
-                                searchList.innerHTML = ''; searchList.classList.add('hidden');
-                            });
-                            searchList.appendChild(li);
-                        });
-                    } else {
-                        searchList.classList.add('hidden');
-                    }
-                }).catch(err => console.error(err));
-            });
-
-            document.addEventListener('click', (e) => {
-                if (e.target !== searchInput && e.target !== searchList) {
-                    searchList.innerHTML = ''; searchList.classList.add('hidden');
-                }
-            });
-        }
-
-        function renderComciganOverrideList() {
-            database.ref('comciganOverrides').on('value', (snapshot) => {
-                const listContainer = document.getElementById('comcigan-override-list');
-                if (!snapshot.exists()) {
-                    listContainer.innerHTML = '<div class="no-data">등록된 매핑이 없습니다.</div>';
-                    const overviewEl = document.getElementById('overviewComciganValue');
-                    if (overviewEl) overviewEl.textContent = '0개';
-                    return;
-                }
-                const overviewEl = document.getElementById('overviewComciganValue');
-                if (overviewEl) overviewEl.textContent = `${snapshot.numChildren()}개`;
-                database.ref('comciganOverrideMeta').once('value', (metaSnap) => {
-                    const meta = metaSnap.val() || {};
-                    let itemsHTML = [];
-                    snapshot.forEach((child) => {
-                        const schoolCode = child.key;
-                        const overrideName = child.val();
-                        const schoolName = (meta[schoolCode] && meta[schoolCode].schoolName) || schoolCode;
-                        itemsHTML.push(`
-                            <div class="feed-item">
-                                <div class="feed-meta"><b>${escapeHTML(schoolName)}</b> (${escapeHTML(schoolCode)})</div>
-                                <div style="font-size:0.9rem; color:var(--text-main); margin-bottom:8px;">컴시간 등록명: <b>${escapeHTML(overrideName)}</b></div>
-                                <button class="btn-block btn-red" style="padding:6px; font-size:0.78rem; border-radius:10px;" onclick="deleteComciganOverride(${jsArg(schoolCode)})">삭제</button>
-                            </div>
-                        `);
-                    });
-                    listContainer.innerHTML = itemsHTML.join('');
-                });
-            });
-        }
-
-        function saveComciganOverride() {
-            const schoolCode = document.getElementById('comcigan-school-code').value.trim();
-            const schoolName = document.getElementById('comcigan-school-search').value.trim();
-            const overrideName = document.getElementById('comcigan-override-name').value.trim();
-
-            if (!schoolCode) { alert("먼저 검색 결과에서 학교를 선택해 주세요."); return; }
-            if (!overrideName) { alert("컴시간에 등록된 학교명을 입력해 주세요."); return; }
-
-            Promise.all([
-                database.ref(`comciganOverrides/${schoolCode}`).set(overrideName),
-                database.ref(`comciganOverrideMeta/${schoolCode}`).set({ schoolName })
-            ]).then(() => {
-                alert("컴시간 학교명이 등록되었습니다.");
-                document.getElementById('comcigan-school-search').value = '';
-                document.getElementById('comcigan-school-code').value = '';
-                document.getElementById('comcigan-override-name').value = '';
-                document.getElementById('comcigan-selected-school').classList.add('hidden');
-            }).catch(err => alert("저장 실패: " + err.message));
-        }
-
-        function deleteComciganOverride(schoolCode) {
-            if (!confirm("이 학교의 컴시간 등록명을 삭제할까요?")) return;
-            Promise.all([
-                database.ref(`comciganOverrides/${schoolCode}`).remove(),
-                database.ref(`comciganOverrideMeta/${schoolCode}`).remove()
-            ]).then(() => alert("삭제되었습니다.")).catch(err => alert("삭제 실패: " + err.message));
-        }
 
         function saveNoticeData() {
             const txt = document.getElementById('input-notice').value.trim();
@@ -1262,7 +1208,11 @@ body{background:#F2F4F6;color:#191F28}
                 body: JSON.stringify(Object.assign({ action }, extra || {}))
             });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || `오류(${res.status})`);
+            if (!res.ok) {
+                const err = new Error(data.error || `오류(${res.status})`);
+                if (Array.isArray(data.rejected)) err.rejected = data.rejected;
+                throw err;
+            }
             return data;
         }
 
@@ -1454,6 +1404,257 @@ body{background:#F2F4F6;color:#191F28}
             } catch (e) { box.replaceChildren(admEl('div', 'no-data', '불러오지 못했습니다: ' + e.message)); }
         }
 
+        // ---------- 태블릿 허용 사이트 ----------
+        // 서버(/api/admin tablet-sites-*)가 저장·검증하고, 앱은 공개 조회(/api/weather?data=tablet-sites)로 받아 간다.
+        let tabletSites = { hosts: [], core: 'u2mkst.github.io', defaults: [], max: 50, savedHosts: [], dirty: false };
+
+        function sitesNormalize(raw) {
+            let s = String(raw || '').trim().toLowerCase();
+            s = s.replace(/^https?:\/\//, '');
+            const cut = s.search(/[\/?#:]/);
+            if (cut >= 0) s = s.slice(0, cut);
+            return s.replace(/^www\./, '');
+        }
+
+        function renderTabletSites() {
+            const box = document.getElementById('sites-list');
+            const frag = document.createDocumentFragment();
+            tabletSites.hosts.forEach(h => {
+                const row = admEl('div', 'adm-item');
+                const main = admEl('div', 'adm-main');
+                const nm = admEl('div', 'adm-name', h);
+                if (h === tabletSites.core) nm.appendChild(admTag('항상 허용', 'green'));
+                else if (!tabletSites.savedHosts.includes(h)) nm.appendChild(admTag('저장 전', 'amber'));
+                main.appendChild(nm);
+                main.appendChild(admEl('div', 'adm-meta', h === tabletSites.core ? '학습 사이트' : `${h} 과 그 하위 주소`));
+                row.appendChild(main);
+                if (h !== tabletSites.core) {
+                    const act = admEl('div', 'adm-actions');
+                    act.appendChild(admBtn('빼기', () => {
+                        tabletSites.hosts = tabletSites.hosts.filter(x => x !== h);
+                        markSitesDirty(); renderTabletSites();
+                    }, true));
+                    row.appendChild(act);
+                }
+                frag.appendChild(row);
+            });
+            box.replaceChildren(frag);
+            const removed = tabletSites.savedHosts.filter(h => !tabletSites.hosts.includes(h));
+            const status = document.getElementById('sites-status');
+            status.textContent = tabletSites.dirty
+                ? `저장하지 않은 변경이 있어요${removed.length ? ` · 빼는 사이트 ${removed.length}개` : ''}`
+                : (tabletSites.updatedAt ? `마지막 저장: ${fmtDateTime(tabletSites.updatedAt)}` : '아직 저장한 적 없음 (내장 기본 목록 사용 중)');
+            document.getElementById('sites-save').disabled = !tabletSites.dirty;
+        }
+
+        function markSitesDirty() {
+            const a = tabletSites.hosts.slice().sort().join('|'), b = tabletSites.savedHosts.slice().sort().join('|');
+            tabletSites.dirty = a !== b;
+        }
+
+        async function loadTabletSites() {
+            const box = document.getElementById('sites-list');
+            try {
+                const d = await adminApi('tablet-sites-get');
+                tabletSites = { hosts: d.hosts.slice(), savedHosts: d.hosts.slice(), core: d.core, defaults: d.defaults, max: d.max, updatedAt: d.updatedAt, dirty: false };
+                renderTabletSites();
+            } catch (e) { box.replaceChildren(admEl('div', 'no-data', '불러오지 못했습니다: ' + e.message)); }
+        }
+
+        function addTabletSite() {
+            const input = document.getElementById('sites-input');
+            const host = sitesNormalize(input.value);
+            if (!host) return;
+            if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(host)) { alert('주소 형식이 올바르지 않아요: ' + host); return; }
+            if (['co.kr', 'or.kr', 'go.kr', 'ne.kr', 're.kr', 'pe.kr', 'ac.kr', 'hs.kr', 'ms.kr', 'es.kr', 'kg.kr', 'github.io', 'vercel.app', 'web.app', 'firebaseapp.com'].includes(host)) {
+                alert('이 주소를 허용하면 그 아래 모든 사이트가 열려서 추가할 수 없어요: ' + host); return;
+            }
+            if (tabletSites.hosts.includes(host)) { alert('이미 목록에 있어요: ' + host); input.value = ''; return; }
+            if (tabletSites.hosts.length >= tabletSites.max) { alert(`허용 사이트는 최대 ${tabletSites.max}개까지예요.`); return; }
+            tabletSites.hosts.push(host);
+            input.value = '';
+            markSitesDirty(); renderTabletSites();
+        }
+
+        function resetTabletSitesToDefault() {
+            if (!confirm('기본 목록(유투엠 · 매쓰플랫 · 나이스)으로 되돌릴까요? 저장하기 전까지는 태블릿에 적용되지 않아요.')) return;
+            tabletSites.hosts = tabletSites.defaults.slice();
+            markSitesDirty(); renderTabletSites();
+        }
+
+        async function saveTabletSites() {
+            const btn = document.getElementById('sites-save');
+            btn.disabled = true;
+            try {
+                const d = await adminApi('tablet-sites-set', { hosts: tabletSites.hosts });
+                tabletSites.hosts = d.hosts.slice(); tabletSites.savedHosts = d.hosts.slice(); tabletSites.updatedAt = d.updatedAt; tabletSites.dirty = false;
+                renderTabletSites();
+                alert('저장했어요. 태블릿이 최대 10분 안에 새 목록을 받아 적용해요.');
+            } catch (e) {
+                btn.disabled = false;
+                admError('저장 실패' + (e.rejected && e.rejected.length ? ` (허용할 수 없는 주소: ${e.rejected.join(', ')})` : ''), e);
+            }
+        }
+
+        // ---------- 선생님 바꾸기 ----------
+        async function loadTeacherOptions() {
+            const sel = document.getElementById('tr-to');
+            if (sel.options.length) return;
+            try {
+                const { teachers } = await adminApi('teachers-list');
+                sel.replaceChildren(...teachers.map(t => { const o = document.createElement('option'); o.value = t; o.textContent = t + ' 선생님'; return o; }));
+            } catch (e) { /* 아래 실행할 때 오류로 알려 준다 */ }
+        }
+
+        async function teacherRenameRun(dryRun) {
+            const from = document.getElementById('tr-from').value.trim(), to = document.getElementById('tr-to').value;
+            const out = document.getElementById('tr-result');
+            if (!from) { alert('예전 선생님 이름을 입력하세요.'); return; }
+            if (!to) { alert('새 선생님을 선택하세요.'); return; }
+            if (from === to) { alert('예전 이름과 새 선생님이 같아요.'); return; }
+            try {
+                if (!dryRun) {
+                    const pre = await adminApi('teacher-rename', { from, to, dryRun: true });
+                    if (!pre.students && !pre.messages && !pre.chatRooms) { out.textContent = `'${from}' 선생님으로 저장된 학생이나 메시지가 없어요. 이름을 다시 확인해 주세요.`; return; }
+                    if (!confirm(`학생 ${pre.students}명, 메시지 ${pre.messages}건, 새 대화방 ${pre.chatRooms || 0}개를 '${from}' → '${to}' 선생님으로 옮길까요?`)) return;
+                }
+                const d = await adminApi('teacher-rename', { from, to, dryRun });
+                out.textContent = dryRun
+                    ? `'${from}' 선생님: 학생 ${d.students}명, 메시지 ${d.messages}건, 새 대화방 ${d.chatRooms || 0}개가 옮겨질 예정이에요.`
+                    : `옮겼어요 ✅ 학생 ${d.students}명, 메시지 ${d.messages}건, 새 대화방 ${d.chatRooms || 0}개가 '${to}' 선생님께 넘어갔어요.`;
+            } catch (e) { out.textContent = '실패: ' + (e.message === 'bad_to' ? '새 선생님이 목록에 없어요.' : e.message); }
+        }
+
+        // ---------- 새 대화 시스템 ----------
+        let chatV2On = false, chatV2Ready = false;
+        async function loadChatStatus() {
+            const st = document.getElementById('chat-status'), btn = document.getElementById('chat-run');
+            try {
+                const d = await adminApi('chat-migrate-status');
+                chatV2Ready = d.pending === 0;
+                st.textContent = d.pending ? `학생 ${d.total}명 중 ${d.migrated}명 이전됨 · 아직 안 옮긴 학생 ${d.pending}명` : `학생 ${d.total}명 모두 새 대화방으로 옮겨져 있어요 ✅`;
+                btn.disabled = !d.pending;
+            } catch (e) { st.textContent = '확인하지 못했습니다: ' + e.message; }
+        }
+
+        async function runChatMigration() {
+            const btn = document.getElementById('chat-run'), out = document.getElementById('chat-result');
+            if (!confirm('옛 대화를 새 대화방으로 옮길까요? 옛 대화는 지워지지 않고, 여러 번 눌러도 중복되지 않아요. 학생 수에 따라 시간이 조금 걸려요.')) return;
+            btn.disabled = true;
+            const skip = []; let rooms = 0, empty = 0, msgs = 0, errors = [];
+            try {
+                for (let guard = 0; guard < 400; guard++) {
+                    const d = await adminApi('chat-migrate', { skip });
+                    skip.push(...d.tried);
+                    rooms += d.migrated; empty += d.empty; msgs += d.messages; errors = errors.concat(d.errors);
+                    out.textContent = `진행 중… 대화 ${rooms}개(글 ${msgs}개) 옮김 · 남은 학생 ${Math.max(0, d.remaining)}명`;
+                    if (d.done || !d.tried.length) break;
+                }
+                const lines = [`완료: 대화가 있던 학생 ${rooms}명(글 ${msgs}개)을 옮기고, 대화가 없던 학생 ${empty}명은 빈 대화방을 만들었어요.`];
+                if (errors.length) lines.push(`오류 ${errors.length}건: ${errors.join(' / ')} — 다시 눌러 보세요.`);
+                out.textContent = lines.join('\n');
+            } catch (e) { out.textContent = '중단됨: ' + e.message + ' (다시 누르면 이어서 해요)'; }
+            loadChatStatus();
+        }
+
+        async function purgeChatImages(dryRun) {
+            const out = document.getElementById('chat-purge-result');
+            if (!dryRun && !confirm('보낸 지 30일이 지난 대화 사진을 지울까요? 지운 사진은 되돌릴 수 없어요. (대화 글은 그대로 남아요)')) return;
+            out.textContent = dryRun ? '세는 중…' : '지우는 중…';
+            try {
+                const d = await adminApi('chat-purge-images', { days: 30, dryRun });
+                out.textContent = dryRun ? `30일이 지난 사진이 ${d.photos}장 있어요.` : `지웠어요 ✅ 사진 ${d.removed}장을 정리했어요.`;
+            } catch (e) { out.textContent = '실패: ' + e.message; }
+        }
+
+        function initChatV2Switch() {
+            database.ref('siteSettings/chatV2/enabled').on('value', snap => {
+                chatV2On = snap.val() === true;
+                document.getElementById('chatV2SwitchText').textContent = chatV2On ? '🟢 새 대화 사용 중 — 학생과 선생님이 대화방으로 대화해요.' : '⚪ 꺼짐 — 예전 방식(쪽지·메시지함)을 쓰고 있어요.';
+                const btn = document.getElementById('chatV2SwitchBtn');
+                btn.textContent = chatV2On ? '새 대화 끄기 (예전 방식으로)' : '② 새 대화 켜기';
+                btn.className = 'btn-block ' + (chatV2On ? 'btn-red' : 'btn-purple');
+            }, err => { document.getElementById('chatV2SwitchText').textContent = '상태를 읽지 못했습니다: ' + err.message; });
+        }
+        function toggleChatV2() {
+            const next = !chatV2On;
+            if (next && !chatV2Ready && !confirm('아직 옛 대화를 다 옮기지 않았어요. 이대로 켜면 옮기지 않은 학생의 예전 대화가 새 화면에 보이지 않아요. 그래도 켤까요?')) return;
+            if (!confirm(next ? '학생과 선생님이 새 대화방을 쓰도록 켤까요?' : '예전 방식으로 되돌릴까요? (새 대화방에서 나눈 대화는 보관돼요)')) return;
+            database.ref('siteSettings/chatV2/enabled').set(next).catch(e => admError('변경 실패', e));
+        }
+
+        // ---------- 옛 학생 계정 보호 ----------
+        async function loadLegacyStatus() {
+            const st = document.getElementById('legacy-status'), btn = document.getElementById('legacy-run');
+            try {
+                const d = await adminApi('legacy-auth-status');
+                st.textContent = d.pending
+                    ? `전체 ${d.total}명 중 ${d.protected}명 보호됨 · 보호 안 된 계정 ${d.pending}개`
+                    : `전체 ${d.total}명 모두 보호되어 있어요 ✅`;
+                btn.disabled = !d.pending;
+            } catch (e) { st.textContent = '확인하지 못했습니다: ' + e.message; }
+        }
+
+        async function runLegacyMigration() {
+            const btn = document.getElementById('legacy-run'), out = document.getElementById('legacy-result');
+            if (!confirm('보호 안 된 학생 계정을 서버 PIN 검증 방식으로 이전할까요? 학생은 같은 PIN으로 그대로 로그인해요. 시간이 조금 걸릴 수 있어요.')) return;
+            btn.disabled = true;
+            const skip = []; let migrated = 0, mismatch = [], noPin = [], errors = [], throttled = 0;
+            try {
+                for (let guard = 0; guard < 200; guard++) {
+                    const d = await adminApi('legacy-auth-migrate', { skip });
+                    skip.push(...d.tried);
+                    migrated += d.migrated; mismatch = mismatch.concat(d.mismatch); noPin = noPin.concat(d.noPin); errors = errors.concat(d.errors); throttled += d.throttled;
+                    out.textContent = `진행 중… 이전 ${migrated}명 (남은 계정 ${Math.max(0, d.remaining)}개)`;
+                    if (d.done || !d.tried.length) break;
+                    if (d.throttled) { await new Promise(r => setTimeout(r, 5000)); }
+                }
+                const lines = [`이전 완료 ${migrated}명`];
+                if (mismatch.length) lines.push(`저장된 PIN과 실제 비밀번호가 달라 건드리지 않은 계정 ${mismatch.length}개(그 학생이 한 번 로그인하면 서버가 이전해요): ${mismatch.join(', ')}`);
+                if (noPin.length) lines.push(`PIN 정보가 없어 건너뜀 ${noPin.length}개: ${noPin.join(', ')}`);
+                if (throttled) lines.push(`Firebase가 잠시 제한한 계정 ${throttled}개 — 잠시 뒤 다시 눌러 주세요.`);
+                if (errors.length) lines.push(`오류 ${errors.length}건: ${errors.join(' / ')}`);
+                out.textContent = lines.join('\n'); out.style.whiteSpace = 'pre-wrap';
+            } catch (e) { out.textContent = '중단됨: ' + e.message; }
+            loadLegacyStatus();
+        }
+
+        // ---------- 관리자 · 마스터 비밀번호 ----------
+        async function loadAdminAccounts() {
+            const box = document.getElementById('adm-pw-accounts'), sel = document.getElementById('adm-pw-target');
+            try {
+                const { accounts } = await adminApi('admin-accounts');
+                const frag = document.createDocumentFragment();
+                accounts.forEach(a => {
+                    const row = admEl('div', 'adm-item'), main = admEl('div', 'adm-main');
+                    const nm = admEl('div', 'adm-name', a.email || a.uid);
+                    nm.appendChild(admTag(a.isMaster ? '마스터' : '선생님 공용', a.isMaster ? 'amber' : 'green'));
+                    main.appendChild(nm);
+                    main.appendChild(admEl('div', 'adm-meta', a.serverPassword
+                        ? (a.changedAt ? `비밀번호 마지막 변경: ${fmtDateTime(a.changedAt)}` : '서버 검증 방식 적용됨 (비밀번호는 아직 예전 그대로 — 긴 비밀번호로 바꿔 두세요)')
+                        : '아직 서버 검증 방식 전환 전 — 이 계정으로 한 번 로그인하면 자동으로 전환돼요'));
+                    row.appendChild(main); frag.appendChild(row);
+                });
+                box.replaceChildren(frag.childNodes.length ? frag : admEl('div', 'no-data', '계정이 없습니다.'));
+                sel.replaceChildren(...accounts.map(a => { const o = document.createElement('option'); o.value = a.uid; o.textContent = (a.isMaster ? '마스터 · ' : '선생님 공용 · ') + (a.email || a.uid); return o; }));
+            } catch (e) { box.replaceChildren(admEl('div', 'no-data', '불러오지 못했습니다: ' + e.message)); }
+        }
+
+        async function changeAdminPassword() {
+            const uid = document.getElementById('adm-pw-target').value;
+            const pw = document.getElementById('adm-pw-new').value, pw2 = document.getElementById('adm-pw-confirm').value;
+            if (!uid) { alert('바꿀 계정을 선택하세요.'); return; }
+            if (pw.length < 12 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) { alert('비밀번호는 12자 이상이고 영문과 숫자를 모두 포함해야 해요.'); return; }
+            if (pw !== pw2) { alert('두 비밀번호가 서로 달라요.'); return; }
+            if (!confirm('이 계정의 비밀번호를 바꿀까요? 바꾸면 그 계정으로 로그인 중인 사람은 다음 로그인부터 새 비밀번호를 써야 해요.')) return;
+            try {
+                await adminApi('admin-password-set', { uid, password: pw });
+                document.getElementById('adm-pw-new').value = ''; document.getElementById('adm-pw-confirm').value = '';
+                alert('비밀번호를 바꿨어요.');
+                loadAdminAccounts();
+            } catch (e) { admError('변경 실패', e.message === 'weak_password' ? new Error('비밀번호가 너무 약해요. 12자 이상, 영문+숫자 포함.') : e); }
+        }
+
         // ---------- 시스템 상태 ----------
         const ADM_ENV_LABELS = {
             AES_KEY: ['AES 암호화 키', true], AES_KEY_STRONG: ['AES 키 길이(32자 이상)', true], AES_KEY_OLD: ['옛 AES 키 (교체 끝났다면 꺼져 있어야 함)', false],
@@ -1478,10 +1679,44 @@ body{background:#F2F4F6;color:#191F28}
                 info.style.marginTop = '14px'; info.style.fontSize = '0.9rem';
                 info.style.whiteSpace = 'pre-line';
                 info.textContent = `🎰 로또: 저장 ${st.lotto.storedRound || '-'}회 / 현재 기대 ${st.lotto.expectedRound}회` + (lag > 0 ? ` (⚠️ ${lag}회 뒤처짐 — 로또 메뉴에서 다시 받아오기)` : ' (정상)')
-                    + (st.lotto.lastError ? `\n⚠️ 마지막 실패 이유: ${st.lotto.lastError}` : '') + `\n👥 학생 ${st.logins.students}명 · 지금 잠긴 계정 ${st.logins.lockedNow}개 · 최근 24시간 로그인 실패 계정 ${st.logins.failedLast24h}개`;
+                    + (st.lotto.lastError ? `\n⚠️ 마지막 실패 이유: ${st.lotto.lastError}` : '') + `\n👥 학생 ${st.logins.students}명 · 지금 잠긴 계정 ${st.logins.lockedNow}개 · 최근 24시간 로그인 실패 계정 ${st.logins.failedLast24h}개`
+                    + (st.logins.passwordNotMigrated > 0 ? `\n⚠️ 비밀번호 아직 무작위화 안 됨 ${st.logins.passwordNotMigrated}명(Firebase에 직접 "00"+PIN으로 대입 가능 — 한 번도 로그인 안 했거나 무작위화가 실패한 계정)` : '\n✅ 전원 비밀번호 무작위화 완료');
                 frag.appendChild(info);
                 box.replaceChildren(frag);
             } catch (e) { box.replaceChildren(admEl('div', 'no-data', '불러오지 못했습니다: ' + e.message)); }
+        }
+
+        // ---------- 순위 화면 이름 동기화 ----------
+        async function checkNameSync() {
+            const box = document.getElementById('adm-namesync-box');
+            box.replaceChildren(admEl('div', 'no-data', '점검 중...'));
+            try {
+                const r = await adminApi('name-sync-check');
+                const frag = document.createDocumentFragment();
+                if (!r.mismatched.length) {
+                    frag.appendChild(admEl('div', 'adm-status-cell', `✅ 학생 ${r.total}명 전원 정상 — 순위 화면에 이름이 안 뜨는 계정 없음`));
+                } else {
+                    frag.appendChild(admEl('div', 'adm-status-cell bad', `❌ 학생 ${r.total}명 중 ${r.mismatched.length}명 어긋남 — 순위 화면에 이름 대신 "학생"으로 뜸`));
+                    const list = admEl('div', 'feed-container');
+                    list.style.marginTop = '10px';
+                    r.mismatched.forEach(m => {
+                        list.appendChild(admEl('div', 'no-data', `${m.name || '(이름 복호화 실패)'} — ${m.issue === 'public_students_missing' ? '공개용 기록 자체가 없음' : '암호문이 서로 다름'} (uid: ${m.uid})`));
+                    });
+                    frag.appendChild(list);
+                    const fixBtn = admBtn('🔧 전부 자동으로 맞추기', fixNameSync, true);
+                    fixBtn.style.marginTop = '10px';
+                    frag.appendChild(fixBtn);
+                }
+                box.replaceChildren(frag);
+            } catch (e) { box.replaceChildren(admEl('div', 'no-data', '점검 실패: ' + e.message)); }
+        }
+        async function fixNameSync() {
+            if (!confirm('어긋난 계정의 공개용(public_students) 이름을 본인 기록(students) 기준으로 덮어씁니다. 계속할까요?')) return;
+            try {
+                const r = await adminApi('name-sync-fix');
+                alert(`${r.fixed}명을 고쳤습니다.`);
+                checkNameSync();
+            } catch (e) { alert('고치지 못했습니다: ' + e.message); }
         }
 
         // ---------- 로또 ----------
@@ -1601,14 +1836,61 @@ body{background:#F2F4F6;color:#191F28}
             }).catch(e => admError('예약 실패', e));
         }
 
+        // ---------- 🎉 학원 소식 (로그인 화면 카드) — 마스터만 올리고 지운다. 기간이 지나면 로그인 화면에서 저절로 사라진다. ----------
+        function newsDateStr(d) { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+        function newsParse(str, endOfDay) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || ''); if (!m) return NaN; return endOfDay ? new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59, 999).getTime() : new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0).getTime(); }
+        let newsPanelStarted = false;
+        function initNewsPanel() {
+            if (newsPanelStarted) return; newsPanelStarted = true;
+            const week = new Date(); week.setDate(week.getDate() + 6);
+            const s = document.getElementById('news-start'), e = document.getElementById('news-end');
+            if (!s.value) s.value = newsDateStr(new Date());
+            if (!e.value) e.value = newsDateStr(week);
+            database.ref('academyNews').limitToLast(50).on('value', snap => {
+                const box = document.getElementById('news-list'), now = Date.now(), CLEAN = 30 * 86400000, rows = [];
+                snap.forEach(c => { const v = c.val() || {}; if (typeof v.text === 'string') rows.push({ key: c.key, ...v }); });
+                // 끝난 지 30일이 지난 소식은 목록이 쌓이지 않도록 정리한다.
+                rows.filter(r => typeof r.endAt === 'number' && r.endAt < now - CLEAN).forEach(r => database.ref('academyNews/' + r.key).remove().catch(() => {}));
+                const shown = rows.filter(r => !(typeof r.endAt === 'number' && r.endAt < now - CLEAN)).reverse();
+                if (!shown.length) { box.replaceChildren(admEl('div', 'no-data', '올린 소식이 없습니다.')); return; }
+                const frag = document.createDocumentFragment();
+                shown.forEach(r => {
+                    const active = r.startAt <= now && now <= r.endAt, ended = r.endAt < now;
+                    const row = admEl('div', 'adm-item'), main = admEl('div', 'adm-main');
+                    const illustrationNames = { announcement:'📣 일반 공지', achievement:'🏆 수상·성취', wedding:'💍 결혼 축하', graduation:'🎓 졸업·진학', celebration:'🎊 축하·행사', letter:'✉️ 새 소식' };
+                    const nm = admEl('div', 'adm-name', (illustrationNames[r.illustration] || r.icon || '📣') + ' · ' + r.text);
+                    nm.appendChild(admTag(active ? '표시 중' : (ended ? '끝남' : '예정'), active ? 'red' : 'amber'));
+                    main.appendChild(nm);
+                    main.appendChild(admEl('div', 'adm-meta', `${newsDateStr(new Date(r.startAt))} ~ ${newsDateStr(new Date(r.endAt))}`));
+                    row.appendChild(main);
+                    const act = admEl('div', 'adm-actions');
+                    act.appendChild(admBtn('삭제', () => { if (confirm('이 소식을 지울까요?')) database.ref('academyNews/' + r.key).remove().catch(err => admError('삭제 실패', err)); }, true));
+                    row.appendChild(act);
+                    frag.appendChild(row);
+                });
+                box.replaceChildren(frag);
+            }, err => { document.getElementById('news-list').replaceChildren(admEl('div', 'no-data', '불러오지 못했습니다: ' + err.message)); });
+        }
+        function saveNews() {
+            const text = document.getElementById('news-text').value.trim();
+            const startAt = newsParse(document.getElementById('news-start').value, false), endAt = newsParse(document.getElementById('news-end').value, true);
+            if (!text) { alert('소식 내용을 입력하세요.'); return; }
+            if (isNaN(startAt) || isNaN(endAt)) { alert('보여 줄 기간(시작일·종료일)을 선택하세요.'); return; }
+            if (endAt < startAt) { alert('종료일이 시작일보다 빠릅니다.'); return; }
+            database.ref('academyNews').push({ text, illustration: document.getElementById('news-illustration').value || 'announcement', startAt, endAt, createdAt: firebase.database.ServerValue.TIMESTAMP })
+                .then(() => { document.getElementById('news-text').value = ''; })
+                .catch(e => admError('올리지 못했습니다', e));
+        }
+
         // 섹션 진입 시 필요한 데이터 불러오기
         (function () {
             const original = switchSection;
             switchSection = function (id) {
                 original(id);
-                if (id === 'section-students') loadStudents();
-                else if (id === 'section-locks') loadLocks();
+                if (id === 'section-students') { loadStudents(); loadTeacherOptions(); loadChatStatus(); }
+                else if (id === 'section-locks') { loadLocks(); loadLegacyStatus(); loadAdminAccounts(); }
                 else if (id === 'section-status') loadStatus();
+                else if (id === 'section-sites') loadTabletSites();
                 else if (id === 'section-lotto') { refreshLottoStatus(); loadLottoSummary(); }
             };
         })();

@@ -1,5 +1,6 @@
 const { applyCors } = require("../lib/cors");
 const { admin, requireAuth } = require("../lib/firebaseAdmin");
+const { rejectIfUserRateLimited } = require("../lib/guard");
 const { decryptOne, getDecryptKeys, assertValidBatch } = require("../lib/aes");
 const { ADMIN_UIDS } = require("../lib/adminUids");
 
@@ -11,12 +12,18 @@ const { ADMIN_UIDS } = require("../lib/adminUids");
 // ownerUid가 호출자 본인이 아닐 때, 그 값이 정말 "이름" 필드인지 실제 DB를 조회해
 // 확인한다. 클라이언트가 보낸 값을 그대로 믿으면 phone/mathflatPw 같은 다른 필드를
 // "이름"이라고 속여서 복호화시킬 수 있기 때문에, 서버가 직접 대조한다.
+// 이름 칸은 두 곳이다: ① students/{uid}/name(본인 기록) ② public_students/{uid}/name(랭킹용 공개 사본, 랭킹 화면이 실제로 보내는 값).
+// 암호화할 때마다 암호문이 달라서, 학생이 프로필을 저장하면 ①만 새 암호문이 되고 ②는 그대로라 둘이 어긋난다 —
+// ①하고만 비교하면 랭킹 이름이 전부 빈 값("학생")으로 떨어졌다. ②는 관리자·서버만 쓸 수 있는 노드(규칙)라 학생이 값을 심을 수 없다.
 async function isVerifiedOtherStudentName(ownerUid, cipherText) {
     if (!ownerUid || !cipherText) return false;
     try {
-        const snap = await admin.database().ref(`students/${ownerUid}/name`).get();
-        const actual = snap.val();
-        return typeof actual === "string" && actual === cipherText;
+        const db = admin.database();
+        const [priv, pub] = await Promise.all([
+            db.ref(`students/${ownerUid}/name`).get(),
+            db.ref(`public_students/${ownerUid}/name`).get(),
+        ]);
+        return [priv.val(), pub.val()].some((actual) => typeof actual === "string" && actual === cipherText);
     } catch (e) {
         return false;
     }
@@ -26,6 +33,20 @@ async function isVerifiedOtherStudentName(ownerUid, cipherText) {
 // (클라이언트가 ownerUid만 본인이라고 주장하는 것으로는 부족 — 예전에 남의 값을 그대로 복호화하던 취약점이 있었다).
 // 본인 기록 = students/{uid}, 본인이 보낸 문의(messages, studentUid=본인), 선생님이 보낸 쪽지(student_messages/{uid}).
 // ※ students 전체 노드는 규칙상 본인/관리자만 읽을 수 있고, 다른 학생의 전화번호 등은 이 서버가 풀어주지 않는다.
+// 새 대화방(chatMsgs·chatMeta)의 글은 클라이언트가 글 id(chatId)를 같이 보내면, 서버가 그 자리(chatMsgs/{uid}/{chatId}/text 또는
+// chatMeta/{uid}/lastText)의 값과 정확히 같은지만 한 번 읽어 확인한다 — 대화가 아무리 길어져도 전체를 읽지 않는다.
+async function isOwnChatText(uid, cipherText, chatId) {
+    if (!uid || !cipherText || typeof chatId !== "string") return false;
+    try {
+        const db = admin.database();
+        if (chatId === "meta") return (await db.ref(`chatMeta/${uid}/lastText`).get()).val() === cipherText;
+        if (!/^[-0-9A-Za-z_]{1,40}$/.test(chatId)) return false;
+        return (await db.ref(`chatMsgs/${uid}/${chatId}/text`).get()).val() === cipherText;
+    } catch (e) {
+        return false;
+    }
+}
+
 // cache는 요청마다 새로 만든다(서버리스 인스턴스를 재사용해도 요청 간에 새거나 쌓이지 않도록).
 function collectStrings(node, out, depth = 0) {
     if (typeof node === "string") out.add(node);
@@ -68,6 +89,8 @@ module.exports = async (req, res) => {
     try {
         const decoded = await requireAuth(req);
         const isAdmin = ADMIN_UIDS.has(decoded.uid);
+        // 계정당 분당 300회(관리자는 제외)
+        if (await rejectIfUserRateLimited(res, decoded.uid, "decrypt", 300, 60 * 1000)) return;
         const isOwnStudentField = makeOwnFieldChecker();
 
         const body = req.body || {};
@@ -92,8 +115,10 @@ module.exports = async (req, res) => {
                 const ownerUid = item && typeof item.ownerUid === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(item.ownerUid) ? item.ownerUid : null;
                 if (!text) return "";
 
+                const chatId = item && typeof item.chatId === "string" ? item.chatId : null;
                 const allowed =
                     isAdmin ||
+                    (ownerUid === decoded.uid && chatId !== null && (await isOwnChatText(decoded.uid, text, chatId))) ||
                     (ownerUid === decoded.uid && (await isOwnStudentField(decoded.uid, text))) ||
                     (await isVerifiedOtherStudentName(ownerUid, text));
 
