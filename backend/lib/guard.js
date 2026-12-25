@@ -5,7 +5,12 @@ const { ADMIN_UIDS } = require("./adminUids");
 
 const MAX_ID_LEN = 64;
 const RECAPTCHA_SCORE_THRESHOLD = 0.5;
-const RECAPTCHA_EXPECTED_HOSTNAME = "u2mkst.github.io";
+const recaptchaHostnames = new Set(["u2mkst.github.io"]);
+if (process.env.VERCEL_ENV === "preview") {
+    for (const hostname of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
+        if (hostname) recaptchaHostnames.add(hostname);
+    }
+}
 
 // 같은 계정이 "ufes0603"와 "ufes0603@kst.com" 두 표기로 들어와도 같은 카운터를 쓰도록 정규화.
 function normalizeLoginId(raw) {
@@ -59,7 +64,7 @@ async function checkRecaptchaScore(token, expectedAction) {
         });
         const json = await verifyRes.json();
         if (!json.success || typeof json.score !== "number") return null;
-        if (json.hostname && json.hostname !== RECAPTCHA_EXPECTED_HOSTNAME) return 0;
+        if (!recaptchaHostnames.has(json.hostname)) return 0;
         if (json.action && json.action !== expectedAction) return 0;
         return json.score;
     } catch (e) {
