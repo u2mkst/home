@@ -46,7 +46,18 @@ async function readReport(browser, id, password, step) {
         });
         step("login_page");
         const page = await context.newPage();
-        await page.goto(campus + "/Login/Index", {waitUntil:"commit", timeout:18000});
+        // 입력 전 공개 페이지의 일시적인 연결 실패만 한 번 재시도한다.
+        const openLogin = () => page.goto(campus + "/Login/Index", {waitUntil:"commit", timeout:18000});
+        let response;
+        try { response = await openLogin(); }
+        catch (error) {
+            if (!/ERR_CONNECTION_RESET|ERR_CONNECTION_CLOSED|ERR_NETWORK_CHANGED/.test(error.message)) throw error;
+            response = await openLogin();
+        }
+        if (!response?.ok()) {
+            step("login_http_" + (response?.status() || 0));
+            throw Error("provider");
+        }
         step("login_form");
         if (new URL(page.url()).origin !== campus) throw Error("provider");
         await page.locator("#input_01").focus();
@@ -100,10 +111,12 @@ module.exports = async function handler(req,res) {
     catch (err) { return res.status(err.statusCode || 401).json({error:"auth_required"}); }
     const password = req.body?.password;
     if (typeof password !== "string" || !password.length || password.length > 20) return res.status(400).json({error:"password_required"});
+    // 운영 테스트 종료 시 이 학생도 자동으로 일반 한도를 적용한다.
+    const testing = user.email === "ufes266213@kst.com" && Date.now() < Date.parse("2026-12-25T15:30:00Z");
     let browser;
     let stage = "student";
     try {
-        if (!await checkReportQuota(user.uid, res, false)) return;
+        if (!testing && !await checkReportQuota(user.uid, res, false)) return;
         const ref = admin.database().ref("students/" + user.uid);
         const student = await ref.once("value");
         const id = student.child("u2mId").val() || (user.email || "").split("@")[0];
@@ -112,10 +125,10 @@ module.exports = async function handler(req,res) {
         const chromium = (await import("@sparticuz/chromium")).default;
         browser = await require("playwright-core").chromium.launch({args:chromium.args, executablePath:await chromium.executablePath(),headless:true,timeout:15000});
         const report = await readReport(browser,id,password, value => { stage = value; });
-        if (report.status === "ok" && !await checkReportQuota(user.uid, res, true)) return;
+        if (!testing && report.status === "ok" && !await checkReportQuota(user.uid, res, true)) return;
         return res.json(report);
     } catch (err) {
-        console.warn("u2m-report", stage, err.name === "TimeoutError" ? "timeout" : "failed");
+        console.warn("u2m-report", stage, err.name === "TimeoutError" ? "timeout" : String(err.message).match(/net::ERR_[A-Z_]+/)?.[0] || "failed");
         return res.status(err.message === "login_failed" ? 422 : 502).json({error:err.message === "login_failed" ? "login_failed" : "provider_unavailable",stage});
     } finally { if (browser) await browser.close().catch(() => {}); }
 };
