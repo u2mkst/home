@@ -17,11 +17,14 @@ async function readReport(browser, id, password, step) {
         });
         step("login_page");
         const page = await context.newPage();
-        await page.goto(campus + "/Login/Index", {waitUntil:"domcontentloaded"});
+        await page.goto(campus + "/Login/Index", {waitUntil:"commit", timeout:18000});
+        step("login_form");
         if (new URL(page.url()).origin !== campus) throw Error("provider");
-        await page.locator("[name=LOGIN_ID]").click();
-        await page.locator("[name=LOGIN_ID]").fill(id);
-        await page.locator("[name=LOGIN_PWD]").fill(password);
+        await page.locator("#input_01").focus();
+        step("login_id");
+        await page.locator("#input_01").fill(id);
+        await page.locator("#input_02").fill(password);
+        await page.waitForLoadState("domcontentloaded", {timeout:18000});
         step("login_submit");
         page.on("dialog", dialog => dialog.dismiss().catch(() => {}));
         const [reply] = await Promise.all([
