@@ -44,7 +44,7 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 ### 구현되어 있는 부분
 - `lib/u2mReportParser.js`: U2M 보고서 HTML 문자열을 파싱하는 순수 함수 모듈.
 - `lib/u2mReportParser.test.js`: 외부 네트워크나 실제 계정 없이 실행하는 파서 단위 테스트.
-- 파서는 `.card_wrap`, `.sep`, `.card_tit .tit`, `.achv_level .num`, `.com_level .num` 구조를 사용해 과정명, 기간, 성취도, 이수도를 추출한다.
+- 파서는 `.card_wrap`, `.sep`, `.card_tit .tit`, `.achv_level .num`, `.com_level .num` 구조를 사용해 과정명, 기간, 성취도, 완성도를 추출한다.
 - 로그인 HTML, 잘못된 입력, 구조 변경, 비어 있는 월, 누락된 필드 등을 구분한다.
 
 테스트 실행:
@@ -52,7 +52,13 @@ Vercel 서버리스 함수. AES 키·NEIS 키·Firebase 관리자 권한처럼 �
 node backend/lib/u2mReportParser.test.js
 ```
 
-### 아직 구현되지 않은 부분
+### 학생 앱에서 확인한 경로
+
+로그인한 유투엠 홈에서 **성적통계**를 누르면 `/Report/List`로 이동한다. 보고서 한 건은 `.course_list > li.card_wrap`에 해당한다. 기간은 `.card_tit .sep`, 과정명은 `.card_tit .tit`, 성취도와 완성도는 각각 `.achv_level .num`과 `.com_level .num`에서 읽는다.
+
+앱 PR #4는 이 페이지에서 읽은 값을 현재 앱 세션에 보관한다. 홈 PR #37은 학생이 홈으로 돌아왔을 때 같은 유투엠 아이디의 카드에 값을 표시한다. 아래 서버 연동 항목은 별도 과제다.
+
+### 서버에서 아직 구현되지 않은 부분
 - `study.u2math.co.kr`에서 보고서 HTML을 가져오는 서버 측 인증/세션 처리
 - 인증된 K&P 사용자와 본인 U2M 계정의 안전한 연결
 - U2M 보고서를 조회·캐시하는 API 및 화면 연결
@@ -81,6 +87,6 @@ U2M 사이트 이동 중 `/Mypage/goSite` POST(`site=study`)와
 - U2M이 허용하는 API/서버 연동 방식 또는 공식 계정 연결 방법 확인
 - 인증 검증 결과를 바탕으로 별도 `/api/u2m-report` 엔드포인트 설계
 - 파서 테스트 통과 후 테스트 환경에서 인증 및 보고서 수집을 검증
-- 마지막으로 K&P UI에 월 선택, 과정 카드, 성취도/이수도, 마지막 갱신 시간을 추가
+- 마지막으로 K&P UI에 월 선택, 과정 카드, 성취도/완성도, 마지막 갱신 시간을 추가
 
 이 문서는 인증이 검증되었다고 주장하지 않는다. 실제 자동 수집을 구현하기 전에 남은 기술적·권한상 조건을 명확히 기록한다.
