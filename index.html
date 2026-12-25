@@ -795,8 +795,8 @@
         :root[data-theme="dark"] .home-rail .menu-item { box-shadow: none; }
         #view-home .main-grid { gap: 32px; align-items: start; margin-inline:auto; }
         @media (min-width:768px) {
-            #view-home.mf-layout-on .main-grid { align-content:safe center; align-items:center; }
-            #view-home.mf-layout-on .main-grid > .home-rail { align-self:center; }
+            #view-home.mf-layout-on .main-grid { align-content:safe center; align-items:stretch; }
+            #view-home.mf-layout-on .main-grid > .home-rail { align-self:stretch; }
         }
         @media (min-width: 768px) { #view-home.mf-layout-on .main-grid { grid-template-columns: 280px 1fr; } }
         .home-rail { background: var(--rail-bg); border-radius: var(--radius-xl); padding: 34px 28px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -1040,8 +1040,14 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         .home-learning meter::-moz-meter-bar { background:var(--study-blue); border-radius:10px; }
         @media(min-width:768px) {
             #view-home:has(.u2m-report-card:not([hidden])) .main-grid { grid-template-columns:280px minmax(0,1fr); }
-            #view-home.mf-layout-on .home-rail { align-self:start; min-height:0; gap:16px; padding-block:26px; }
+            #view-home.mf-layout-on .home-rail { min-height:0; gap:16px; padding-block:26px; text-align:center; justify-content:safe center; }
+            #view-home.mf-layout-on .home-rail .top-time { align-items:center; }
+            #view-home.mf-layout-on .home-rail .top-weather-main,
+            #view-home.mf-layout-on .home-rail .weather-details-text { justify-content:center; }
             #view-home.mf-layout-on .home-rail .menu-card { margin-top:6px; }
+            #view-home.mf-layout-on .home-rail .menu-item { position:relative; justify-content:center; padding-inline:26px; }
+            #view-home.mf-layout-on .home-rail .arrow-icon { position:absolute; right:14px; }
+            #view-home.mf-layout-on .home-learning { align-content:safe center; }
             #view-home.mf-layout-on .home-rail .dday-badge .dd-n { margin-top:.65em; }
         }
         @container (min-width:440px) and (max-width:559px) {
