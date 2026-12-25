@@ -1,0 +1,77 @@
+const { applyCors } = require("../lib/cors");
+const { requireAuth, admin } = require("../lib/firebaseAdmin");
+const { rejectIfUserRateLimited } = require("../lib/guard");
+const { parseMonthlyReport } = require("../lib/u2mReportParser");
+
+const campus = "https://swgwanggyo.u2math.co.kr";
+const study = "https://study.u2math.co.kr";
+
+async function readReport(browser, id, password) {
+    const context = await browser.newContext({ serviceWorkers: "block", acceptDownloads: false });
+    try {
+        context.setDefaultTimeout(9000);
+        await context.route("**/*", route => {
+            const url = new URL(route.request().url());
+            if (![campus, study].includes(url.origin) || ["image","font","media"].includes(route.request().resourceType())) return route.abort();
+            return route.continue();
+        });
+        const page = await context.newPage();
+        await page.goto(campus + "/Login/Index", {waitUntil:"domcontentloaded"});
+        if (new URL(page.url()).origin !== campus) throw Error("provider");
+        await page.locator("[name=LOGIN_ID]").click();
+        await page.locator("[name=LOGIN_ID]").fill(id);
+        await page.locator("[name=LOGIN_PWD]").fill(password);
+        const [reply] = await Promise.all([
+            page.waitForResponse(r => new URL(r.url()).origin === campus && new URL(r.url()).pathname === "/Login/ProcLogin"),
+            page.locator(".login_btn").click()
+        ]);
+        const login = await reply.json();
+        if (Number(login.ERROR_CODE) === -1) throw Error("login_failed");
+        if (!(Number(login.MEM_ID) > 0)) throw Error("provider");
+        await page.waitForURL(url => url.origin === campus && !url.pathname.toLowerCase().startsWith("/login/"));
+        await page.goto(campus + "/Mypage/MyMenu", {waitUntil:"domcontentloaded"});
+        await page.getByRole("link",{name:"유투엠",exact:true}).click();
+        // 학습 사이트가 새 탭 또는 같은 탭으로 열린다.
+        const deadline = Date.now() + 9000;
+        let target;
+        while (!target && Date.now() < deadline) {
+            target = context.pages().find(p => p.url().startsWith(study + "/") && !p.url().includes("/User/Login"));
+            if (!target) await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        if (!target) throw Error("provider");
+        await target.getByRole("link",{name:"성적통계",exact:true}).click();
+        await target.waitForURL(url => url.origin === study && /^\/Report\/List\/?$/i.test(url.pathname));
+        const list = target.locator(".course_list").first();
+        await list.waitFor({state:"attached"});
+        const html = await list.evaluate(el => el.outerHTML);
+        if (!(await list.locator(".card_wrap").count())) return {status:"empty",reports:[]};
+        const result = parseMonthlyReport(html);
+        if (result.status !== "ok") throw Error("provider");
+        return {status:"ok",reports:result.reports.map(({courseName,period,achievement,completion}) => ({courseName,period,achievement,completion})),fetchedAt:new Date().toISOString()};
+    } finally { await context.close(); }
+}
+
+module.exports = async function handler(req,res) {
+    res.setHeader("Cache-Control","private, no-store");
+    if (applyCors(req,res)) return;
+    if (req.method !== "POST") return res.status(405).end();
+    let user;
+    try { user = await requireAuth(req,{checkRevoked:true}); }
+    catch (err) { return res.status(err.statusCode || 401).json({error:"auth_required"}); }
+    const password = req.body?.password;
+    if (typeof password !== "string" || !password.length || password.length > 20) return res.status(400).json({error:"password_required"});
+    let browser;
+    try {
+        if (await rejectIfUserRateLimited(res,user.uid,"u2m-report",3,600000)) return;
+        const ref = admin.database().ref("students/" + user.uid);
+        const student = await ref.once("value");
+        const id = student.child("u2mId").val() || (user.email || "").split("@")[0];
+        if (!id || !student.exists()) return res.status(403).json({error:"student_required"});
+        const chromium = (await import("@sparticuz/chromium")).default;
+        browser = await require("playwright-core").chromium.launch({args:chromium.args, executablePath:await chromium.executablePath(),headless:true,timeout:15000});
+        return res.json(await readReport(browser,id,password));
+    } catch (err) {
+        return res.status(err.message === "login_failed" ? 422 : 502).json({error:err.message === "login_failed" ? "login_failed" : "provider_unavailable"});
+    } finally { if (browser) await browser.close().catch(() => {}); }
+};
+

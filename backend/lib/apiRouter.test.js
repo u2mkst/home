@@ -5,7 +5,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "../api/[kstRoute].js"), "utf8");
-const routes = ["account", "attendance", "decrypt", "encrypt", "health", "neis", "register", "student-login"];
+const routes = ["u2m-report", "account", "attendance", "decrypt", "encrypt", "health", "neis", "register", "student-login"];
 
 test("dispatches each existing API path without changing its request", async () => {
     const module = { exports: {} };

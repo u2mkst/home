@@ -1,5 +1,6 @@
 {
   "functions": {
+    "api/*Route*.js": { "maxDuration": 60, "includeFiles": "node_modules/@sparticuz/chromium/bin/**" },
     "api/lotto.js": { "maxDuration": 45 },
     "api/weather.js": { "maxDuration": 30 },
     "api/admin.js": { "maxDuration": 30 }
