@@ -1010,6 +1010,47 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         #mp-result:not(:empty){position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#17375a;color:white;border-radius:12px;padding:12px 18px;text-align:center;width:max-content;max-width:90vw}
         @media(max-width:850px){.mp-grid{grid-template-columns:1fr;gap:0}}
     
+        /* 학생 홈: 왼쪽 정보 바와 오른쪽 학습 카드 */
+        .home-learning { container-type:inline-size; display:grid; gap:18px; min-width:0; align-content:start; }
+        #view-home .home-learning > .mf-card,
+        #view-home .home-learning > .u2m-report-card {
+            padding:clamp(18px,2vw,28px); border-radius:var(--radius-xl);
+            background:var(--lg-surface); box-shadow:inset 0 0 0 1px var(--lg-border);
+            min-width:0;
+        }
+        #view-home .home-learning .mf-stat { padding:15px 6px; }
+        .home-learning .u2m-report-head strong { display:flex; gap:8px; align-items:center; }
+        .home-learning .u2m-report-head { font-size:var(--fs-xl); margin-bottom:16px; }
+        .home-learning .u2m-report-item { background:none; padding:12px 0; border-radius:0; }
+        .home-learning .u2m-report-item + .u2m-report-item { border-top:1px solid var(--lg-border); }
+        .home-learning .u2m-report-title { font-size:var(--fs-lg); }
+        .home-learning .u2m-report-period { font-size:var(--fs-sm); }
+        .home-learning .u2m-report-values { display:flex; flex-direction:column; gap:14px; }
+        .home-learning .u2m-report-value { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px; padding:0; background:none; }
+        .home-learning .u2m-report-value span { font-size:var(--fs-sm); }
+        .home-learning .u2m-report-value strong { margin:0; font-size:var(--fs-md); }
+        .home-learning .u2m-report-value meter { grid-column:1/-1; width:100%; height:9px; appearance:none; border:none; border-radius:10px; background:var(--lg-surface-soft); }
+        .home-learning meter::-webkit-meter-bar { background:var(--lg-surface-soft); border:0; height:9px; border-radius:10px; }
+        .home-learning meter::-webkit-meter-optimum-value { background:var(--accent); border-radius:10px; }
+        .home-learning meter::-moz-meter-bar { background:var(--accent); border-radius:10px; }
+        @media(min-width:768px) {
+            #view-home:has(.u2m-report-card:not([hidden])) .main-grid { grid-template-columns:280px minmax(0,1fr); }
+            #view-home .home-rail { align-self:stretch; }
+        }
+        @container (min-width:560px) {
+            #view-home .home-learning .mf-card:has(.mf-stats) { display:grid; grid-template-columns:44% minmax(0,1fr); grid-template-rows:auto 1fr auto; column-gap:22px; align-items:center; }
+            #view-home .home-learning .mf-card:has(.mf-stats) .mf-head { grid-area:1/1; flex-wrap:wrap; gap:6px; }
+            #mfBody:has(.mf-stats), #mfBody > .mf-summary { display:contents !important; }
+            .home-learning .mf-sub { margin-top:0; }
+            .home-learning .mf-chart { align-self:stretch; }
+            .mf-summary .mf-stats { grid-area:2/1/4/2; }
+            .mf-summary .mf-sub { grid-area:1/2; }
+            .mf-summary .mf-chart { grid-area:2/2; }
+            .mf-summary .mf-foot { grid-area:3/2; }
+            .home-learning .u2m-report-item { display:grid; grid-template-columns:44% 1fr; column-gap:22px; align-content:center; }
+            .home-learning .u2m-report-values { grid-area:1/2/3/3; margin:0; border-left:1px solid var(--lg-border); padding-left:22px; }
+            .home-learning .u2m-report-title { align-self:end; }
+        }
     </style>
     <!-- 인터넷이 끊겼을 때 흰 화면·공룡 대신 "다시 시도" 안내 화면(offline.html)을 보여 주는 서비스 워커 -->
     <script>
@@ -1093,21 +1134,23 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                         <span class="arrow-icon">➔</span>
                     </a>
                 </div>
-                <section class="u2m-report-card" id="u2mReportCard" style="display:none;" aria-live="polite">
+            </aside>
+            <div class="home-learning">
+            <div class="mf-card" id="mfCard">
+                <div class="mf-head" data-sk>
+                    <h2><span class="mf-logo-wrap"><img class="mf-logo" src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="매쓰플랫" onerror="this.parentNode.textContent='📚'"></span>매쓰플랫 · 이번 주</h2>
+                    <div class="mf-upd"><span id="mfUpdated"></span><button type="button" class="mf-refresh" id="mfRefresh" title="새로고침" onclick="mathflatRefresh(true)">↻</button></div>
+                </div>
+                <div id="mfBody" data-sk><div class="mf-msg" data-sk-pending role="status" aria-label="학습 정보를 불러오는 중">불러오는 중...</div></div>
+            </div>
+                <section class="u2m-report-card" id="u2mReportCard" hidden aria-live="polite">
                     <div class="u2m-report-head">
-                        <strong>📘 유투엠 학습정보</strong>
+                        <strong><img class="menu-icon" src="assets/u2m-icon.png" alt="" width="22" height="22">유투엠 학습정보</strong>
                         <button type="button" class="u2m-report-refresh" onclick="location.assign('https://study.u2math.co.kr/Report/List')" title="보고서 새로고침" aria-label="유투엠 보고서 새로고침">↻</button>
                     </div>
                     <button type="button" id="u2mRetry" hidden>다시 시도하기</button>
                     <div id="u2mReportBody" class="u2m-report-body">보고서 정보를 확인하고 있어요...</div>
                 </section>
-            </aside>
-            <div class="mf-card" id="mfCard">
-                <div class="mf-head" data-sk>
-                    <h2><span class="mf-logo-wrap"><img class="mf-logo" src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="매쓰플랫" onerror="this.parentNode.textContent='📚'"></span>이번주 학습정보</h2>
-                    <div class="mf-upd"><span id="mfUpdated"></span><button type="button" class="mf-refresh" id="mfRefresh" title="새로고침" onclick="mathflatRefresh(true)">↻</button></div>
-                </div>
-                <div id="mfBody" data-sk><div class="mf-msg" data-sk-pending role="status" aria-label="학습 정보를 불러오는 중">불러오는 중...</div></div>
             </div>
         </div>
 
@@ -2521,6 +2564,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             if (unit) { const u = document.createElement('small'); u.textContent = unit; v.appendChild(u); }
             cell.append(l, v); stats.appendChild(cell);
         });
+        body.className = 'mf-summary';
         body.appendChild(stats);
 
         const sub = document.createElement('div'); sub.className = 'mf-sub';
@@ -2688,7 +2732,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const native = window.kstU2MReport;
         const useNative = native && native.owner === localStorage.getItem('u2m_id');
         const uid = auth.currentUser?.uid;
-        card.style.display = uid ? 'block' : 'none';
+        card.hidden = !uid;
         retryReport.hidden = true;
         card.querySelector('.u2m-report-refresh').hidden = !useNative;
         body.replaceChildren();
@@ -2745,6 +2789,13 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 const number = document.createElement('strong');
                 number.textContent = value === null || value === undefined ? '—' : String(value) + '%';
                 cell.append(caption, number);
+                if (Number.isFinite(value)) {
+                    const meter = document.createElement('meter');
+                    meter.max = 100;
+                    meter.value = value;
+                    meter.setAttribute('aria-hidden', 'true');
+                    cell.appendChild(meter);
+                }
                 values.appendChild(cell);
             });
             item.appendChild(values);
