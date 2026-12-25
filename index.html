@@ -2666,6 +2666,27 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + await user.getIdToken()},
                 body:JSON.stringify({password}), cache:'no-store'
             });
+            if (response.status === 429) {
+                let remaining = Number(response.headers.get('Retry-After'));
+                if (!remaining) remaining = Math.ceil((await response.json()).retryAfterMs / 1000);
+                const until = Date.now() + (remaining || 600) * 1000;
+                const tick = () => {
+                    const seconds = Math.ceil((until - Date.now()) / 1000);
+                    if (seconds <= 0 || auth.currentUser?.uid !== user.uid) {
+                        clearInterval(timer);
+                        button.disabled = false;
+                        button.textContent = '학습정보 불러오기';
+                        body.textContent = '';
+                        return;
+                    }
+                    button.disabled = true;
+                    button.textContent = Math.floor(seconds / 60) + '분 ' + seconds % 60 + '초 후 다시 조회';
+                    body.textContent = '10분에 3회까지 조회할 수 있어요.';
+                };
+                const timer = setInterval(tick, 1000);
+                tick();
+                return;
+            }
             if (!response.ok) {
                 throw new Error(response.status === 422 ? '유투엠 비밀번호를 확인해 주세요.' : response.status === 429 ? '조회 횟수가 많아요. 잠시 후 다시 시도해 주세요.' : '유투엠에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
             }
@@ -2675,7 +2696,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             loadU2MReportFromApp();
         } catch (err) {
             if (auth.currentUser?.uid === user.uid) body.textContent = err.message;
-        } finally { button.disabled = false; }
+        } finally { if (!button.textContent.includes("후 다시 조회")) button.disabled = false; }
     });
     function loadU2MReportFromApp() {
         const card = document.getElementById('u2mReportCard');
