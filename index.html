@@ -730,7 +730,8 @@
         /* ============ 홈: 유투엠 보고서 카드 ============ */
         .u2m-report-card { width:100%; box-sizing:border-box; padding:16px; border-radius:20px; background:var(--lg-surface); box-shadow:inset 0 0 0 1px var(--lg-border); color:var(--text-main); }
         .u2m-report-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:.92rem; }
-        .u2m-report-refresh { border:0; background:transparent; color:var(--text-muted); font-size:1.25rem; cursor:pointer; padding:2px 5px; border-radius:8px; }
+        .home-learning { --study-blue:#5BA3F7; --study-bar:rgba(91,163,247,.22); }
+        .u2m-report-refresh:disabled { opacity:.45; cursor:wait; }
         #u2mRetry { margin-top:10px; padding:9px 15px; border:0; border-radius:10px; font:inherit; font-weight:600; background:var(--lg-surface-soft); color:var(--text-main); cursor:pointer; }
         .u2m-report-refresh:hover { background:var(--lg-surface-soft); }
         .u2m-report-body { display:flex; flex-direction:column; gap:9px; font-size:.8rem; color:var(--text-muted); }
@@ -1035,8 +1036,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         .home-learning .u2m-report-value strong { margin:0; font-size:var(--fs-md); }
         .home-learning .u2m-report-value meter { grid-column:1/-1; width:100%; height:9px; appearance:none; border:none; border-radius:10px; background:var(--lg-surface-soft); }
         .home-learning meter::-webkit-meter-bar { background:var(--lg-surface-soft); border:0; height:9px; border-radius:10px; }
-        .home-learning meter::-webkit-meter-optimum-value { background:var(--accent); border-radius:10px; }
-        .home-learning meter::-moz-meter-bar { background:var(--accent); border-radius:10px; }
+        .home-learning meter::-webkit-meter-optimum-value { background:var(--study-blue); border-radius:10px; }
+        .home-learning meter::-moz-meter-bar { background:var(--study-blue); border-radius:10px; }
         @media(min-width:768px) {
             #view-home:has(.u2m-report-card:not([hidden])) .main-grid { grid-template-columns:280px minmax(0,1fr); }
             #view-home.mf-layout-on .home-rail { align-self:start; min-height:0; gap:16px; padding-block:26px; }
@@ -1158,7 +1159,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 <section class="u2m-report-card" id="u2mReportCard" hidden aria-live="polite">
                     <div class="u2m-report-head">
                         <strong><img class="menu-icon" src="assets/u2m-icon.png" alt="" width="22" height="22">유투엠 학습정보</strong>
-                        <button type="button" class="u2m-report-refresh" onclick="location.assign('https://study.u2math.co.kr/Report/List')" title="보고서 새로고침" aria-label="유투엠 보고서 새로고침">↻</button>
+                        <button type="button" class="mf-refresh u2m-report-refresh" onclick="refreshStudentReport()" title="보고서 새로고침" aria-label="유투엠 보고서 새로고침">↻</button>
                     </div>
                     <button type="button" id="u2mRetry" hidden>다시 시도하기</button>
                     <div id="u2mReportBody" class="u2m-report-body">보고서 정보를 확인하고 있어요...</div>
@@ -2582,7 +2583,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const sub = document.createElement('div'); sub.className = 'mf-sub';
         const subTitle = document.createElement('span'); subTitle.textContent = '최근 4주간 푼 문제';
         const legend = document.createElement('span'); legend.className = 'mf-legend';
-        legend.innerHTML = '<span><i style="background:rgba(91,163,247,0.35)"></i>푼 문제 수</span><span><i style="background:#5BA3F7"></i>정답률</span>';
+        legend.innerHTML = '<span><i style="background:var(--study-bar)"></i>푼 문제 수</span><span><i style="background:var(--study-blue)"></i>정답률</span>';
         sub.append(subTitle, legend); body.appendChild(sub);
 
         // 차트(숫자와 우리가 만든 라벨만 들어가므로 innerHTML 사용 가능)
@@ -2592,12 +2593,12 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         let h = `<line x1="0" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--lg-border)"/>`;
         weeks.forEach((w, i) => {
             const bh = (bot - yT) * w.n / max;
-            h += `<rect x="${pts[i].x - 26}" y="${bot - bh}" width="52" height="${bh}" rx="10" fill="rgba(91,163,247,0.22)"/>`;
+            h += `<rect x="${pts[i].x - 26}" y="${bot - bh}" width="52" height="${bh}" rx="10" fill="var(--study-bar)"/>`;
             h += `<text x="${pts[i].x}" y="${bot + 28}" text-anchor="middle" fill="var(--text-muted)" font-size="15" font-weight="${i === 3 ? 800 : 600}">${i === 3 ? '이번주' : mfWeekLabel(mfMonday(new Date(w.start + 'T00:00:00')))}</text>`;
         });
         const path = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' ');
-        h += `<path d="${path}" fill="none" stroke="#5BA3F7" stroke-width="3" stroke-linejoin="round"/>`;
-        pts.forEach(p => { h += `<circle cx="${p.x}" cy="${p.y}" r="6.5" fill="#5BA3F7" stroke="var(--lg-surface-strong, #fff)" stroke-width="3"/>`; });
+        h += `<path d="${path}" fill="none" stroke="var(--study-blue)" stroke-width="3" stroke-linejoin="round"/>`;
+        pts.forEach(p => { h += `<circle cx="${p.x}" cy="${p.y}" r="6.5" fill="var(--study-blue)" stroke="var(--lg-surface-strong, #fff)" stroke-width="3"/>`; });
         weeks.forEach((w, i) => { h += `<rect class="mf-hit" data-i="${i}" x="${step * i}" y="0" width="${step}" height="${bot + 10}" fill="transparent" style="cursor:pointer"/>`; });
 
         const chart = document.createElement('div'); chart.className = 'mf-chart';
@@ -2609,7 +2610,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             const i = Number(hit.dataset.i), w = weeks[i], b = svg.getBoundingClientRect(), c = chart.getBoundingClientRect();
             tip.replaceChildren();
             const head = document.createElement('b'); head.textContent = mfRange(mfMonday(new Date(w.start + 'T00:00:00'))); tip.appendChild(head);
-            [['문제수', `${w.n}문제`, '#7aa7ff'], ['정답률', `${w.rate}%`, '#5BA3F7']].forEach(([k, v, color]) => {
+            [['문제수', `${w.n}문제`, 'var(--study-bar)'], ['정답률', `${w.rate}%`, 'var(--study-blue)']].forEach(([k, v, color]) => {
                 const row = document.createElement('div'); const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = color;
                 const em = document.createElement('em'); em.textContent = v;
                 row.append(dot, document.createTextNode(`${k} `), em); tip.appendChild(row);
@@ -2710,7 +2711,36 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         loadU2MReportFromApp();
     });
 
+    function refreshStudentReport() {
+        const user = auth.currentUser;
+        if (!user || user.uid !== reportStudentUid || webReport?.status === 'loading') return;
+        const now = Date.now();
+        const last = mfRead('u2mForced') || 0;
+        const calls = recentReportCalls();
+        if (now - last < MF_REFRESH_COOLDOWN) return showToast('조금 뒤에 다시 새로고침해 주세요.');
+        if (calls.length >= MF_MAX_CALLS_PER_HOUR) return showToast('잠시 후 다시 시도해 주세요.');
+        mfWrite('u2mForced', now);
+        if (window.kstU2MReport?.owner && window.kstU2MReport.owner === localStorage.getItem('u2m_id')) {
+            mfWrite('u2mCalls', [...calls, now]);
+            location.assign('https://study.u2math.co.kr/Report/List');
+            return;
+        }
+        fetchStudentReport(user);
+        loadU2MReportFromApp();
+    }
+
+    function recentReportCalls() {
+        const calls = mfRead('u2mCalls');
+        return Array.isArray(calls) ? calls.filter(t => Date.now() - t < 3600000) : [];
+    }
+
     async function fetchStudentReport(user) {
+        const calls = recentReportCalls();
+        if (calls.length >= MF_MAX_CALLS_PER_HOUR) {
+            webReport = {uid:user.uid, status:'failed', message:'조회 한도에 도달했어요. 잠시 후 다시 시도해 주세요.'};
+            return;
+        }
+        mfWrite('u2mCalls', [...calls, Date.now()]);
         const request = {uid:user.uid, status:'loading'};
         webReport = request;
         try {
@@ -2746,7 +2776,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const uid = auth.currentUser?.uid;
         card.hidden = !uid;
         retryReport.hidden = true;
-        card.querySelector('.u2m-report-refresh').hidden = !useNative;
+        const refresh = card.querySelector('.u2m-report-refresh');
+        refresh.disabled = false;
         body.replaceChildren();
         if (!uid || uid !== reportStudentUid) return;
         if (!useNative) {
@@ -2759,6 +2790,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 } catch {}
             }
             if (!webReport && currentView === 'home') fetchStudentReport(auth.currentUser);
+            refresh.disabled = webReport?.status === 'loading';
             if (webReport?.status === 'failed') {
                 body.textContent = webReport.message || '유투엠에 연결하지 못했어요.';
                 retryReport.hidden = false;
