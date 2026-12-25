@@ -1035,14 +1035,22 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         .home-learning meter::-moz-meter-bar { background:var(--accent); border-radius:10px; }
         @media(min-width:768px) {
             #view-home:has(.u2m-report-card:not([hidden])) .main-grid { grid-template-columns:280px minmax(0,1fr); }
-            #view-home .home-rail { align-self:stretch; }
+            #view-home.mf-layout-on .home-rail { align-self:start; min-height:0; gap:16px; padding-block:26px; }
+            #view-home.mf-layout-on .home-rail .menu-card { margin-top:6px; }
+            #view-home.mf-layout-on .home-rail .dday-badge .dd-n { margin-top:.65em; }
+        }
+        @container (min-width:440px) and (max-width:559px) {
+            #view-home .home-learning .mf-stat { padding:10px 6px; }
+            #view-home .home-learning .mf-stat .v { font-size:2.25rem; }
+            #view-home .home-learning .mf-sub { margin:14px 0 4px; }
+            #view-home .home-learning .mf-chart { flex:none; }
         }
         @container (min-width:560px) {
             #view-home .home-learning .mf-card:has(.mf-stats) { display:grid; grid-template-columns:44% minmax(0,1fr); grid-template-rows:auto 1fr auto; column-gap:22px; align-items:center; }
             #view-home .home-learning .mf-card:has(.mf-stats) .mf-head { grid-area:1/1; flex-wrap:wrap; gap:6px; }
             #mfBody:has(.mf-stats), #mfBody > .mf-summary { display:contents !important; }
             .home-learning .mf-sub { margin-top:0; }
-            .home-learning .mf-chart { align-self:stretch; }
+            .home-learning .mf-chart { align-self:center; }
             .mf-summary .mf-stats { grid-area:2/1/4/2; }
             .mf-summary .mf-sub { grid-area:1/2; }
             .mf-summary .mf-chart { grid-area:2/2; }
@@ -2574,7 +2582,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         sub.append(subTitle, legend); body.appendChild(sub);
 
         // 차트(숫자와 우리가 만든 라벨만 들어가므로 innerHTML 사용 가능)
-        const W = 520, H = 250, yT = 18, bot = 208, step = W / 4, max = Math.max(1, ...weeks.map(w => w.n)) * 1.12;
+        const W = 520, H = 184, yT = 12, bot = 144, step = W / 4, max = Math.max(1, ...weeks.map(w => w.n)) * 1.12;
         // 푼 문제가 0인 주도 정답률 0%로 두고 선이 끊기지 않게 4주를 모두 이어 그린다(매쓰플랫과 같은 방식).
         const pts = weeks.map((w, i) => ({ x: step * i + step / 2, y: bot - (bot - yT) * w.rate / 100 }));
         let h = `<line x1="0" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--lg-border)"/>`;
