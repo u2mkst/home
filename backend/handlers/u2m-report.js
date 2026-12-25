@@ -1,6 +1,35 @@
 const { applyCors } = require("../lib/cors");
 const { requireAuth, admin } = require("../lib/firebaseAdmin");
-const { rejectIfUserRateLimited } = require("../lib/guard");
+const { createHash } = require("node:crypto");
+
+const windowMs = 600000;
+async function checkReportQuota(uid, res, recordSuccess) {
+
+    const key = createHash("sha256").update("uid:" + uid).digest("hex").slice(0, 24);
+    const ref = admin.database().ref("rateLimits/user-u2m-report-success/" + key);
+    const now = Date.now();
+    const state = (await ref.once("value")).val();
+    if (state?.resetAt > now && state.count >= 3) {
+        const retryAfterMs = state.resetAt - now;
+        res.setHeader("Retry-After", String(Math.ceil(retryAfterMs / 1000)));
+        res.status(429).json({error:"user_limited", retryAfterMs});
+        return false;
+    }
+    if (recordSuccess) {
+        const result = await ref.transaction(current => {
+            if (!current || current.resetAt <= now) return {count:1, resetAt:now + windowMs};
+            if (current.count >= 3) return;
+            return {count:current.count + 1, resetAt:current.resetAt};
+        });
+        if (!result.committed) {
+            const retryAfterMs = Math.max(1000, result.snapshot.val().resetAt - now);
+            res.setHeader("Retry-After", String(Math.ceil(retryAfterMs / 1000)));
+            res.status(429).json({error:"user_limited", retryAfterMs});
+            return false;
+        }
+    }
+    return true;
+}
 const { parseMonthlyReport } = require("../lib/u2mReportParser");
 
 const campus = "https://swgwanggyo.u2math.co.kr";
@@ -74,7 +103,7 @@ module.exports = async function handler(req,res) {
     let browser;
     let stage = "student";
     try {
-        if (await rejectIfUserRateLimited(res,user.uid,"u2m-report",3,600000)) return;
+        if (!await checkReportQuota(user.uid, res, false)) return;
         const ref = admin.database().ref("students/" + user.uid);
         const student = await ref.once("value");
         const id = student.child("u2mId").val() || (user.email || "").split("@")[0];
@@ -82,7 +111,9 @@ module.exports = async function handler(req,res) {
         stage = "chromium";
         const chromium = (await import("@sparticuz/chromium")).default;
         browser = await require("playwright-core").chromium.launch({args:chromium.args, executablePath:await chromium.executablePath(),headless:true,timeout:15000});
-        return res.json(await readReport(browser,id,password, value => { stage = value; }));
+        const report = await readReport(browser,id,password, value => { stage = value; });
+        if (report.status === "ok" && !await checkReportQuota(user.uid, res, true)) return;
+        return res.json(report);
     } catch (err) {
         console.warn("u2m-report", stage, err.name === "TimeoutError" ? "timeout" : "failed");
         return res.status(err.message === "login_failed" ? 422 : 502).json({error:err.message === "login_failed" ? "login_failed" : "provider_unavailable",stage});
