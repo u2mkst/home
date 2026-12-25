@@ -520,10 +520,17 @@
 
                         <div class="panel-card">
                             <h3>🎉 학원 소식 (로그인 화면)</h3>
-                            <p class="panel-desc">축하할 일이나 안내를 <b>학생 로그인 화면 위쪽 카드</b>로 보여 줍니다. 정한 기간이 지나면 저절로 사라져요. 로그인 전에도 누구나 볼 수 있으니 <b>학생 개인정보는 쓰지 마세요.</b> 올리고 지우는 것은 마스터만 할 수 있어요.</p>
+                            <p class="panel-desc">축하할 일이나 안내를 <b>학생 로그인 화면 왼쪽</b>에 일러스트와 함께 보여 줍니다. 정한 기간이 지나면 저절로 사라져요. 로그인 전에도 누구나 볼 수 있으니 <b>학생 개인정보는 쓰지 마세요.</b> 올리고 지우는 것은 마스터만 할 수 있어요.</p>
                             <div class="adm-row">
-                                <div class="form-group" data-sk style="flex:0 0 96px;"><label for="news-icon">아이콘</label>
-                                    <select id="news-icon" class="form-control"><option>🎉</option><option>🎂</option><option>💐</option><option>🏆</option><option>📣</option><option>❤️</option><option>🎓</option><option>☀️</option></select>
+                                <div class="form-group" data-sk style="flex:0 0 160px;"><label for="news-illustration">일러스트</label>
+                                    <select id="news-illustration" class="form-control">
+                                        <option value="announcement">📣 일반 공지</option>
+                                        <option value="achievement">🏆 수상·성취</option>
+                                        <option value="wedding">💍 결혼 축하</option>
+                                        <option value="graduation">🎓 졸업·진학</option>
+                                        <option value="celebration">🎊 축하·행사</option>
+                                        <option value="letter">✉️ 새 소식</option>
+                                    </select>
                                 </div>
                                 <div class="form-group" data-sk><label for="news-text">소식 내용 (120자까지)</label><input type="text" id="news-text" class="form-control" maxlength="120" placeholder="예) 김동진 선생님 결혼 축하드립니다!"></div>
                             </div>
@@ -1850,7 +1857,8 @@
                 shown.forEach(r => {
                     const active = r.startAt <= now && now <= r.endAt, ended = r.endAt < now;
                     const row = admEl('div', 'adm-item'), main = admEl('div', 'adm-main');
-                    const nm = admEl('div', 'adm-name', (r.icon ? r.icon + ' ' : '') + r.text);
+                    const illustrationNames = { announcement:'📣 일반 공지', achievement:'🏆 수상·성취', wedding:'💍 결혼 축하', graduation:'🎓 졸업·진학', celebration:'🎊 축하·행사', letter:'✉️ 새 소식' };
+                    const nm = admEl('div', 'adm-name', (illustrationNames[r.illustration] || r.icon || '📣') + ' · ' + r.text);
                     nm.appendChild(admTag(active ? '표시 중' : (ended ? '끝남' : '예정'), active ? 'red' : 'amber'));
                     main.appendChild(nm);
                     main.appendChild(admEl('div', 'adm-meta', `${newsDateStr(new Date(r.startAt))} ~ ${newsDateStr(new Date(r.endAt))}`));
@@ -1869,7 +1877,7 @@
             if (!text) { alert('소식 내용을 입력하세요.'); return; }
             if (isNaN(startAt) || isNaN(endAt)) { alert('보여 줄 기간(시작일·종료일)을 선택하세요.'); return; }
             if (endAt < startAt) { alert('종료일이 시작일보다 빠릅니다.'); return; }
-            database.ref('academyNews').push({ text, icon: document.getElementById('news-icon').value, startAt, endAt, createdAt: firebase.database.ServerValue.TIMESTAMP })
+            database.ref('academyNews').push({ text, illustration: document.getElementById('news-illustration').value || 'announcement', startAt, endAt, createdAt: firebase.database.ServerValue.TIMESTAMP })
                 .then(() => { document.getElementById('news-text').value = ''; })
                 .catch(e => admError('올리지 못했습니다', e));
         }
