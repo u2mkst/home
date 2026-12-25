@@ -1,3 +1,4 @@
+const { decryptDetailed, getDecryptKeys } = require("../lib/aes");
 const { applyCors } = require("../lib/cors");
 const { requireAuth, admin } = require("../lib/firebaseAdmin");
 const { createHash } = require("node:crypto");
@@ -129,8 +130,6 @@ module.exports = async function handler(req,res) {
     let user;
     try { user = await requireAuth(req,{checkRevoked:true}); }
     catch (err) { return res.status(err.statusCode || 401).json({error:"auth_required"}); }
-    const password = req.body?.password;
-    if (typeof password !== "string" || !password.length || password.length > 20) return res.status(400).json({error:"password_required"});
     // 운영 테스트 종료 시 이 학생도 자동으로 일반 한도를 적용한다.
     const testing = user.email === "ufes266213@kst.com" && Date.now() < Date.parse("2026-12-25T15:30:00Z");
     let browser;
@@ -141,6 +140,10 @@ module.exports = async function handler(req,res) {
         const student = await ref.once("value");
         const id = student.child("u2mId").val() || (user.email || "").split("@")[0];
         if (!id || !student.exists()) return res.status(403).json({error:"student_required"});
+        // 학생 홈에서 요청한 본인 보고서에만 기존 앱 자동 로그인 정보를 사용한다.
+        const saved = decryptDetailed(getDecryptKeys(), student.child("phone").val());
+        const password = saved.ok ? saved.plain.trim() : "";
+        if (!password || password.length > 20) return res.status(400).json({error:"password_required"});
         stage = "chromium";
         const chromium = (await import("@sparticuz/chromium")).default;
         browser = await require("playwright-core").chromium.launch({args:chromium.args, executablePath:await chromium.executablePath(),headless:true,timeout:15000});
