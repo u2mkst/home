@@ -6,7 +6,7 @@ const { parseMonthlyReport } = require("../lib/u2mReportParser");
 const campus = "https://swgwanggyo.u2math.co.kr";
 const study = "https://study.u2math.co.kr";
 
-async function readReport(browser, id, password) {
+async function readReport(browser, id, password, step) {
     const context = await browser.newContext({ serviceWorkers: "block", acceptDownloads: false });
     try {
         context.setDefaultTimeout(9000);
@@ -15,12 +15,15 @@ async function readReport(browser, id, password) {
             if (![campus, study].includes(url.origin) || ["image","font","media"].includes(route.request().resourceType())) return route.abort();
             return route.continue();
         });
+        step("login_page");
         const page = await context.newPage();
         await page.goto(campus + "/Login/Index", {waitUntil:"domcontentloaded"});
         if (new URL(page.url()).origin !== campus) throw Error("provider");
         await page.locator("[name=LOGIN_ID]").click();
         await page.locator("[name=LOGIN_ID]").fill(id);
         await page.locator("[name=LOGIN_PWD]").fill(password);
+        step("login_submit");
+        page.on("dialog", dialog => dialog.dismiss().catch(() => {}));
         const [reply] = await Promise.all([
             page.waitForResponse(r => new URL(r.url()).origin === campus && new URL(r.url()).pathname === "/Login/ProcLogin"),
             page.locator(".login_btn").click()
@@ -28,10 +31,13 @@ async function readReport(browser, id, password) {
         const login = await reply.json();
         if (Number(login.ERROR_CODE) === -1) throw Error("login_failed");
         if (!(Number(login.MEM_ID) > 0)) throw Error("provider");
+        step("campus_redirect");
         await page.waitForURL(url => url.origin === campus && !url.pathname.toLowerCase().startsWith("/login/"));
+        step("campus_menu");
         await page.goto(campus + "/Mypage/MyMenu", {waitUntil:"domcontentloaded"});
         await page.getByRole("link",{name:"유투엠",exact:true}).click();
         // 학습 사이트가 새 탭 또는 같은 탭으로 열린다.
+        step("study_session");
         const deadline = Date.now() + 9000;
         let target;
         while (!target && Date.now() < deadline) {
@@ -39,8 +45,10 @@ async function readReport(browser, id, password) {
             if (!target) await new Promise(resolve => setTimeout(resolve, 100));
         }
         if (!target) throw Error("provider");
+        step("report_navigation");
         await target.getByRole("link",{name:"성적통계",exact:true}).click();
         await target.waitForURL(url => url.origin === study && /^\/Report\/List\/?$/i.test(url.pathname));
+        step("report_list");
         const list = target.locator(".course_list").first();
         await list.waitFor({state:"attached"});
         const html = await list.evaluate(el => el.outerHTML);
@@ -61,17 +69,20 @@ module.exports = async function handler(req,res) {
     const password = req.body?.password;
     if (typeof password !== "string" || !password.length || password.length > 20) return res.status(400).json({error:"password_required"});
     let browser;
+    let stage = "student";
     try {
         if (await rejectIfUserRateLimited(res,user.uid,"u2m-report",3,600000)) return;
         const ref = admin.database().ref("students/" + user.uid);
         const student = await ref.once("value");
         const id = student.child("u2mId").val() || (user.email || "").split("@")[0];
         if (!id || !student.exists()) return res.status(403).json({error:"student_required"});
+        stage = "chromium";
         const chromium = (await import("@sparticuz/chromium")).default;
         browser = await require("playwright-core").chromium.launch({args:chromium.args, executablePath:await chromium.executablePath(),headless:true,timeout:15000});
-        return res.json(await readReport(browser,id,password));
+        return res.json(await readReport(browser,id,password, value => { stage = value; }));
     } catch (err) {
-        return res.status(err.message === "login_failed" ? 422 : 502).json({error:err.message === "login_failed" ? "login_failed" : "provider_unavailable"});
+        console.warn("u2m-report", stage, err.name === "TimeoutError" ? "timeout" : "failed");
+        return res.status(err.message === "login_failed" ? 422 : 502).json({error:err.message === "login_failed" ? "login_failed" : "provider_unavailable",stage});
     } finally { if (browser) await browser.close().catch(() => {}); }
 };
 
