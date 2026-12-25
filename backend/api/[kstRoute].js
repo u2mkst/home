@@ -1,5 +1,6 @@
 // Keep the existing public URL and delegate to the original handler.
 const handlers = Object.freeze({
+    "u2m-report": () => require("../handlers/u2m-report"),
     "account": () => require("../handlers/account"),
     "attendance": () => require("../handlers/attendance"),
     "decrypt": () => require("../handlers/decrypt"),
@@ -12,7 +13,7 @@ const handlers = Object.freeze({
 
 module.exports = async function dispatch(req, res) {
     const pathname = new URL(req.url, "http://localhost").pathname;
-    const match = /^\/api\/([a-z-]+)\/?$/.exec(pathname);
+    const match = /^\/api\/([a-z0-9-]+)\/?$/.exec(pathname);
     const route = match && match[1];
     if (!route || !Object.hasOwn(handlers, route)) {
         return res.status(404).json({ error: "Not found" });

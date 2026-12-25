@@ -727,6 +727,23 @@
         .lotto-seg button.active { background: var(--accent); color: #fff; }
         .lotto-select { font-size: var(--fs-sm); font-weight: 700; padding: 7px 10px; border-radius: 999px; border: none; background: var(--lg-surface-soft); color: var(--text-main); max-width: 150px; }
 
+        /* ============ 홈: 유투엠 보고서 카드 ============ */
+        .u2m-report-card { width:100%; box-sizing:border-box; padding:16px; border-radius:20px; background:var(--lg-surface); box-shadow:inset 0 0 0 1px var(--lg-border); color:var(--text-main); }
+        .u2m-report-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:.92rem; }
+        .u2m-report-refresh { border:0; background:transparent; color:var(--text-muted); font-size:1.25rem; cursor:pointer; padding:2px 5px; border-radius:8px; }
+        #u2mWebForm:not([hidden]) { display:grid; gap:8px; margin:12px 0; }
+        #u2mWebForm input, #u2mWebForm button { font:inherit; border-radius:10px; padding:10px; border:1px solid var(--lg-border); }
+        #u2mWebForm button { background:var(--accent); color:white; cursor:pointer; }
+        .u2m-report-refresh:hover { background:var(--lg-surface-soft); }
+        .u2m-report-body { display:flex; flex-direction:column; gap:9px; font-size:.8rem; color:var(--text-muted); }
+        .u2m-report-item { padding:10px; border-radius:12px; background:var(--lg-surface-soft); }
+        .u2m-report-title { color:var(--text-main); font-weight:800; line-height:1.45; overflow-wrap:anywhere; }
+        .u2m-report-period { margin-top:3px; font-size:.72rem; }
+        .u2m-report-values { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+        .u2m-report-value { padding:7px; border-radius:9px; background:var(--lg-surface); }
+        .u2m-report-value span { display:block; font-size:.7rem; }
+        .u2m-report-value strong { display:block; color:var(--text-main); font-size:1.05rem; margin-top:2px; }
+
         /* ============ 홈: 매쓰플랫 학습 카드 레이아웃 ============
            기본(#view-home)은 예전 모양(시계·날씨 카드 + 바로가기 카드 2개).
            마스터가 켜 두고 학생이 매쓰플랫 정보를 등록했을 때만 .mf-layout-on 으로
@@ -1078,6 +1095,19 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                         <span class="arrow-icon">➔</span>
                     </a>
                 </div>
+                <section class="u2m-report-card" id="u2mReportCard" style="display:none;" aria-live="polite">
+                    <div class="u2m-report-head">
+                        <strong>📘 유투엠 학습정보</strong>
+                        <button type="button" class="u2m-report-refresh" onclick="location.assign('https://study.u2math.co.kr/Report/List')" title="보고서 새로고침" aria-label="유투엠 보고서 새로고침">↻</button>
+                    </div>
+                    <form id="u2mWebForm" hidden>
+                        <label for="u2mWebPassword">유투엠 비밀번호</label>
+                        <input id="u2mWebPassword" type="password" maxlength="20" autocomplete="off" required>
+                        <button type="submit">학습정보 불러오기</button>
+                        <small>등록된 유투엠 아이디로 이번 조회에만 로그인합니다.</small>
+                    </form>
+                    <div id="u2mReportBody" class="u2m-report-body">보고서 정보를 확인하고 있어요...</div>
+                </section>
             </aside>
             <div class="mf-card" id="mfCard">
                 <div class="mf-head" data-sk>
@@ -2008,7 +2038,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
         if (view === 'mypage') { populateMypageFromCache().catch(()=>showToast('학생 정보를 불러오지 못했습니다.')); renderAchievementBadges(); }
         if (view === 'ranking') enterRankingView();
-        if (view === 'home') mathflatRefresh(false);
+        if (view === 'home') { mathflatRefresh(false); loadU2MReportFromApp(); }
         if (view === 'mathq') enterMathQuizView();
         if (view === 'inquiry') document.getElementById('inquiryContent').value = '';
     }
@@ -2258,6 +2288,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             const data = snapshot.val();
             if (data) {
                 currentStudentData = data;
+                loadU2MReportFromApp();
                 if(currentView==="mypage")populateMypageFromCache().catch(()=>showToast("학생 정보를 불러오지 못했습니다."));
                 const nameReady = resolveStudentName(user, data).then(name => {
                     if (auth.currentUser?.uid === user.uid) {
@@ -2613,6 +2644,101 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     } catch (e) { /* 무시 */ }
     // 화면이 깜빡이지 않도록 마지막 상태를 먼저 적용해 둔다(곧 실제 상태로 갱신됨).
     try { if (localStorage.getItem('kst_mf_layout') === 'on') { const h = document.getElementById('view-home'); if (h) h.classList.add('mf-layout-on'); } } catch (e) { /* 무시 */ }
+
+    // Android 키오스크 앱에서 유투엠 보고서 페이지를 열어 저장한 데이터만 읽는다.
+    // 일반 브라우저에서는 AndroidApp 브리지가 없으므로 카드를 표시하지 않는다.
+    let webReport = null;
+    const webForm = document.getElementById('u2mWebForm');
+    webForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const user = auth.currentUser;
+        if (!user) return;
+        const input = document.getElementById('u2mWebPassword');
+        const button = webForm.querySelector('button');
+        const body = document.getElementById('u2mReportBody');
+        if (button.disabled) return;
+        button.disabled = true;
+        const password = input.value;
+        input.value = '';
+        body.textContent = '유투엠에서 보고서를 확인하고 있어요…';
+        try {
+            const response = await fetch(BACKEND_URL + '/api/u2m-report', {
+                method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + await user.getIdToken()},
+                body:JSON.stringify({password}), cache:'no-store'
+            });
+            if (!response.ok) {
+                throw new Error(response.status === 422 ? '유투엠 비밀번호를 확인해 주세요.' : response.status === 429 ? '조회 횟수가 많아요. 잠시 후 다시 시도해 주세요.' : '유투엠에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+            }
+            const payload = await response.json();
+            if (auth.currentUser?.uid !== user.uid) return;
+            webReport = {uid:user.uid,payload};
+            loadU2MReportFromApp();
+        } catch (err) {
+            if (auth.currentUser?.uid === user.uid) body.textContent = err.message;
+        } finally { button.disabled = false; }
+    });
+    function loadU2MReportFromApp() {
+        const card = document.getElementById('u2mReportCard');
+        const body = document.getElementById('u2mReportBody');
+        if (!card || !body) return;
+        const native = window.kstU2MReport;
+        const useNative = native && native.owner === localStorage.getItem('u2m_id');
+        const uid = auth.currentUser?.uid;
+        card.style.display = uid ? 'block' : 'none';
+        webForm.hidden = !uid || useNative;
+        card.querySelector('.u2m-report-refresh').hidden = !useNative;
+        const payload = useNative ? native.payload : uid && webReport?.uid === uid ? webReport.payload : null;
+        if (!payload) { body.textContent = ''; return; }
+        body.replaceChildren();
+        if (!payload || payload.status === 'empty') {
+            body.textContent = useNative ? '유투엠 성적통계를 열어 보고서를 확인해 주세요.' : '현재 표시할 보고서가 없어요.';
+            return;
+        }
+        if (payload.status !== 'ok' || !Array.isArray(payload.reports) || !payload.reports.length) {
+            body.textContent = '보고서 정보를 불러오지 못했어요. 유투엠 보고서 목록을 다시 열어 주세요.';
+            return;
+        }
+        payload.reports.forEach(report => {
+            const item = document.createElement('article');
+            item.className = 'u2m-report-item';
+            const title = document.createElement('div');
+            title.className = 'u2m-report-title';
+            title.textContent = report.courseName || '과정명 확인 불가';
+            item.appendChild(title);
+            if (report.period) {
+                const period = document.createElement('div');
+                period.className = 'u2m-report-period';
+                period.textContent = report.period;
+                item.appendChild(period);
+            }
+            const values = document.createElement('div');
+            values.className = 'u2m-report-values';
+            [['성취도', report.achievement], ['완성도', report.completion]].forEach(([label, value]) => {
+                const cell = document.createElement('div');
+                cell.className = 'u2m-report-value';
+                const caption = document.createElement('span');
+                caption.textContent = label;
+                const number = document.createElement('strong');
+                number.textContent = value === null || value === undefined ? '—' : String(value) + '%';
+                cell.append(caption, number);
+                values.appendChild(cell);
+            });
+            item.appendChild(values);
+            body.appendChild(item);
+        });
+        if (payload.fetchedAt) {
+            const stamp = document.createElement('div');
+            stamp.style.cssText = 'font-size:.68rem;text-align:right;margin-top:2px;';
+            const date = new Date(payload.fetchedAt);
+            stamp.textContent = Number.isNaN(date.getTime()) ? '' : '보고서 확인: ' + date.toLocaleString('ko-KR', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+            body.appendChild(stamp);
+        }
+    }
+
+    // 홈 최초 렌더링 때도 Android 앱에 저장된 보고서가 있으면 표시한다.
+    window.addEventListener('kst-u2m-report', loadU2MReportFromApp);
+    window.addEventListener('pageshow', loadU2MReportFromApp);
+    loadU2MReportFromApp();
 
     async function mathflatRefresh(force) {
         if (!document.getElementById('mfCard')) return;

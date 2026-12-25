@@ -4,7 +4,9 @@
   "private": true,
   "description": "Serverless backend for K&P KST: hides the AES key and NEIS API key that used to live in the static frontend.",
   "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
     "crypto-js": "^4.1.1",
-    "firebase-admin": "^12.1.0"
+    "firebase-admin": "^12.1.0",
+    "playwright-core": "1.66.1"
   }
 }

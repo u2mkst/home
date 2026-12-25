@@ -1853,10 +1853,11 @@
                 } else if (res.status === 400) {
                     showToast('아이디와 전화번호 뒷자리를 확인해 주세요.', '🔒');
                 } else {
-                    showToast('로그인 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.', '⚠️');
+                    showToast('로그인 서버가 요청을 처리하지 못했어요. (HTTP ' + res.status + ')', '⚠️');
                 }
             } catch (err) {
-                showToast('로그인 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.', '⚠️');
+                const code = /^auth\/[a-z-]+$/.test(err.code || '') ? err.code : 'client-error';
+                showToast('로그인을 완료하지 못했어요. (' + code + ')', '⚠️');
             } finally {
                 isLoginSubmitting = false;
                 if (submitBtn) submitBtn.disabled = false;
