@@ -1190,7 +1190,7 @@
                     snap.forEach(c => {
                         const v = c.val() || {};
                         if (typeof v.text === 'string' && v.text && typeof v.startAt === 'number' && typeof v.endAt === 'number') {
-                            all.push({ id:c.key, text:v.text.slice(0,120), illustration:typeof v.illustration === 'string' ? v.illustration : 'announcement', startAt:v.startAt, endAt:v.endAt });
+                            all.push({ id:c.key, text:v.text.slice(0,120), illustration:v.illustration || ({ '🏆':'achievement', '💍':'wedding', '🎓':'graduation', '🎊':'celebration', '✉️':'letter' }[v.icon]) || 'announcement', startAt:v.startAt, endAt:v.endAt });
                         }
                     });
                     render();

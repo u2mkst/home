@@ -1877,7 +1877,7 @@
             if (!text) { alert('소식 내용을 입력하세요.'); return; }
             if (isNaN(startAt) || isNaN(endAt)) { alert('보여 줄 기간(시작일·종료일)을 선택하세요.'); return; }
             if (endAt < startAt) { alert('종료일이 시작일보다 빠릅니다.'); return; }
-            database.ref('academyNews').push({ text, illustration: document.getElementById('news-illustration').value || 'announcement', startAt, endAt, createdAt: firebase.database.ServerValue.TIMESTAMP })
+            database.ref('academyNews').push({ text, icon: { announcement:'📣', achievement:'🏆', wedding:'💍', graduation:'🎓', celebration:'🎊', letter:'✉️' }[document.getElementById('news-illustration').value] || '📣', startAt, endAt, createdAt: firebase.database.ServerValue.TIMESTAMP })
                 .then(() => { document.getElementById('news-text').value = ''; })
                 .catch(e => admError('올리지 못했습니다', e));
         }
