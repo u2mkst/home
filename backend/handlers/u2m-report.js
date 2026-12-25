@@ -65,17 +65,37 @@ async function readReport(browser, id, password, step) {
         await page.locator("#input_01").fill(id);
         await page.locator("#input_02").fill(password);
         await page.waitForLoadState("domcontentloaded", {timeout:18000});
+        // 동기 AJAX 직후 문서가 교체되므로 응답 본문을 다시 읽지 않는다.
+        const isLogin = r => {
+            const url = new URL(r.url());
+            return url.origin === campus && url.pathname.toLowerCase() === "/login/proclogin";
+        };
+        let denied = false;
+        page.on("dialog", async dialog => {
+            denied = dialog.message().includes("아이디 또는 패스워드");
+            step(denied ? "login_rejected" : "login_alert");
+            await dialog.dismiss().catch(() => {});
+        });
+        page.on("requestfailed", request => {
+            if (isLogin(request)) step("login_transport");
+        });
         step("login_submit");
-        page.on("dialog", dialog => dialog.dismiss().catch(() => {}));
         const [reply] = await Promise.all([
-            page.waitForResponse(r => new URL(r.url()).origin === campus && new URL(r.url()).pathname === "/Login/ProcLogin"),
-            page.locator(".login_btn").click()
+            page.waitForResponse(isLogin),
+            page.locator(".login_btn").click({noWaitAfter:true})
         ]);
-        const login = await reply.json();
-        if (Number(login.ERROR_CODE) === -1) throw Error("login_failed");
-        if (!(Number(login.MEM_ID) > 0)) throw Error("provider");
+        if (!reply.ok()) {
+            step("login_http_" + reply.status());
+            throw Error("provider");
+        }
+        if (denied) throw Error("login_failed");
         step("campus_redirect");
-        await page.waitForURL(url => url.origin === campus && !url.pathname.toLowerCase().startsWith("/login/"));
+        try {
+            await page.waitForURL(url => url.origin === campus && !url.pathname.toLowerCase().startsWith("/login/"), {waitUntil:"commit"});
+        } catch (error) {
+            if (denied) throw Error("login_failed");
+            throw error;
+        }
         step("campus_menu");
         await page.goto(campus + "/Mypage/MyMenu", {waitUntil:"domcontentloaded"});
         await page.getByRole("link",{name:"유투엠",exact:true}).click();
