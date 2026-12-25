@@ -134,15 +134,18 @@ console.log('[실제 사용자가 확인한 실제 구조와 동일한 모양(�
 {
     // 사용자가 실제 브라우저에서 확인했다고 전달한 "모양"만 재현한 것이며,
     // 숫자·과정명은 전부 가상값이다(실제 학생 데이터 아님).
-    const html = `
-      <div class="card_wrap">
-        <div class="card_tit"><div class="tit">[과정1]샘플과정-가상(2022개정)</div></div>
-        <div class="sep">2026-01-02 ~ 2026-01-07</div>
-        <div class="achv_level"><div class="num">70.5</div></div>
-        <div class="com_level"><div class="num">40</div></div>
-      </div>`;
+    const html = `<ul class="course_list"><li class="card_wrap"><a>
+        <p class="card_head">예시 반</p>
+        <div class="card_body"><div class="card_tit">
+          <p class="sep">2026-01-02 ~ 2026-01-07</p><p class="tit">[과정1]샘플과정-가상(2022개정)</p>
+        </div></div>
+        <div class="card_foot"><ul class="progress_list">
+          <li class="achv_level"><p class="tit">성취도 <span class="num">70.5</span>%</p></li>
+          <li class="com_level"><p class="tit">완성도 <span class="num">0</span>%</p></li>
+        </ul></div></a></li></ul>`;
     const r = parseMonthlyReport(html);
     ok(r.status === 'ok' && r.reports.length === 1, '단일 카드 정상 추출');
+    ok(r.reports[0].achievement === 70.5 && r.reports[0].completion === 0, '중첩된 li에서 성취도와 0% 완성도 추출');
     ok(r.reports[0].courseName === '[과정1]샘플과정-가상(2022개정)' && r.reports[0].period === '2026-01-02 ~ 2026-01-07', '필드 순서가 달라도(card_tit가 sep보다 먼저 나와도) 정확히 매칭: ' + JSON.stringify(r.reports[0]));
 }
 
