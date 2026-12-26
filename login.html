@@ -680,7 +680,7 @@
 }
 .daily-study.has-news .daily-news-art svg, #newsSample .daily-news-art svg { display:block; width:100%; height:auto; filter:none; }
 .daily-news-dots { order:3; }
-.login-view:not(.has-exam-ranking) .kst-signature,#newsSample .kst-signature { position:absolute;left:0;right:0;bottom:20px;display:flex;align-items:center;justify-content:center;gap:8px;color:#536989;font:600 12px/1.5 var(--font-body,sans-serif);margin:0; }
+.login-view:not(.has-exam-ranking) .kst-signature,#newsSample .kst-signature { position:absolute;left:0;right:0;bottom:34px;display:flex;align-items:center;justify-content:center;gap:8px;color:#536989;font:600 12px/1.5 var(--font-body,sans-serif);margin:0; }
 #newsSample .kst-signature img {width:21px;height:21px;mix-blend-mode:multiply}
 @media(max-width:760px),(max-height:650px) {
     .login-view:not(.has-exam-ranking) .daily-study.has-news { padding:20px 6% 46px; }
@@ -695,11 +695,14 @@
 </style>
 <style>
 @media(min-width:761px) and (min-height:651px){
-    .daily-study.has-news .header-zone, #newsSample .header-zone { top:14px; }
+    .daily-study.has-news .header-zone, #newsSample .header-zone { top:26px; }
 }
 @media(min-width:761px){
     .login-view:not(.has-exam-ranking) .login-frame > .kst-signature {
-        grid-column:1/2; left:0; right:0; width:auto; justify-content:center; bottom:20px;
+        grid-column:1/2; left:40px; right:auto; width:auto; justify-content:flex-start; bottom:34px;
+    }
+    .login-view:not(.has-exam-ranking) .login-frame:has(#dailyStudyPanel.has-news) > .kst-signature {
+        left:0; right:0; justify-content:center; bottom:34px;
     }
 }
 </style></head>
