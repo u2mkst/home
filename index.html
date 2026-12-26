@@ -2418,12 +2418,15 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         if (noteListener) noteListener.off();
         applyDarkModePreference(false);
         localStorage.removeItem('kst_dark_mode');
-        auth.signOut().catch(() => {}).then(() => {
-            clearLocalSessionArtifacts();
-            if (window.location.pathname.indexOf('login.html') === -1) {
-                window.location.replace('login.html');
-            }
-        });
+        const leaveHome = () => {
+            try { clearLocalSessionArtifacts(); }
+            finally { window.location.replace('login.html'); }
+        };
+        if (!auth.currentUser) {
+            leaveHome();
+            return;
+        }
+        auth.signOut().then(leaveHome, leaveHome);
     }
 
     function startIdleTracking() {
@@ -5808,7 +5811,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         }
     });
 
-    window.addEventListener('load', checkUserAuth);
+    // 로그인 판정은 이미지·날씨·수식 라이브러리 로딩과 독립적으로 시작한다.
+    checkUserAuth();
     </script>
 </body>
 </html>
