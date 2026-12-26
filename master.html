@@ -392,7 +392,37 @@
 @media(max-width:900px){.app-shell{flex-direction:column}.app-shell .sidebar{width:100%;flex-direction:row;height:auto;overflow-x:auto;align-items:center;padding:10px;position:relative;white-space:nowrap}.sidebar .nav-group-label,.sidebar .nav-icon,.sidebar .sidebar-brand{display:none}.sidebar .nav-item{flex:none}.sidebar .sidebar-footer{margin:0;padding:0;border:0}.app-shell .topbar{padding:14px 16px;gap:8px}.app-shell .content-scroll{padding:16px 14px 48px}.ops-find{width:100%;order:3}.topbar .topbar-sub{display:none}.topbar .conn-pill{margin-left:auto}.content-scroll .panel-card,.content-scroll .stat-card,.ops-short button{padding:17px}.main-area{width:100%}}
 @media(max-width:580px){.ops-short{grid-template-columns:1fr}.content-scroll .panel-card{overflow-x:auto}.ops-short button{font-size:16px}}
 </style>
-</head>
+<style>
+.app-shell{background:#f4f7fc;--primary:#004bbf;--text-main:#102445;--text-sub:#627592;letter-spacing:-.35px}
+.app-shell .sidebar{background:#fff;border-right:1px solid #e1e9f6;color:#1c3457;box-shadow:none}
+.app-shell .sidebar-brand{color:#0b2856;font-weight:800}
+.app-shell .sidebar-brand .emblem{color:white;background:#004bbf;border-radius:11px}
+.app-shell .sidebar .nav-group-label{color:#687e9f;font-weight:600;letter-spacing:0}
+.app-shell .sidebar .nav-item{color:#425974;font-weight:600;min-height:44px;transition:background .16s,color .16s}
+.app-shell .sidebar .nav-item:hover,.app-shell .sidebar .nav-item.active{color:#004bbf;background:#eaf2ff;box-shadow:none}
+.app-shell .sidebar .nav-icon{display:grid;place-items:center;opacity:1}
+.app-shell .sidebar-footer{border-color:#e5ebf5}
+.app-shell .sidebar-logout{background:#f4f7fc;color:#465e80;border:0}
+.app-shell .topbar{background:#f4f7fc;border:0;padding:26px 4% 16px}
+.app-shell .topbar-title{font-size:25px;font-weight:800;color:#102445}
+.app-shell .topbar-sub{display:none}
+.app-shell #opsQuery{background:white;border-color:#dbe5f3;border-radius:14px}
+.app-shell .content-scroll{padding:16px 4% 56px;max-width:1300px}
+.app-shell .panel-card,.app-shell .stat-card,.app-shell .ops-short button{border-radius:22px;box-shadow:0 6px 22px #18335706;border:1px solid #e3ebf6}
+.app-shell .stat-card{padding:26px;background:#fff}
+.app-shell .stat-card:first-child{background:linear-gradient(135deg,#e1eeff,#f0f6ff);border-color:#d4e5ff}
+.app-shell .stat-label{font-size:14px;font-weight:600;color:#52698b}
+.app-shell .stat-value{font-size:30px;letter-spacing:-1px;margin-top:10px}
+.app-shell .ops-short button{min-height:110px;padding:23px;font-size:18px;background:white;color:#102d56}
+.app-shell .ops-short button:hover,.app-shell .ops-stat:hover{background:#ecf4ff;border-color:#adcaff}
+.app-shell .ops-short button span{background:#eff5ff;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+.app-shell .panel-card :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){border-radius:12px;max-width:100%;font-family:inherit}
+.app-shell .ops-jump button{border-radius:18px;color:#004bbf}
+.app-shell .panel-card{scroll-margin-top:165px;min-width:0}
+.app-shell .main-area{min-width:0}
+@media(max-width:900px){.app-shell .sidebar{border-bottom:1px solid #e0e7f1;scrollbar-width:thin}.app-shell .sidebar .nav-icon{display:none}.app-shell .topbar{padding:14px 16px}.app-shell .content-scroll{padding:10px 16px 40px}.app-shell .ops-short button,.app-shell .stat-card{padding:16px;min-height:88px}.app-shell .stat-value{font-size:23px}}
+@media(max-width:580px){.app-shell .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.app-shell .stat-value{font-size:18px}.app-shell .stat-label{font-size:12px}.app-shell .ops-short button{font-size:16px}}
+</style></head>
 <body>
 
     <div id="kstLoadingOverlay" data-sk-overlay class="kst-loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
@@ -427,7 +457,7 @@
 
                 <div class="nav-group-label">현황</div>
                 <div class="nav-item active" data-section="section-overview" data-keywords="환영 통계" onclick="switchSection('section-overview')">
-                    <span class="nav-icon">🏠</span> 개요
+                    <span class="nav-icon">🏠</span> 운영 현황
                 </div>
 
                 <div class="nav-group-label">운영</div>
@@ -465,10 +495,9 @@
                     <span class="nav-icon">🗄️</span> DB 탐색기
                 </div>
 
-                <div class="nav-empty" id="navEmptyMsg">찾는 설정이 없어요. 다른 낱말로 검색해 보세요.</div>
 
                 <div class="sidebar-footer">
-                    <button class="sidebar-logout" onclick="handleAdminLogout()">🚪 관리자 로그아웃</button>
+                    <button class="sidebar-logout" onclick="handleAdminLogout()">로그아웃</button>
                 </div>
             </aside>
 
@@ -478,7 +507,7 @@
                         <div class="topbar-title">운영 현황</div>
                         <div class="topbar-sub">K&amp;P 수학입시학원 · 총관리센터</div>
                     </div>
-                    <div class="ops-find"><input type="search" id="opsQuery" aria-label="관리 기능 검색" placeholder="학생 관리, 공지 예약, PIN 초기화 검색" autocomplete="off"><div id="opsHits" hidden></div></div>
+                    <div class="ops-find"><input type="search" id="opsQuery" aria-label="관리 기능 검색" placeholder="업무 검색  ·  /" autocomplete="off"><div id="opsHits" hidden></div></div>
                     <div id="welcome-bar" class="conn-pill"><span class="dot"></span> 연결 확인 중...</div>
                 </div>
 
@@ -488,22 +517,20 @@
                     <section id="section-overview" class="content-section active">
                         <div class="stat-grid">
                             <div class="stat-card" id="overviewMaintenanceCard">
-                                <div class="stat-label">🚧 사이트 점검 모드</div>
+                                <div class="stat-label">사이트 점검 모드</div>
                                 <div class="stat-value" id="overviewMaintenanceValue">확인 중...</div>
                             </div>
                             <div class="stat-card">
-                                <div class="stat-label">📬 미확인 알림</div>
+                                <div class="stat-label">미확인 알림</div>
                                 <div class="stat-value" id="overviewInboxValue">0건</div>
                             </div>
                         </div>
                         <h2 style="font-size:18px;margin:26px 0 14px">자주 쓰는 업무</h2>
                         <div class="ops-short">
                         <button type="button" data-go="students">학생 관리<small>학생 검색 · PIN 초기화 · 출석 관리</small><span>→</span></button>
-                        <button type="button" data-go="inbox">문의 수신함<small>학생 문의와 건의사항 확인</small><span>→</span></button>
                         <button type="button" data-go="notice">학원 소식<small>로그인 화면에 소식 게시</small><span>→</span></button>
                         <button type="button" data-go="notice">공지 예약<small>전광판 게시 시간 설정</small><span>→</span></button>
                         <button type="button" data-go="locks">로그인 잠금<small>잠긴 계정 확인 및 해제</small><span>→</span></button>
-                        <button type="button" data-go="status">시스템 상태<small>서버와 이름 동기화 점검</small><span>→</span></button>
                         </div>
                     </section>
 
@@ -897,11 +924,17 @@
         /* =====================================================================
            사이드바 섹션 전환
         ===================================================================== */
+        let restoringSection = false;
         function switchSection(sectionId) {
             document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             const target = document.getElementById(sectionId);
-            if (target) target.classList.add('active');
+            if (target) {
+                target.classList.add('active');
+                if (!restoringSection && location.hash !== '#' + sectionId && document.querySelector('.app-shell')?.getClientRects().length) {
+                    history.pushState(null,'','#'+sectionId);
+                }
+            }
             const navEl = document.querySelector(`.nav-item[data-section="${sectionId}"]`);
             if (navEl) {
                 navEl.classList.add('active');
@@ -910,29 +943,6 @@
             }
             document.querySelector('.content-scroll').scrollTop = 0;
             window.scrollTo(0,0);
-        }
-
-        // 메뉴가 많아 원하는 카드를 찾기 어려우니, 메뉴 이름뿐 아니라 그 안에 있는 카드 이름(data-keywords)으로도 찾을 수 있게 한다.
-        function filterNav(query) {
-            const q = query.trim().toLowerCase();
-            const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
-            let anyVisible = false;
-            items.forEach((el) => {
-                const text = (el.textContent + ' ' + (el.dataset.keywords || '')).toLowerCase();
-                const match = !q || text.includes(q);
-                el.style.display = match ? '' : 'none';
-                if (match) anyVisible = true;
-            });
-            document.querySelectorAll('.sidebar .nav-group-label').forEach((label) => {
-                let sib = label.nextElementSibling, hasVisible = false;
-                while (sib && !sib.classList.contains('nav-group-label')) {
-                    if (sib.classList.contains('nav-item') && sib.style.display !== 'none') hasVisible = true;
-                    sib = sib.nextElementSibling;
-                }
-                label.style.display = hasVisible ? '' : 'none';
-            });
-            const empty = document.getElementById('navEmptyMsg');
-            if (empty) empty.classList.toggle('show', q !== '' && !anyVisible);
         }
 
         auth.onAuthStateChanged((user) => {
@@ -1955,6 +1965,18 @@
     const search = document.getElementById('opsQuery');
     const results = document.getElementById('opsHits');
     const sections = [];
+    const paths = [
+        'M3 10l9-7 9 7v11H3z M9 21v-7h6v7',
+        'M4 6h16M4 18h16M8 3v6M16 15v6',
+        'M3 10v4l15 5V5z M6 15l2 6h4l-2-5 M21 10v4',
+        'M3 5h18v14H3z M3 6l9 7 9-7',
+        'M15 20v-2a6 6 0 0 0-12 0v2 M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M17 5a3 3 0 0 1 0 6 M18 14q4 1 4 6',
+        'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+        'M2 12h5l3-8 4 16 3-8h5',
+        'M5 3h14v18H5z M11 18h2',
+        'M4 20v-6h3v6z M11 20V4h3v16z M18 20V9h3v11z',
+        'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0'
+    ];
     const clean = str => str.replace(/^[^가-힣a-zA-Z0-9]+/u,'').trim();
     function go(entry) {
         results.hidden = true;
@@ -1982,7 +2004,7 @@
         nav.setAttribute('role','button');
         nav.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nav.click()}};
         const icon=nav.querySelector('.nav-icon');
-        if(icon) {icon.textContent=String(i+1).padStart(2,'0');icon.setAttribute('aria-hidden','true')}
+        if(icon) {icon.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>';icon.setAttribute('aria-hidden','true')}
         if(!root)return;
         const cards=Array.from(root.querySelectorAll('.panel-card')).filter(c=>c.querySelector('h3')).map(card=>{
             const h=card.querySelector('h3');
@@ -1998,6 +2020,14 @@
             root.prepend(jump);
         }
     });
+
+    function restoreSection() {
+        restoringSection = true;
+        const section=location.hash.slice(1);
+        try { switchSection(sections.some(x=>x.section===section) ? section : 'section-overview'); } finally { restoringSection = false; }
+    }
+    window.addEventListener('popstate',restoreSection);
+    if (sections.some(x=>x.section===location.hash.slice(1))) restoreSection();
     document.querySelectorAll('[data-go]').forEach(btn=>{
         const section='section-'+btn.dataset.go;
         const entry=sections.find(x=>x.section===section && x.card && btn.firstChild.textContent.includes(x.title.split(' (')[0]));
