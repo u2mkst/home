@@ -359,6 +359,39 @@
     setTimeout(finishPageSkeleton, 4000);
     window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
 </script>
+<style>
+.app-shell{background:#f4f7fb;color:#172a47;--primary:#004bbf;--kst-radius-lg:18px;--kst-border:#dfe7f2}
+.app-shell .sidebar{background:#102849;color:#d7e5fa;gap:2px;padding:24px 16px;width:235px}
+.sidebar .sidebar-brand{font-size:17px;letter-spacing:-.6px;padding-bottom:24px}
+.sidebar .sidebar-brand .emblem{background:white;color:#004bbf;font:800 18px Arial}
+.sidebar .nav-group-label{color:#94accc;font-size:12px;margin:14px 0 5px;padding:0 12px}
+.sidebar .nav-item{display:flex;align-items:center;gap:11px;border-radius:10px;color:#dbe7fa;font-size:14px;padding:12px;margin:0;cursor:pointer}
+.sidebar .nav-item.active{background:#0756cd;color:white}
+.sidebar .nav-item .nav-icon{font:600 12px Arial;opacity:.76}
+.app-shell .topbar{background:#fff;border-bottom:1px solid #e1e8f1;padding:20px 32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:45}
+.topbar .topbar-title{font-size:23px;letter-spacing:-1px}
+.topbar .topbar-sub{font-size:12px;color:#607695}
+.ops-find{position:relative;margin-left:auto;width:min(340px,40%)}
+#opsQuery{width:100%;background:#f3f6fb;border:1px solid #e0e7f1;padding:12px 14px;border-radius:12px;font:inherit;font-size:14px;color:#142c51}
+#opsHits[hidden]{display:none!important}#opsHits{position:absolute;top:calc(100% + 6px);background:white;width:100%;max-height:48vh;overflow:auto;box-shadow:0 12px 36px #17376b22;border-radius:14px;padding:6px;border:1px solid #e3ebf7}
+#opsHits button,.ops-jump button,.ops-short button,.ops-stat{cursor:pointer;font:inherit;text-align:left;border:0;color:inherit;background:white}
+#opsHits button{width:100%;display:block;padding:12px;border-radius:9px;font-size:14px}
+#opsHits button:hover,.ops-jump button:hover,.ops-short button:hover,.ops-stat:hover{background:#edf4ff;color:#004bbf}
+.app-shell .content-scroll{width:100%;max-width:1270px;margin:0 auto;padding:26px 32px 64px}
+.content-scroll .panel-card,.content-scroll .stat-card,.ops-short button{border:1px solid #e0e7f1;box-shadow:0 3px 12px #16335d05;border-radius:18px;background:white;padding:24px;scroll-margin-top:160px}
+.content-scroll .panel-card h3{font-size:19px;letter-spacing:-.6px;color:#132f58}
+.content-scroll .panel-desc{line-height:1.65;color:#526781}
+.ops-short{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ops-short button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;font-size:17px;font-weight:700}
+.ops-short small{grid-column:1;color:#637894;font-size:13px;font-weight:500}
+.ops-short span{grid-column:2;grid-row:1/3;color:#004bbf;font-size:21px}
+.ops-jump{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.ops-jump button{font-size:13px;font-weight:600;padding:9px 13px;border:1px solid #dae4f2;border-radius:10px}
+.ops-target{outline:2px solid #418aff;outline-offset:2px}
+.app-shell :focus-visible{outline:3px solid #74aaff;outline-offset:2px}
+@media(max-width:900px){.app-shell{flex-direction:column}.app-shell .sidebar{width:100%;flex-direction:row;height:auto;overflow-x:auto;align-items:center;padding:10px;position:relative;white-space:nowrap}.sidebar .nav-group-label,.sidebar .nav-icon,.sidebar .sidebar-brand{display:none}.sidebar .nav-item{flex:none}.sidebar .sidebar-footer{margin:0;padding:0;border:0}.app-shell .topbar{padding:14px 16px;gap:8px}.app-shell .content-scroll{padding:16px 14px 48px}.ops-find{width:100%;order:3}.topbar .topbar-sub{display:none}.topbar .conn-pill{margin-left:auto}.content-scroll .panel-card,.content-scroll .stat-card,.ops-short button{padding:17px}.main-area{width:100%}}
+@media(max-width:580px){.ops-short{grid-template-columns:1fr}.content-scroll .panel-card{overflow-x:auto}.ops-short button{font-size:16px}}
+</style>
 </head>
 <body>
 
@@ -388,11 +421,9 @@
     <div id="admin-view">
         <div class="app-shell">
             <aside class="sidebar">
-                <div class="sidebar-brand"><span class="emblem">🛠️</span> K&P 총관리센터</div>
+                <div class="sidebar-brand"><span class="emblem">K</span> K&P 총관리센터</div>
 
-                <div class="nav-search">
-                    <input type="search" id="navSearchInput" placeholder="설정 찾기" oninput="filterNav(this.value)" onkeydown="if(event.key==='Escape'){this.value='';filterNav('');this.blur();}">
-                </div>
+                
 
                 <div class="nav-group-label">현황</div>
                 <div class="nav-item active" data-section="section-overview" data-keywords="환영 통계" onclick="switchSection('section-overview')">
@@ -444,9 +475,10 @@
             <div class="main-area">
                 <div class="topbar">
                     <div>
-                        <div class="topbar-title">총 관리센터</div>
-                        <div class="topbar-sub">K&amp;P 수학입시학원 원격 운영 콘솔</div>
+                        <div class="topbar-title">운영 현황</div>
+                        <div class="topbar-sub">K&amp;P 수학입시학원 · 총관리센터</div>
                     </div>
+                    <div class="ops-find"><input type="search" id="opsQuery" aria-label="관리 기능 검색" placeholder="학생 관리, 공지 예약, PIN 초기화 검색" autocomplete="off"><div id="opsHits" hidden></div></div>
                     <div id="welcome-bar" class="conn-pill"><span class="dot"></span> 연결 확인 중...</div>
                 </div>
 
@@ -464,11 +496,14 @@
                                 <div class="stat-value" id="overviewInboxValue">0건</div>
                             </div>
                         </div>
-                        <div class="panel-card">
-                            <h3>👋 오신 것을 환영합니다</h3>
-                            <p class="panel-desc" style="margin-bottom:0;">
-                                왼쪽 메뉴에서 원하는 기능으로 이동하세요. 사이트 점검 모드, 공지/전광판, 학생 문의 수신함, 그리고 Firebase 데이터베이스 전체 탐색기를 이 화면 하나에서 관리할 수 있습니다.
-                            </p>
+                        <h2 style="font-size:18px;margin:26px 0 14px">자주 쓰는 업무</h2>
+                        <div class="ops-short">
+                        <button type="button" data-go="students">학생 관리<small>학생 검색 · PIN 초기화 · 출석 관리</small><span>→</span></button>
+                        <button type="button" data-go="inbox">문의 수신함<small>학생 문의와 건의사항 확인</small><span>→</span></button>
+                        <button type="button" data-go="notice">학원 소식<small>로그인 화면에 소식 게시</small><span>→</span></button>
+                        <button type="button" data-go="notice">공지 예약<small>전광판 게시 시간 설정</small><span>→</span></button>
+                        <button type="button" data-go="locks">로그인 잠금<small>잠긴 계정 확인 및 해제</small><span>→</span></button>
+                        <button type="button" data-go="status">시스템 상태<small>서버와 이름 동기화 점검</small><span>→</span></button>
                         </div>
                     </section>
 
@@ -868,7 +903,13 @@
             const target = document.getElementById(sectionId);
             if (target) target.classList.add('active');
             const navEl = document.querySelector(`.nav-item[data-section="${sectionId}"]`);
-            if (navEl) navEl.classList.add('active');
+            if (navEl) {
+                navEl.classList.add('active');
+                if (navEl.dataset.title) document.querySelector('.topbar-title').textContent = navEl.dataset.title;
+                navEl.scrollIntoView({block:'nearest',inline:'nearest'});
+            }
+            document.querySelector('.content-scroll').scrollTop = 0;
+            window.scrollTo(0,0);
         }
 
         // 메뉴가 많아 원하는 카드를 찾기 어려우니, 메뉴 이름뿐 아니라 그 안에 있는 카드 이름(data-keywords)으로도 찾을 수 있게 한다.
@@ -1909,5 +1950,89 @@
             };
         })();
     </script>
+<script>
+(() => {
+    const search = document.getElementById('opsQuery');
+    const results = document.getElementById('opsHits');
+    const sections = [];
+    const clean = str => str.replace(/^[^가-힣a-zA-Z0-9]+/u,'').trim();
+    function go(entry) {
+        results.hidden = true;
+        search.value = '';
+        switchSection(entry.section);
+        if (entry.card) {
+            entry.card.scrollIntoView({block:'start'});
+            entry.card.classList.add('ops-target');
+            setTimeout(()=>entry.card.classList.remove('ops-target'),1300);
+        }
+    }
+    function makeButton(entry) {
+        const btn = document.createElement('button');
+        btn.type='button';
+        btn.textContent=entry.title;
+        btn.onclick=()=>go(entry);
+        return btn;
+    }
+    document.querySelectorAll('.sidebar .nav-item').forEach((nav,i)=>{
+        const section = nav.dataset.section;
+        const root = document.getElementById(section);
+        const label = clean(Array.from(nav.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join(' '));
+        nav.dataset.title = i===0 ? '운영 현황' : label;
+        nav.tabIndex=0;
+        nav.setAttribute('role','button');
+        nav.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nav.click()}};
+        const icon=nav.querySelector('.nav-icon');
+        if(icon) {icon.textContent=String(i+1).padStart(2,'0');icon.setAttribute('aria-hidden','true')}
+        if(!root)return;
+        const cards=Array.from(root.querySelectorAll('.panel-card')).filter(c=>c.querySelector('h3')).map(card=>{
+            const h=card.querySelector('h3');
+            const title=clean(h.textContent);
+            if(!h.children.length)h.textContent=title;
+            return {section,title,card};
+        });
+        sections.push({section,title:nav.dataset.title,keywords:nav.dataset.keywords},...cards);
+        if(cards.length>1){
+            const jump=document.createElement('div');
+            jump.className='ops-jump';
+            jump.append(...cards.map(makeButton));
+            root.prepend(jump);
+        }
+    });
+    document.querySelectorAll('[data-go]').forEach(btn=>{
+        const section='section-'+btn.dataset.go;
+        const entry=sections.find(x=>x.section===section && x.card && btn.firstChild.textContent.includes(x.title.split(' (')[0]));
+        btn.onclick=()=>go(entry||{section});
+    });
+    for(const [id,section] of [['overviewMaintenanceCard','section-maintenance'],['overviewInboxValue','section-inbox']]){
+        const card=document.getElementById(id).closest('.stat-card');
+        card.tabIndex=0;card.setAttribute('role','button');card.classList.add('ops-stat');
+        card.onclick=()=>go({section});
+        card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
+    }
+    search.onfocus=()=>{ if (search.value) search.oninput(); };
+    search.oninput=()=>{
+        const q=search.value.toLowerCase().replace(/\s/g,'');
+        results.replaceChildren();
+        results.hidden=!q;
+        if(!q)return;
+        const hits=sections.filter(x=>(x.title+' '+(x.keywords||'')).toLowerCase().replace(/\s/g,'').includes(q));
+        results.append(...hits.map(makeButton));
+        if(!hits.length)results.textContent='일치하는 메뉴가 없습니다.';
+    };
+    search.onkeydown=e=>{
+        if(e.key==='Escape'){search.value='';results.hidden=true;}
+        if(!results.hidden && e.key==='Enter')results.querySelector('button')?.click();
+        if(!results.hidden && e.key==='ArrowDown'){e.preventDefault();results.querySelector('button')?.focus()}
+    };
+    document.addEventListener('click',e=>{if(!e.target.closest('.ops-find'))results.hidden=true});
+    document.addEventListener('keydown',e=>{
+        if (e.key === 'Escape') results.hidden = true;
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+            !e.target.closest('input,textarea,select,[contenteditable]') && search.getClientRects().length && !document.querySelector('dialog[open]')) {
+            e.preventDefault(); search.focus();
+        }
+    });
+})();
+</script>
 </body>
 </html>
