@@ -610,6 +610,16 @@
                                 <div class="form-group" data-sk><label for="news-start">보여 주기 시작일</label><input type="date" id="news-start" class="form-control"></div>
                                 <div class="form-group" data-sk><label for="news-end">종료일 (이 날까지)</label><input type="date" id="news-end" class="form-control"></div>
                             </div>
+                            <details id="academyPreview" style="margin:14px 0">
+                                <summary style="cursor:pointer;color:#004bbf;font-weight:700;padding:12px 0">로그인 화면 미리보기</summary>
+                                <div style="position:relative;isolation:isolate;overflow:hidden;max-width:460px;margin:auto;background:linear-gradient(155deg,#f7faff,#e4efff);border-radius:18px;padding:28px 9% 135px;min-height:360px;display:flex;align-items:center">
+                                    <div style="position:absolute;inset:0;background:linear-gradient(#004bbf12 1px,transparent 1px),linear-gradient(90deg,#004bbf12 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse 95% 46% at 85% 100%,black,transparent);z-index:-1"></div>
+                                    <div id="previewNewsCopy" style="font:700 23px/1.56 var(--font-title,sans-serif);letter-spacing:-.8px;color:#123563;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere"></div>
+                                    <div id="previewNewsDrawing" aria-hidden="true" style="position:absolute;right:5%;bottom:3%;width:36%;max-width:150px;color:#004bbf"></div>
+                                    <small style="position:absolute;bottom:20px;left:22px;color:#536989">© 2026 KST</small>
+                                </div>
+                                <div id="previewNewsPeriod" style="text-align:center;margin:10px 0;color:#52698b;font-size:13px"></div>
+                            </details>
                             <button class="btn-block btn-purple" onclick="saveNews()">소식 올리기</button>
                             <div style="height: 12px;"></div>
                             <div id="news-list" class="feed-container"><div class="no-data">올린 소식이 없습니다.</div></div>
@@ -1943,7 +1953,7 @@
             if (isNaN(startAt) || isNaN(endAt)) { alert('보여 줄 기간(시작일·종료일)을 선택하세요.'); return; }
             if (endAt < startAt) { alert('종료일이 시작일보다 빠릅니다.'); return; }
             database.ref('academyNews').push({ text, icon: { announcement:'📣', achievement:'🏆', wedding:'💍', graduation:'🎓', celebration:'🎊', letter:'✉️' }[document.getElementById('news-illustration').value] || '📣', startAt, endAt, createdAt: firebase.database.ServerValue.TIMESTAMP })
-                .then(() => { document.getElementById('news-text').value = ''; })
+                .then(() => { document.getElementById('news-text').value = ''; document.getElementById('academyPreview').open = false; })
                 .catch(e => admError('올리지 못했습니다', e));
         }
 
@@ -2062,6 +2072,34 @@
             e.preventDefault(); search.focus();
         }
     });
+})();
+</script>
+<script>
+(() => {
+    const art = {
+                "wedding": "<svg viewBox=\"0 0 300 230\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"rotate(-7 150 112)\"><path fill=\"#fff\" d=\"M60 94L150 28 240 94V196H60Z\"/><rect x=\"81\" y=\"51\" width=\"138\" height=\"114\" rx=\"4\" fill=\"#fff\"/><path d=\"M91 89V61H121M179 61H209V89M118 105H182M136 114H164\"/><path fill=\"currentColor\" d=\"M150 94C115 69 147 62 150 76C155 62 184 70 150 94Z\"/><path fill=\"#fff\" d=\"M60 94L150 153 240 94V196H60Z\"/><path d=\"M60 196L135 143M165 143L240 196\"/><circle cx=\"150\" cy=\"149\" r=\"13\" fill=\"currentColor\"/><path d=\"M145 149l4 4 7-8\" stroke=\"white\"/></g><path d=\"M47 77Q28 68 28 52Q46 54 47 77M256 150Q277 128 290 138Q278 154 256 150M249 163Q271 125 261 97M262 122Q241 114 244 100Q263 104 262 122\"/><circle cx=\"260\" cy=\"90\" r=\"6\"/><path d=\"M40 91v18m-9-9h18M235 29v22m-11-11h22M268 63v10m-5-5h10\"/><circle cx=\"63\" cy=\"39\" r=\"3\"/><circle cx=\"257\" cy=\"189\" r=\"3\"/></svg>",
+                "announcement": "<svg viewBox=\"0 0 300 230\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"rotate(-12 150 115)\"><path d=\"M106 134l15 59h-24l-19-59M198 83a24 24 0 0 1 0 48\"/><path fill=\"white\" d=\"M113 81Q168 75 196 42V170Q159 139 113 135Z\"/><rect x=\"65\" y=\"81\" width=\"48\" height=\"54\" rx=\"9\" fill=\"white\"/><path d=\"M78 83v50M113 96q39-4 70-27M228 106h27m-31-20 20-13m-20 56 21 14\"/><path d=\"M53 96v25\" stroke-width=\"7\"/></g><path d=\"M51 49v16m-8-8h16M232 155v14m-7-7h14\" stroke-width=\"2\"/><path d=\"M40 91v18m-9-9h18M235 29v22m-11-11h22M268 63v10m-5-5h10\"/><circle cx=\"63\" cy=\"39\" r=\"3\"/><circle cx=\"257\" cy=\"189\" r=\"3\"/></svg>",
+                "achievement": "<svg viewBox=\"0 0 300 230\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M98 61H66Q67 119 119 123M202 61h32q-1 58-53 62M140 139v24l-25 12h70l-25-12v-24\"/><path fill=\"white\" d=\"M96 44h108v40a54 54 0 0 1-108 0Z\"/><rect x=\"89\" y=\"36\" width=\"122\" height=\"12\" rx=\"5\" fill=\"currentColor\"/><path d=\"M150 64l8 16 18 3-13 13 3 18-16-9-16 9 3-18-13-13 18-3Z\" fill=\"currentColor\"/><rect x=\"105\" y=\"175\" width=\"90\" height=\"17\" rx=\"3\" fill=\"white\"/><path d=\"M78 154h-14m7-7v14M211 24l9-11M75 29l-13-8\"/><path d=\"M40 91v18m-9-9h18M235 29v22m-11-11h22M268 63v10m-5-5h10\"/><circle cx=\"63\" cy=\"39\" r=\"3\"/><circle cx=\"257\" cy=\"189\" r=\"3\"/></svg>",
+                "graduation": "<svg viewBox=\"0 0 300 230\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"rotate(-8 150 122)\"><path d=\"M84 95v45q66 41 132 0V95\" fill=\"white\"/><path d=\"M39 79l111-47 111 47-111 48Z\" fill=\"white\"/><path d=\"M150 79l85 13v57m-6 19 6-19 6 19Z\"/><ellipse cx=\"150\" cy=\"79\" rx=\"8\" ry=\"4\" fill=\"currentColor\"/><path d=\"M94 134q55 32 112 0\"/><path d=\"M66 177h126a11 11 0 0 1 0 22H66a11 11 0 0 1 0-22Z\" fill=\"white\"/><path d=\"M133 177v22m13-22v22m-13 0-7 17 13-6 11 6-4-17\"/></g><path d=\"M51 49v16m-8-8h16M232 155v14m-7-7h14\" stroke-width=\"2\"/><path d=\"M40 91v18m-9-9h18M235 29v22m-11-11h22M268 63v10m-5-5h10\"/><circle cx=\"63\" cy=\"39\" r=\"3\"/><circle cx=\"257\" cy=\"189\" r=\"3\"/></svg>",
+                "celebration": "<svg viewBox=\"0 0 300 230\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"rotate(-8 150 118)\"><path d=\"M64 188 103 72Q158 79 185 143Z\" fill=\"white\"/><ellipse cx=\"144\" cy=\"108\" rx=\"54\" ry=\"20\" transform=\"rotate(41 144 108)\" fill=\"white\"/><path d=\"M83 132l32 37M94 102l51 56M74 159l17 19M147 108Q164 31 197 49t-3 22q-18-9 18-44M164 117Q238 87 245 121t-25 9q-6-11 34-12M146 84l-6-32M184 94l33-19\"/><path fill=\"currentColor\" d=\"M111 40h10v10h-10zM213 160h10v10h-10zM249 75h9v9h-9z\"/><circle cx=\"160\" cy=\"24\" r=\"4\"/><circle cx=\"196\" cy=\"173\" r=\"5\"/></g><path d=\"M40 91v18m-9-9h18M235 29v22m-11-11h22M268 63v10m-5-5h10\"/><circle cx=\"63\" cy=\"39\" r=\"3\"/><circle cx=\"257\" cy=\"189\" r=\"3\"/></svg>",
+                "letter": "<svg viewBox=\"0 0 300 230\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"rotate(-7 150 115)\"><rect x=\"57\" y=\"46\" width=\"183\" height=\"145\" rx=\"8\" fill=\"white\"/><path d=\"M69 49v139M88 79h80M88 97h53M88 115h70M88 133h42M88 164h32\"/><path d=\"M132 173l11-31 87-87q11-11 22 0l3 3q9 10 0 20l-88 87Z\" fill=\"white\"/><path d=\"M143 142l24 23M219 66l24 23M154 155l76-77\"/><path fill=\"currentColor\" d=\"M132 173l7-16 10 10Z\"/></g><path d=\"M51 49v16m-8-8h16M232 155v14m-7-7h14\" stroke-width=\"2\"/><path d=\"M40 91v18m-9-9h18M235 29v22m-11-11h22M268 63v10m-5-5h10\"/><circle cx=\"63\" cy=\"39\" r=\"3\"/><circle cx=\"257\" cy=\"189\" r=\"3\"/></svg>"
+            };
+    const preview = document.getElementById('academyPreview');
+    const field = key => document.getElementById('news-' + key);
+    function renderPreview() {
+        const kind = field('illustration').value;
+        const message = field('text').value.trim();
+        const greeting = kind === 'wedding' ? message.match(/^(.{1,22}결혼을)\s+(K&P 수학입시학원이)\s+(.{1,24})$/u) : null;
+        document.getElementById('previewNewsCopy').textContent = greeting ? greeting.slice(1).join('\n') : message || '소식 내용을 입력해 주세요.';
+        document.getElementById('previewNewsDrawing').innerHTML = Object.hasOwn(art,kind) ? art[kind] : art.announcement;
+        const start = field('start').value, end = field('end').value;
+        document.getElementById('previewNewsPeriod').textContent = start && end && start > end ? '종료일을 시작일 이후로 설정해 주세요.' : (start || '시작일 미지정') + ' ~ ' + (end || '종료일 미지정') + ' · ' + message.length + '/120자';
+    }
+    preview.ontoggle = renderPreview;
+    for (const key of ['text','illustration','start','end']) {
+        field(key).addEventListener('input', renderPreview);
+        field(key).addEventListener('change', renderPreview);
+    }
 })();
 </script>
 </body>
