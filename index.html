@@ -1046,10 +1046,15 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         @container (min-width:560px) {
             #view-home .home-learning .mf-chart svg { max-height:clamp(97px,15cqw,146px); }
         }
+        .report-pager { display:flex; align-items:center; margin-left:auto; gap:6px; font-size:var(--fs-sm); color:var(--text-muted); }
+        .report-pager button { background:transparent; color:inherit; border:0; font-size:18px; cursor:pointer; width:32px; height:32px; border-radius:10px; }
+        .report-pager button:hover { background:var(--lg-surface-soft); }
+        .home-learning .u2m-report-item[hidden] { display:none; }
+        .home-learning .u2m-report-item + .u2m-report-item { border-top:none; }
         .home-learning .u2m-report-head strong { display:flex; gap:8px; align-items:center; }
         .home-learning .u2m-report-head { font-size:var(--fs-xl); margin-bottom:16px; }
         .home-learning .u2m-report-item { background:none; padding:12px 0; border-radius:0; }
-        .home-learning .u2m-report-item + .u2m-report-item { border-top:1px solid var(--lg-border); }
+
         .home-learning .u2m-report-title { font-size:var(--fs-lg); }
         .home-learning .u2m-report-period { font-size:var(--fs-sm); }
         .home-learning .u2m-report-values { display:flex; flex-direction:column; gap:14px; }
@@ -2790,10 +2795,49 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         loadU2MReportFromApp();
     }
 
+    let reportTimer;
+    function setupReportSlides(card, body) {
+        const items = Array.from(body.querySelectorAll('.u2m-report-item'));
+        if (items.length < 2) return;
+        const pager = document.createElement('div');
+        pager.className = 'report-pager';
+        pager.innerHTML = '<button type="button" aria-label="이전 보고서">‹</button><span></span><button type="button" aria-label="다음 보고서">›</button><button type="button" aria-label="자동 넘김 정지">Ⅱ</button>';
+        card.querySelector('.u2m-report-head').insertBefore(pager, card.querySelector('.u2m-report-refresh'));
+        const [prev, next, pause] = pager.querySelectorAll('button');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        let paused = reduced.matches;
+        let index = 0;
+        function show(delta) {
+            index = (index + delta + items.length) % items.length;
+            items.forEach((item, i) => { item.hidden = i !== index; });
+            pager.querySelector('span').textContent = (index + 1) + ' / ' + items.length;
+            body.scrollTop = 0;
+            if (delta && !reduced.matches && items[index].animate) {
+                items[index].animate([{opacity:0, transform:'translateX(' + delta * 14 + 'px)'}, {opacity:1, transform:'translateX(0)'}], {duration:360, easing:'ease-out'});
+            }
+        }
+        function updatePause() {
+            pause.textContent = paused ? '▶' : 'Ⅱ';
+            pause.setAttribute('aria-label', paused ? '자동 넘김 시작' : '자동 넘김 정지');
+            clearInterval(reportTimer);
+            if (!paused) reportTimer = setInterval(() => {
+                if (document.hidden || !card.getClientRects().length || body.scrollTop > 0 || card.querySelector(':focus-visible') || card.matches(':hover') && matchMedia('(hover:hover)').matches) return;
+                show(1);
+            }, 6000);
+        }
+        prev.onclick = () => { show(-1); updatePause(); };
+        next.onclick = () => { show(1); updatePause(); };
+        pause.onclick = () => { paused = !paused; updatePause(); };
+        show(0);
+        updatePause();
+    }
+
     function loadU2MReportFromApp() {
         const card = document.getElementById('u2mReportCard');
         const body = document.getElementById('u2mReportBody');
         if (!card || !body) return;
+        clearInterval(reportTimer);
+        card.querySelector('.report-pager')?.remove();
         const native = window.kstU2MReport;
         const useNative = native && native.owner === localStorage.getItem('u2m_id');
         const uid = auth.currentUser?.uid;
@@ -2872,6 +2916,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             item.appendChild(values);
             body.appendChild(item);
         });
+        setupReportSlides(card, body);
         if (payload.fetchedAt) {
             const stamp = document.createElement('div');
             stamp.style.cssText = 'font-size:.68rem;text-align:right;margin-top:2px;';
