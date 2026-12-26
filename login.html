@@ -16,21 +16,30 @@
         }
     </script>
     <meta charset="UTF-8">
+    <link rel="preload" as="style" href="css/tokens.css">
+    <link rel="preload" as="style" href="css/components.css">
+    <link rel="preload" as="style" href="css/typography.css">
+    <link rel="preload" as="style" href="css/skeleton.css">
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js">
+    <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js">
+    <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>K&P 수학입시학원 로그인</title>
     
     <!-- Firebase & CryptoJS -->
     <link rel="preconnect" href="https://kst-backend-yhwings21-4601s-projects.vercel.app" crossorigin>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+
+
+
     
     <!-- Font Awesome (눈모양 아이콘용) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Google reCAPTCHA v3 (로그인 시도마다 백그라운드로 사람/봇 점수를 매김 — 체크박스 없음) -->
-    <script src="https://www.google.com/recaptcha/api.js?render=6LduItctAAAAAMgDi0RUTLCaM_GwoNVqYk3IXuvW"></script>
+    <script async id="loginRecaptcha" onerror="window.loginCaptchaUnavailable=true" src="https://www.google.com/recaptcha/api.js?render=6LduItctAAAAAMgDi0RUTLCaM_GwoNVqYk3IXuvW"></script>
 
     <!-- Mona12 폰트 라이브러리 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MonadABXY/mona-font/web/mona.css">
@@ -1154,6 +1163,9 @@
         <span class="toast-text" id="toastText">메시지가 들어갑니다.</span>
     </div>
 
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyD-F55blgdfzEygJ9-OUEqw22_EHKOhggg",
@@ -1447,7 +1459,21 @@
 
         // reCAPTCHA v3 토큰 발급 (체크박스 없이 백그라운드에서 사람/봇 점수를 매김).
         // grecaptcha 로딩이 늦거나 실패해도 로그인 자체는 막지 않도록 null을 반환한다.
-        function getRecaptchaV3Token(action) {
+        async function getRecaptchaV3Token(action) {
+            if (!window.grecaptcha?.execute && !window.loginCaptchaUnavailable) {
+                const script = document.getElementById('loginRecaptcha');
+                await new Promise(resolve => {
+                    const timer = setTimeout(done, 4000);
+                    function done() {
+                        clearTimeout(timer);
+                        script.removeEventListener('load', done);
+                        script.removeEventListener('error', done);
+                        resolve();
+                    }
+                    script.addEventListener('load', done);
+                    script.addEventListener('error', done);
+                });
+            }
             return new Promise((resolve) => {
                 if (!window.grecaptcha || !window.grecaptcha.execute) { resolve(null); return; }
                 grecaptcha.ready(() => {

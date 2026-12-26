@@ -16,6 +16,18 @@
         }
     </script>
     <meta charset="UTF-8">
+    <link rel="preload" as="style" href="css/tokens.css">
+    <link rel="preload" as="style" href="css/components.css">
+    <link rel="preload" as="style" href="css/chat.css">
+    <link rel="preload" as="style" href="css/typography.css">
+    <link rel="preload" as="style" href="css/skeleton.css">
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preload" as="script" href="https://cdn.tailwindcss.com">
+    <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js">
+    <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js">
+    <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js">
+    <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>K&P 수학입시학원</title>
 
@@ -27,10 +39,10 @@
     <link rel="preconnect" href="https://kst-backend-yhwings21-4601s-projects.vercel.app" crossorigin>
     <link rel="dns-prefetch" href="https://api.mathflat.com">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+
+
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- 🤖 Google reCAPTCHA v2 API (마이페이지 아이디 변경용) -->
@@ -1809,6 +1821,10 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         </div>
     </dialog>
 
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <script src="js/chat-common.js"></script>
     <script src="js/chat-student.js"></script>
     <script>
@@ -1987,7 +2003,20 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     // ownerUids: 생략하면 전부 "내 데이터"로 취급(가장 흔한 경우). 학생 랭킹처럼
     // 남의 데이터(이름만)를 복호화해야 할 때는 각 항목의 실제 소유자 uid 배열을 넘긴다.
     // 서버가 관리자/본인 여부 + (남의 경우) 실제 이름 필드 일치 여부를 다시 검증한다.
-    async function decryptAESBatch(cipherTexts, ownerUids) {
+    // 같은 학생의 동일한 요청이 진행 중인 동안만 공유한다.
+    const pendingDecryptions = new Map();
+    function decryptAESBatch(cipherTexts, ownerUids) {
+        const uid = auth.currentUser?.uid;
+        if (!uid) return Promise.resolve(cipherTexts.map(value => value || ""));
+        const key = JSON.stringify([uid, cipherTexts, ownerUids]);
+        if (!pendingDecryptions.has(key)) {
+            const pending = requestDecryptedBatch(cipherTexts, ownerUids)
+                .finally(() => pendingDecryptions.delete(key));
+            pendingDecryptions.set(key, pending);
+        }
+        return pendingDecryptions.get(key).then(values => values.slice());
+    }
+    async function requestDecryptedBatch(cipherTexts, ownerUids) {
         const list = cipherTexts.map(c => c || "");
         if (list.every(c => !c)) return list.map(() => "");
         const token = await getIdToken();
@@ -2370,6 +2399,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     function initializeStudentSession(user) {
         currentStudentName = '';
         currentUserUid = user.uid;
+        // 설정과 학생 정보를 병렬로 읽고, 둘 다 준비되면 카드 조회를 시작한다.
+        initMathflatCard();
         listenToFirebase();
         initWeather();
         startIdleTracking();
@@ -2394,7 +2425,6 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                     }
                     return name;
                 });
-                initMathflatCard();
                 mathflatRefresh(false);
                 applyDarkModePreference(data.darkMode === true);
                 applyMasterShortcut(data.u2mId);
@@ -2753,7 +2783,9 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     const retryReport = document.getElementById('u2mRetry');
     retryReport.addEventListener('click', () => {
         if (webReport?.status !== 'failed') return;
-        webReport = null;
+        if (!auth.currentUser || auth.currentUser.uid !== webReport.uid) return;
+        if (webReport.payload) fetchStudentReport(auth.currentUser);
+        else webReport = null;
         loadU2MReportFromApp();
     });
 
@@ -2783,14 +2815,16 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     async function fetchStudentReport(user) {
         const calls = recentReportCalls();
         if (calls.length >= MF_MAX_CALLS_PER_HOUR) {
-            webReport = {uid:user.uid, status:'failed', message:'조회 한도에 도달했어요. 잠시 후 다시 시도해 주세요.'};
+            webReport = {uid:user.uid, payload:webReport?.uid === user.uid ? webReport.payload : null, status:'failed', message:'조회 한도에 도달했어요. 잠시 후 다시 시도해 주세요.'};
             return;
         }
         mfWrite('u2mCalls', [...calls, Date.now()]);
-        const request = {uid:user.uid, status:'loading'};
+        const previous = webReport?.uid === user.uid ? webReport.payload : null;
+        const request = {uid:user.uid, status:'loading', payload:previous};
         webReport = request;
         try {
             const response = await fetch(BACKEND_URL + '/api/u2m-report', {
+                ...(typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? {signal:AbortSignal.timeout(65000)} : {}),
                 method:'POST', headers:{Authorization:'Bearer ' + await user.getIdToken()}, cache:'no-store'
             });
             if (!response.ok) {
@@ -2889,17 +2923,26 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             return;
         }
         if (!useNative) {
-            if (webReport?.uid !== uid || webReport.expires <= Date.now()) webReport = null;
+            if (webReport?.uid !== uid || webReport.expires <= Date.now() - 3600000) webReport = null;
             if (!webReport) {
                 try {
                     const cached = JSON.parse(sessionStorage.getItem('kst_u2m_home'));
-                    if (cached?.uid === uid && cached.expires > Date.now() && Array.isArray(cached.payload?.reports)) webReport = cached;
+                    if (cached?.uid === uid && cached.expires > Date.now() - 3600000 && Array.isArray(cached.payload?.reports)) webReport = cached;
                     else sessionStorage.removeItem('kst_u2m_home');
                 } catch {}
             }
-            if (!webReport && currentView === 'home') fetchStudentReport(auth.currentUser);
+            if (currentView === 'home' && (!webReport || webReport.expires <= Date.now())) {
+                fetchStudentReport(auth.currentUser);
+            }
             refresh.disabled = webReport?.status === 'loading';
-            if (webReport?.status === 'failed') {
+            if (webReport?.payload && webReport.status) {
+                const note = document.createElement('small');
+                note.textContent = webReport.status === 'loading' ? '최근 기록 · 업데이트 중…' :
+                    (webReport.message || '새로고침 실패') + ' 이전 기록을 표시해요.';
+                body.appendChild(note);
+                retryReport.hidden = webReport.status !== 'failed';
+            }
+            if (webReport?.status === 'failed' && !webReport.payload) {
                 body.textContent = webReport.message || '유투엠에 연결하지 못했어요.';
                 retryReport.hidden = false;
                 return;
@@ -2984,6 +3027,10 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         if (cached && cached.tag !== credTag) cached = null;
         if (mfData && mfData.tag !== credTag) mfData = null;
         const fresh = cached && cached.weeks && Date.now() - cached.at < MF_CACHE_TTL;
+        if (!force && fresh && mfData?.at === cached.at && mfData.tag === credTag && !mfNote && document.querySelector('#mfBody .mf-stats')) {
+            mfShowUpdated();
+            return;
+        }
         if (!force && fresh) { mfData = cached; mfNote = ''; mfRenderData(); return; }
         const net = mfNetState();
         if (force) {
@@ -4958,6 +5005,15 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     }
 
     /* --- 8-1. 출석 랭킹 --- */
+    let publicStudentsRequest;
+    function readPublicStudents() {
+        if (!publicStudentsRequest) {
+            publicStudentsRequest = database.ref('public_students').once('value')
+                .finally(() => { publicStudentsRequest = null; });
+        }
+        return publicStudentsRequest;
+    }
+
     function loadAttendanceData() {
         const now = new Date();
         const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -4968,7 +5024,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         // 내 달력(요일별 출석)은 나 자신의 attendance/{내 uid}만 따로 읽어온다.
         Promise.all([
             database.ref('public_attendance_counts').once('value'),
-            database.ref('public_students').once('value'),
+            readPublicStudents(),
             database.ref(`attendance/${currentUserUid}/${yearMonth}`).once('value')
         ]).then(async ([countsSnap, stdSnap, myMonthSnap]) => {
             const allCounts = countsSnap.val() || {};
@@ -5391,8 +5447,10 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                     rounds = all.filter(r => kstYearMonthOf(lottoDrawMs(r)) === nowKst);
                 } else rounds = all.slice(0, 52);
             }
-            const predsByRound = await Promise.all(rounds.map(getRoundPredictions));
-            const stdSnap = await database.ref('public_students').once('value');
+            const [predsByRound, stdSnap] = await Promise.all([
+                Promise.all(rounds.map(getRoundPredictions)),
+                readPublicStudents()
+            ]);
             if (reqId !== lottoRankRequestId) return;
             const stds = stdSnap.val() || {};
 
