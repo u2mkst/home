@@ -1024,6 +1024,28 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             min-width:0;
         }
         #view-home .home-learning .mf-stat { padding:15px 6px; }
+        /* 홈 데이터 도착 여부와 관계없이 각 카드의 바깥 높이는 유지한다. */
+        .home-learning { --weekly-height:390px; --report-height:300px; }
+        @container (min-width:560px) {
+            .home-learning > #mfCard { --weekly-height:clamp(244px,33cqw,288px); }
+            .home-learning > #u2mReportCard { --report-height:236px; }
+        }
+        #view-home .home-learning > #mfCard {
+            height:var(--weekly-height); min-height:0; overflow:auto; box-sizing:border-box;
+        }
+        #view-home .home-learning > #u2mReportCard:not([hidden]) {
+            display:flex; flex-direction:column; height:var(--report-height); box-sizing:border-box;
+        }
+        .home-learning .u2m-report-body { flex:1; min-height:0; overflow-y:auto; }
+        .home-learning .u2m-report-body:not(:has(.u2m-report-item)) { justify-content:safe center; text-align:center; }
+        .home-learning .u2m-report-body > * { flex-shrink:0; }
+        .home-learning #u2mRetry { align-self:center; }
+        #view-home .home-learning .mf-msg { padding:12px 6px; margin:auto; }
+        #view-home .home-learning .mf-chart { min-height:0; }
+        #view-home .home-learning .mf-chart svg { max-height:150px; }
+        @container (min-width:560px) {
+            #view-home .home-learning .mf-chart svg { max-height:clamp(97px,15cqw,146px); }
+        }
         .home-learning .u2m-report-head strong { display:flex; gap:8px; align-items:center; }
         .home-learning .u2m-report-head { font-size:var(--fs-xl); margin-bottom:16px; }
         .home-learning .u2m-report-item { background:none; padding:12px 0; border-radius:0; }
@@ -1120,7 +1142,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     <!-- ============================================================ -->
     <!-- 1. 홈 뷰 -->
     <!-- ============================================================ -->
-    <div id="view-home">
+    <div id="view-home" class="mf-layout-on">
         <h1 class="welcome-text" id="welcome-message" style="display:none;"></h1>
         <div class="main-grid">
             <aside class="home-rail">
@@ -1157,7 +1179,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 </div>
                 <div id="mfBody" data-sk><div class="mf-msg" data-sk-pending role="status" aria-label="학습 정보를 불러오는 중">불러오는 중...</div></div>
             </div>
-                <section class="u2m-report-card" id="u2mReportCard" hidden aria-live="polite">
+                <section class="u2m-report-card" id="u2mReportCard" aria-live="polite">
                     <div class="u2m-report-head">
                         <strong><img class="menu-icon" src="assets/u2m-icon.png" alt="" width="22" height="22">유투엠 학습정보</strong>
                         <button type="button" class="mf-refresh u2m-report-refresh" onclick="refreshStudentReport()" title="보고서 새로고침" aria-label="유투엠 보고서 새로고침">↻</button>
@@ -2775,12 +2797,16 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const native = window.kstU2MReport;
         const useNative = native && native.owner === localStorage.getItem('u2m_id');
         const uid = auth.currentUser?.uid;
-        card.hidden = !uid;
+        card.hidden = false;
         retryReport.hidden = true;
         const refresh = card.querySelector('.u2m-report-refresh');
         refresh.disabled = false;
         body.replaceChildren();
-        if (!uid || uid !== reportStudentUid) return;
+        if (!uid || uid !== reportStudentUid) {
+            body.textContent = '유투엠 학습정보를 불러오고 있어요…';
+            refresh.disabled = true;
+            return;
+        }
         if (!useNative) {
             if (webReport?.uid !== uid || webReport.expires <= Date.now()) webReport = null;
             if (!webReport) {
