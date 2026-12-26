@@ -567,6 +567,13 @@
         #guestPanel { color:#172b4c; }
         #guestPanel .guest-back { display:inline-flex; align-items:center; gap:6px; color:#526680; font-size:14px; font-weight:600; text-decoration:none; margin-bottom:22px; }
         #guestPanel h2 { margin:0 0 10px; font:700 25px/1.4 var(--font-title); letter-spacing:-1px; }
+        #quickLinkCard:has(.guest-caption) { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        #quickLinkCard .guest-caption { grid-column:1/-1; font:600 13px var(--font-body); color:#63728b; text-align:left; }
+        #quickLinkCard:has(.guest-caption) .quick-link-divider,
+        #quickLinkCard .quick-link-item[href^="#guest-"]::after { display:none; }
+        #quickLinkCard:has(.guest-caption) .quick-link-item { width:100%; background:#f1f6ff; border-radius:13px; padding:14px 4px; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:8px; }
+        #quickLinkCard:has(.guest-caption) .quick-link-label { color:var(--primary); font-size:15px; }
+        #guestPanel h2 { margin-bottom:22px; }
         #guestPanel small { display:block; margin-top:14px; font-size:12px; color:#63728b; text-align:center; }
     </style>
     <link rel="stylesheet" href="css/tokens.css">
@@ -660,7 +667,7 @@
         <div class="auth-shell">
         <!-- 학생 로그인 폼 카드 -->
         <div id="loginCard" data-sk class="card-body">
-            <h1>로그인</h1>
+            <h1>K&P 학생 로그인</h1>
             <form onsubmit="handleStudentLogin(event)">
                 <div class="form-group">
                     <label for="loginId">유투엠 아이디</label>
@@ -668,7 +675,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="loginPassword">유투엠 비밀번호</label>
+                    <label for="loginPassword">K&P 비밀번호</label>
                     <div class="input-pw-wrapper">
                         <input type="password" id="loginPassword" placeholder="숫자 4자리 입력" maxlength="4" inputmode="numeric" required>
                         <div class="eyes" onclick="togglePasswordVisibility('loginPassword', this)">
@@ -682,7 +689,7 @@
         </div>
 
         <section id="guestPanel" class="card-body hidden" aria-labelledby="guestTitle">
-            <a class="guest-back" href="#login">← 회원 로그인</a>
+            <a class="guest-back" href="#login">← K&P 로그인</a>
             <h2 id="guestTitle" tabindex="-1">비회원 로그인</h2>
             <form id="guestForm" autocomplete="off">
                 <div class="form-group">
@@ -1902,12 +1909,18 @@
         for (const link of links) {
             const math = link.dataset.guest === 'mathflat';
             const dedicated = math && typeof bridge?.loginToMathflat === 'function';
-            if (math ? !dedicated && !bundled : !common) continue;
+            if (!bundled && !(common && typeof bridge?.loginToMathflat === 'function')) continue;
             const hash = '#guest-' + link.dataset.guest;
             const name = math ? '매쓰플랫' : '유투엠';
             services.set(hash, {url:link.href, name, math, dedicated});
             link.href = hash;
-            link.querySelector('.quick-link-label').textContent = name + ' 비회원 로그인';
+            link.setAttribute('aria-label', name + ' 비회원 로그인');
+        }
+        if (services.size) {
+            const caption = document.createElement('div');
+            caption.className = 'guest-caption';
+            caption.textContent = 'K&P 가입 없이 학습하기';
+            document.getElementById('quickLinkCard').prepend(caption);
         }
         function renderGuest() {
             form.reset();
