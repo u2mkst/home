@@ -245,6 +245,27 @@
             .daily-study.has-news .daily-news-text { font-size:21px; }
             .daily-study.has-news .daily-news-art { width:clamp(90px,26vw,130px); height:84px; margin:12px auto 0; }
         }
+        .login-view:not(.has-exam-ranking) .daily-study.has-news {
+            background:linear-gradient(150deg,#fbfdff 5%,var(--news-paper,#e4efff) 100%);
+            justify-content:center; padding:36px 8% 54px;
+        }
+        .daily-study.has-news::before { opacity:.35; }
+        .daily-study.has-news .daily-news { margin:auto; align-items:center; text-align:center; }
+        .daily-study.has-news .daily-news-label { display:inline-flex; align-items:center; gap:7px; background:#ffffffde;
+            padding:7px 14px; border-radius:30px; color:var(--news-ink); letter-spacing:0; margin:0 0 18px; }
+        .daily-news-label::before { content:""; width:6px; height:6px; background:currentColor; border-radius:50%; }
+        .daily-study.has-news .daily-news-text { font-size:clamp(20px,2.1vw,28px); line-height:1.55; text-wrap:balance; white-space:pre-line; }
+        .daily-study.has-news .daily-news-art { order:-1; width:168px; height:135px; margin:0 auto 22px; position:relative; isolation:isolate; }
+        .daily-news-art::before { content:""; position:absolute; z-index:-1; width:132px; height:132px; border-radius:50%; background:#ffffffa8; }
+        .daily-news-art svg { width:90%; height:90%; filter:drop-shadow(0 5px 7px #143b7614); }
+        .daily-news-dot.on { background:var(--news-ink); }
+        @media(max-width:760px) {
+            .login-view:not(.has-exam-ranking) .daily-study.has-news { padding:18px 7% 32px; }
+            .daily-study.has-news .daily-news-art { width:96px; height:68px; margin-bottom:10px; }
+            .daily-news-art::before { width:68px; height:68px; }
+            .daily-study.has-news .daily-news-label { margin-bottom:8px; }
+            .daily-study.has-news .daily-news-text { font-size:18px; }
+        }
         @media(prefers-reduced-motion:reduce) { .daily-news { animation:none; } }
 
         /* index.html 하단 브랜드 표기와 동일하게 맞춘다 */
@@ -736,7 +757,7 @@
                 <div id="step1" class="step-content">
                     <div class="form-group">
                         <label>학생 이름</label>
-                        <input type="text" id="registerName" placeholder="실명을 입력하세요 (예: 홍길동)">
+                        <input type="text" id="registerName" maxlength="8" placeholder="실명을 입력하세요 (예: 홍길동)">
                     </div>
                     <button type="button" onclick="nextStep()">다음</button>
                 </div>
@@ -1216,7 +1237,19 @@
                 idx = ((i % list.length) + list.length) % list.length;
                 const n = list[idx];
                 textEl.textContent = n.text;
-                artEl.innerHTML = art[n.illustration] || art.announcement;
+                const themes = {
+                    announcement: ['공지사항', '#004bbf', '#e4efff'],
+                    achievement: ['수상 소식', '#955800', '#fff1ce'],
+                    wedding: ['결혼 소식', '#a53f65', '#ffeaf1'],
+                    graduation: ['졸업 · 진학', '#234aab', '#e3eaff'],
+                    celebration: ['축하 소식', '#6b41b6', '#f0e8ff'],
+                    letter: ['학원 편지', '#116c64', '#ddf5ef']
+                };
+                const [label, ink, paper] = Object.hasOwn(themes, n.illustration) ? themes[n.illustration] : themes.announcement;
+                panel.style.setProperty('--news-ink', ink);
+                panel.style.setProperty('--news-paper', paper);
+                panel.querySelector('.daily-news-label').textContent = label;
+                artEl.innerHTML = Object.hasOwn(art, n.illustration) ? art[n.illustration] : art.announcement;
                 dotsEl.querySelectorAll('.daily-news-dot').forEach((d,k) => d.classList.toggle('on', k === idx));
             }
             function render() {
@@ -1572,7 +1605,7 @@
             switch (step) {
                 case 1: {
                     const name = value('registerName').replace(/[\u0000-\u001f\u007f]/g, '').trim();
-                    if (!name || name.length > 30) return fail('registerName', '학생 이름을 1~30자로 입력해 주세요.');
+                    if (!name || name.length > 8) return fail('registerName', '학생 이름을 1~8자로 입력해 주세요.');
                     break;
                 }
                 case 2:

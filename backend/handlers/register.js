@@ -73,14 +73,14 @@ module.exports = async (req, res) => {
         }
         if (!isValidPin(b.pin)) throw badRequest("전화번호 뒷자리는 숫자 4자리여야 합니다.");
 
-        const name = cleanText(b.name, 30);
+        const name = cleanText(b.name, 8);
         const schoolName = cleanText(b.schoolName, 60);
         const schoolCode = cleanText(b.schoolCode, 12);
         const schoolClassNum = cleanText(b.schoolClassNum, 2);
         const mathflatPw = cleanText(b.mathflatPw, 64);
         const mathflatPhone = String(b.mathflatPhone || "").replace(/[^0-9]/g, "");
 
-        if (!name) throw badRequest("이름을 입력해 주세요.");
+        if (!name) throw badRequest("이름을 1~8자로 입력해 주세요.");
         if (!schoolName || !schoolCode || !/^[0-9A-Za-z]{3,12}$/.test(schoolCode)) throw badRequest("학교 정보를 확인해 주세요.");
         if (!GRADES.has(b.grade)) throw badRequest("학년을 선택해 주세요.");
         if (schoolClassNum === null || !/^\d{0,2}$/.test(schoolClassNum)) throw badRequest("반 정보가 올바르지 않습니다.");

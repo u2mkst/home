@@ -6,6 +6,7 @@ const ATTENDANCE_BADGES = [
     { id: "att_1", threshold: 1 },
     { id: "att_30", threshold: 30 },
     { id: "att_100", threshold: 100 },
+    { id: "att_200", threshold: 200 },
 ];
 // (5개 이상 적중 배지는 확률이 너무 낮아 없앴다. 이미 받은 학생의 기록은 그대로 남지만 화면에는 표시하지 않는다.)
 const LOTTO_BADGES = [

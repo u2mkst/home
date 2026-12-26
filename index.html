@@ -1245,7 +1245,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
           <div id="mp-profile" hidden>
             <div class="input-wrapper">
                 <label for="studentName"><span class="emoji-font">🙋</span> 학생 이름</label>
-                <input type="text" id="studentName" placeholder="이름을 입력해 주세요.">
+                <input type="text" id="studentName" maxlength="8" placeholder="이름 입력 (최대 8자)">
             </div>
 
             <div class="input-wrapper">
@@ -1329,7 +1329,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         </div>
 
         </div>
-          <div id="mp-badges" hidden><p id="mp-badge-count" aria-live="polite"></p><div class="badge-grid" id="achievementBadgeGrid">
+          <div id="mp-badges" hidden><strong id="mp-att-total" style="display:block;color:var(--accent);margin:12px 0;font-size:1.1rem">누적 출석 확인 중…</strong><p id="mp-badge-count" aria-live="polite"></p><div class="badge-grid" id="achievementBadgeGrid">
                 <div class="no-data">배지 정보를 불러오는 중...</div>
             </div>
         </div>
@@ -1355,9 +1355,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                     <span class="emoji-font">🎰</span> 이주의 로또
                 </button>
             </div>
-            <div id="rankingTimerBadge" class="ranking-timer-badge">
-                <span class="emoji-font">⏱️</span> <span id="rankingTimerText">05:00</span> 후 자동 종료
-            </div>
+
         </div>
 
         <!-- 3-1. 이달의 출석 -->
@@ -1626,9 +1624,9 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 <div class="mathq-scratchpad-header">
                     <span class="mathq-scratchpad-title">✏️ 풀이 공간</span>
                     <div class="mathq-scratchpad-tools">
-                        <button type="button" class="mathq-pen-swatch active" data-color="var(--text-main)" style="background:var(--text-main);" onclick="setMathqTool('var(--text-main)', this)" aria-label="검정 펜"></button>
+                        <button type="button" class="mathq-pen-swatch active" data-color="#171b23" style="background:#171b23;" onclick="setMathqTool('#171b23', this)" aria-label="검정 펜"></button>
                         <button type="button" class="mathq-pen-swatch" data-color="#ef4444" style="background:#ef4444;" onclick="setMathqTool('#ef4444', this)" aria-label="빨강 펜"></button>
-                        <button type="button" class="mathq-pen-swatch" data-color="var(--accent)" style="background:var(--accent);" onclick="setMathqTool('var(--accent)', this)" aria-label="파랑 펜"></button>
+                        <button type="button" class="mathq-pen-swatch" data-color="#095bd8" style="background:#095bd8;" onclick="setMathqTool('#095bd8', this)" aria-label="파랑 펜"></button>
                         <button type="button" class="mathq-tool-btn" id="mathqEraserBtn" onclick="setMathqTool('eraser', this)">🧽 지우개</button>
                         <button type="button" class="mathq-tool-btn" onclick="clearMathqScratchpad()">전체 지우기</button>
                     </div>
@@ -1666,6 +1664,11 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         </div>
         <div class="glass-card">
             <div class="sheet-subtitle">학원에 궁금한 점이나 건의사항을 자유롭게 적어주세요. 원장님께 직접 전달됩니다.</div>
+            <label for="inquiryType" style="display:block;margin:14px 0 6px;font-weight:700">문의 유형</label>
+            <select id="inquiryType" class="sheet-input" style="margin-bottom:12px" onchange="document.getElementById('inquiryContent').placeholder=this.value==='quote'?'명언과 출처, 추천 이유를 적어 주세요.':'여기에 내용을 입력해 주세요'">
+                <option value="general">학원에 문의하기</option>
+                <option value="quote">오늘의 명언 추천·문의</option>
+            </select>
             <textarea id="inquiryContent" class="sheet-input" rows="6" placeholder="여기에 내용을 입력해 주세요"></textarea>
             <button class="btn-base btn-primary" onclick="submitAcademyInquiry()">문의하기</button>
         </div>
@@ -2098,7 +2101,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         // 현재 로그인된 학생의 uid로 저장된 항목들은 여기서 직접 지운다.
         if (currentUserUid) {
             localStorage.removeItem(`kst_name_${currentUserUid}`);
-            localStorage.removeItem(`ranking_cooldown_until_${currentUserUid}`);
+
             const today = new Date();
             const todayStr = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
             localStorage.removeItem(`examMsgShown_${currentUserUid}_${todayStr}`);
@@ -2124,18 +2127,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     let currentView = 'home';
 
     function showView(view) {
-        // 순위 뷰 입장 시 5분 이용 제한 / 30분 재입장 제한 체크
-        if (view === 'ranking' && currentView !== 'ranking') {
-            const remaining = getRankingCooldownRemaining();
-            if (remaining > 0) {
-                showToast(`⏳ 순위 페이지는 ${Math.ceil(remaining / 60000)}분 후 다시 입장할 수 있어요.`);
-                return;
-            }
-        }
         if(view !== 'mypage' && document.getElementById('mp-sheet')?.open)document.getElementById('mp-sheet').close();
-        if (currentView === 'ranking' && view !== 'ranking') {
-            leaveRankingIfActive();
-        }
+
 
         // 📄 서브 페이지 가이드라인: 여기 등록된 뷰는 전부 같은 방식(보이기/숨기기 + 살짝 떠오르는
         // 입장 애니메이션)으로 전환된다. 새 뷰를 추가할 땐 이 배열에 'view-' 뒤에 붙는 이름만 넣으면 된다.
@@ -2164,11 +2157,16 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         if (view === 'ranking') enterRankingView();
         if (view === 'home') { mathflatRefresh(false); loadU2MReportFromApp(); }
         if (view === 'mathq') enterMathQuizView();
-        if (view === 'inquiry') document.getElementById('inquiryContent').value = '';
+        if (view === 'inquiry') {
+            document.getElementById('inquiryContent').value = '';
+            const kind = document.getElementById('inquiryType');
+            kind.value = 'general';
+            kind.onchange();
+        }
     }
 
     window.addEventListener('beforeunload', () => {
-        if (currentView === 'ranking') setRankingCooldownNow();
+
     });
 
     /* =====================================================================
@@ -2176,14 +2174,25 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     ===================================================================== */
     // 🔒 출석은 서버(/api/attendance)가 "서버 시각 기준 오늘"만 기록한다 — 학생이 attendance에 직접
     // 쓸 수 없다(규칙으로 차단). 랭킹용 공개 횟수와 출석 업적도 서버가 같이 갱신한다.
-    async function recordMonthlyAttendance() {
+    async function recordMonthlyAttendance(syncOnly = false) {
+        const uid = auth.currentUser?.uid;
+        if (!uid) return;
         try {
             const token = await getIdToken();
             if (!token) return;
-            await fetch(`${BACKEND_URL}/api/attendance`, {
+            const attendanceResponse = await fetch(`${BACKEND_URL}/api/attendance`, {
+                ...(syncOnly ? {body:JSON.stringify({action:'sync-name'})} : {}),
                 method: 'POST',
-                headers: { 'Authorization': `Bearer ${token}` }
+                headers: { 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` }
             });
+            if (syncOnly) return;
+            if (attendanceResponse.ok && auth.currentUser?.uid === uid) {
+                const {total} = await attendanceResponse.json();
+                if (auth.currentUser?.uid === uid && Number.isSafeInteger(total)) {
+                    document.getElementById('mp-att-total').textContent = '누적 출석 ' + total + '일';
+                    if (!document.getElementById('mp-badges').hidden) renderAchievementBadges();
+                }
+            }
         } catch (e) { /* 출석 기록 실패는 화면 사용을 막지 않는다 */ }
     }
 
@@ -2532,7 +2541,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         try {
             const [realName, encContent] = await Promise.all([
                 decryptAES(rawName),
-                encryptAES(contentText)
+                encryptAES(document.getElementById("inquiryType").value === "quote" ? "[오늘의 명언] " + contentText : contentText)
             ]);
 
             const inquiryData = {
@@ -3639,7 +3648,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     }
 
     /* ✏️ 오늘의 문제 풀이 공간(스크래치패드) — Pointer Events로 마우스/터치/펜 입력을 함께 처리 */
-    let mathqPenColor = 'var(--text-main)';
+    let mathqPenColor = '#171b23';
     let mathqIsEraser = false;
     let mathqDrawing = false;
     let mathqLastPoint = null;
@@ -3658,7 +3667,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         ctx.lineJoin = 'round';
 
         mathqIsEraser = false;
-        mathqPenColor = 'var(--text-main)';
+        mathqPenColor = '#171b23';
         document.querySelectorAll('.mathq-pen-swatch').forEach(s => s.classList.toggle('active', s.dataset.color === mathqPenColor));
         const eraserBtn = document.getElementById('mathqEraserBtn');
         if (eraserBtn) eraserBtn.classList.remove('active');
@@ -3670,7 +3679,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         };
         canvas.onpointermove = (e) => {
             if (!mathqDrawing || !mathqLastPoint) return;
-            ctx.strokeStyle = mathqIsEraser ? '#fff' : mathqPenColor;
+            ctx.globalCompositeOperation = mathqIsEraser ? 'destination-out' : 'source-over';
+            ctx.strokeStyle = mathqPenColor;
             ctx.lineWidth = mathqIsEraser ? 20 : 3;
             ctx.beginPath();
             ctx.moveTo(mathqLastPoint.x, mathqLastPoint.y);
@@ -4500,6 +4510,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         { id: 'att_1',   icon: '🥉', name: '첫 출석',      desc: '누적 출석 1일',       category: 'attendance', threshold: 1 },
         { id: 'att_30',  icon: '🥈', name: '개근왕',        desc: '누적 출석 30일',      category: 'attendance', threshold: 30 },
         { id: 'att_100', icon: '🥇', name: '찐근성왕',      desc: '누적 출석 100일',     category: 'attendance', threshold: 100 },
+        { id: 'att_200', icon: '🏆', name: '꾸준함의 달인', desc: '누적 출석 200일', category: 'attendance', threshold: 200 },
         { id: 'quiz_1', icon: '🌱', name: '첫 문제', desc: '오늘의 문제 누적 1일', category: 'quizDays', threshold: 1 },
         { id: 'quiz_3',  icon: '🔥', name: '도전 시작',    desc: '오늘의 문제 누적 3일',  category: 'quizDays', threshold: 3 },
         { id: 'quiz_7',  icon: '🔥', name: '꾸준한 도전자', desc: '오늘의 문제 누적 7일',  category: 'quizDays', threshold: 7 },
@@ -4837,6 +4848,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
         let studentName = document.getElementById('studentName').value.trim();
         if (looksLikeCipherText(studentName)) studentName = '';
+        if (studentName.length > 8) { showToast('이름은 8자까지 입력할 수 있어요.'); return; }
         const schoolName = document.getElementById('schoolName').value.trim();
         const schoolCode = document.getElementById('schoolCode').value.trim();
         const schoolOfficeCode = document.getElementById('schoolOfficeCode').value.trim();
@@ -4856,6 +4868,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         if (selectedTeacher) updatedObject.teacher = selectedTeacher;
         if (!Object.keys(updatedObject).length) return;
         await database.ref(`students/${user.uid}`).update(updatedObject);
+        if (updatedObject.name) recordMonthlyAttendance(true);
         Object.assign(currentStudentData,updatedObject);
         if(studentName){currentStudentName=studentName;setCachedName(user.uid,encName,studentName);updateWelcomeMessage();}
         refreshProfileSummary();
@@ -4923,67 +4936,11 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     }
 
     /* =====================================================================
-       8. 순위 뷰 — 5분 이용 제한 / 30분 재입장 제한
+       8. 순위 뷰
     ===================================================================== */
-    const RANKING_MAX_STAY_MS = 5 * 60 * 1000;
-    const RANKING_COOLDOWN_MS = 30 * 60 * 1000;
-    let rankingEnterTimestamp = null;
-    let rankingKickTimer = null;
-    let rankingCountdownInterval = null;
-
-    function getRankingCooldownKey() {
-        const uid = auth.currentUser ? auth.currentUser.uid : 'guest';
-        return `ranking_cooldown_until_${uid}`;
-    }
-    function getRankingCooldownRemaining() {
-        const until = parseInt(localStorage.getItem(getRankingCooldownKey()) || '0', 10);
-        const remaining = until - Date.now();
-        return remaining > 0 ? remaining : 0;
-    }
-    function setRankingCooldownNow() {
-        localStorage.setItem(getRankingCooldownKey(), String(Date.now() + RANKING_COOLDOWN_MS));
-    }
-
     function enterRankingView() {
-        rankingEnterTimestamp = Date.now();
-        clearTimeout(rankingKickTimer);
-        clearInterval(rankingCountdownInterval);
-
-        const badge = document.getElementById('rankingTimerBadge');
-        const textEl = document.getElementById('rankingTimerText');
-        if (badge) badge.style.display = 'inline-flex';
-
-        const updateCountdown = () => {
-            const elapsed = Date.now() - rankingEnterTimestamp;
-            const remaining = Math.max(0, RANKING_MAX_STAY_MS - elapsed);
-            const m = Math.floor(remaining / 60000);
-            const s = Math.floor((remaining % 60000) / 1000);
-            if (textEl) textEl.innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-        };
-        updateCountdown();
-        rankingCountdownInterval = setInterval(updateCountdown, 1000);
-
-        rankingKickTimer = setTimeout(() => {
-            showToast('⏱️ 순위 페이지는 5분만 이용할 수 있어요. 30분 후 다시 입장해 주세요.');
-            leaveRankingIfActive();
-            showView('home');
-        }, RANKING_MAX_STAY_MS);
-
         loadAttendanceData();
         loadLottoData();
-    }
-
-    function leaveRankingIfActive() {
-        if (rankingEnterTimestamp) {
-            clearTimeout(rankingKickTimer);
-            clearInterval(rankingCountdownInterval);
-            rankingKickTimer = null;
-            rankingCountdownInterval = null;
-            rankingEnterTimestamp = null;
-            setRankingCooldownNow();
-            const badge = document.getElementById('rankingTimerBadge');
-            if (badge) badge.style.display = 'none';
-        }
     }
 
     function switchRankingTab(tab) {
@@ -5046,7 +5003,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             const rankArray = rows.map((r, i) => ({
                 // decrypted[i]가 빈 문자열이면(서버가 복호화를 거부한 경우 포함) 이름 자리가
                 // 그냥 비어 보이지 않도록 "학생"으로 대체한다 — rawName이 있어도 마찬가지.
-                uid: r.uid, name: (r.rawName && decrypted[i]) ? decrypted[i] : "학생",
+                uid: r.uid, name: (r.uid === currentUserUid && currentStudentName) || decrypted[i] || "학생",
                 school: r.school, teacher: r.teacher, count: r.count
             }));
 
@@ -5504,7 +5461,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                         <div class="rank-item-info">
                             <div class="rank-badge ${badgeClass}">${rank}</div>
                             <div>
-                                <div class="rank-item-name">${escapeHTML((ciphers[i] && names[i]) ? names[i] : '학생')} ${isMe ? '(나)' : ''}</div>
+                                <div class="rank-item-name">${escapeHTML((isMe && currentStudentName) || names[i] || '학생')} ${isMe ? '(나)' : ''}</div>
                                 <div class="rank-item-meta">🏫 ${escapeHTML(std.schoolName || '학교 미기재')} | 👨‍🏫 ${escapeHTML(std.teacher ? std.teacher + ' 선생님' : '선생님 미기재')}</div>
                             </div>
                         </div>

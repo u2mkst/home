@@ -15,6 +15,18 @@ module.exports = async (req, res) => {
         const { uid } = await requireAuth(req);
         // 출석은 하루 한 번이면 충분하다. 계정당 분당 20회까지만 받는다.
         if (await rejectIfUserRateLimited(res, uid, "attendance", 20, 60 * 1000)) return;
+        // 클라이언트가 지정한 이름이나 다른 학생의 UID를 공개 경로에 쓰지 않는다.
+        try {
+            const db = admin.database();
+            const name = (await db.ref(`students/${uid}/name`).once('value')).val();
+            if (typeof name === 'string' && name.startsWith('U2FsdGVkX1')) {
+                const publicName = db.ref(`public_students/${uid}/name`);
+                if ((await publicName.once('value')).val() !== name) await publicName.set(name);
+            }
+        } catch {
+            if (req.body?.action === 'sync-name') return res.status(503).json({error:"name_sync_failed"});
+        }
+        if (req.body?.action === 'sync-name') return res.json({ok:true});
         const { yearMonth, date } = kstDateParts();
         const monthRef = admin.database().ref(`attendance/${uid}/${yearMonth}`);
 
