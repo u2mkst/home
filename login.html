@@ -2242,7 +2242,9 @@ html:has(#policyReader[open]){overflow:hidden}
                     id.focus();
                     return;
                 }
-                if (service.dedicated) bridge.loginToMathflat(account, password.value);
+                if (typeof bridge.prepareGuestLogin === 'function') {
+                    bridge.prepareGuestLogin(service.math ? 'mathflat' : 'u2m', account, password.value);
+                } else if (service.dedicated) bridge.loginToMathflat(account, password.value);
                 else if (service.math) bridge.loginToU2M('', '', password.value, account);
                 else bridge.loginToU2M(account, password.value, '', '');
             } catch {
