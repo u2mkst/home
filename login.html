@@ -456,7 +456,7 @@
         .login-view:not(.has-exam-ranking) #logoZone { display:none }
         .login-view .logo-wrapper { width:180px; height:42px; overflow:hidden; display:grid; place-content:center }
         .login-view .logo-img { display:block; width:244px; height:auto }
-        #loginCard h1 { text-align:center; font:700 30px var(--font-title); margin:0 0 34px; letter-spacing:-1px }
+        #loginCard h1 { text-align:center; font:700 26px var(--font-title); margin:0 0 34px; letter-spacing:-1px }
         #loginCard .form-group { margin:0 0 18px }
         #loginCard label { font:600 13px var(--font-body); margin:0 0 8px }
         #loginCard input { border:1px solid #d8e0ed; border-radius:12px; background:#fafbfd; height:50px; padding:0 15px; font:500 16px var(--font-body) }
@@ -570,8 +570,8 @@
         #quickLinkCard:has(.guest-caption) { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
         #quickLinkCard .guest-caption { grid-column:1/-1; font:600 13px var(--font-body); color:#63728b; text-align:left; }
         #quickLinkCard:has(.guest-caption) .quick-link-divider { display:none; }
-        #quickLinkCard:has(.guest-caption) .quick-link-item { width:100%; background:#f1f6ff; border-radius:13px; padding:14px 4px; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:8px; }
-        #quickLinkCard:has(.guest-caption) .quick-link-label { color:var(--primary); font-size:15px; }
+        #quickLinkCard:has(.guest-caption) .quick-link-item { width:100%; background:transparent; box-shadow:none; padding:14px 4px; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:8px; }
+        #quickLinkCard:has(.guest-caption) .quick-link-label { color:#43536b; font-size:14px; }
         #guestPanel h2 { margin-bottom:22px; }
         #guestPanel small { display:block; margin-top:14px; font-size:12px; color:#63728b; text-align:center; }
     </style>
@@ -666,7 +666,7 @@
         <div class="auth-shell">
         <!-- 학생 로그인 폼 카드 -->
         <div id="loginCard" data-sk class="card-body">
-            <h1>K&P 학생 로그인</h1>
+            <h1>K&P 로그인</h1>
             <form onsubmit="handleStudentLogin(event)">
                 <div class="form-group">
                     <label for="loginId">유투엠 아이디</label>
