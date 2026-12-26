@@ -809,6 +809,11 @@
         #view-home.mf-layout-on .home-rail { min-height: 520px; }
         .home-rail .top-time { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
         .home-rail .clock-time { font-size: 3rem; line-height: 1; color: var(--rail-strong); order: 1; white-space: nowrap; width: max-content; max-width: 100%; }
+        #homeBattery:not([hidden]) { display:inline-flex; align-items:center; gap:7px; order:3; font:600 12px/1.5 var(--font-body); color:var(--rail-sub); white-space:nowrap; }
+        #homeBattery.low { color:#d44738; }
+        #homeBattery b { width:22px; height:12px; padding:2px; border:1px solid currentColor; border-radius:3px; position:relative; box-sizing:border-box; }
+        #homeBattery b::after { content:""; position:absolute; right:-3px; top:3px; width:2px; height:4px; background:currentColor; }
+        #homeBattery i { display:block; height:100%; border-radius:1px; background:currentColor; }
         .home-rail .clock-date { font-size: var(--fs-md); margin: 0 0 6px; color: var(--rail-sub); order: 2; white-space: nowrap; }
         .home-rail .top-weather, .home-rail .dday-badge { border-top: 1px solid var(--rail-line); padding-top: 18px; }
         .home-rail .top-weather { display: block; }
@@ -1163,6 +1168,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 <div class="top-time" data-sk>
                     <div class="clock-date" id="dateText">동기화 중...</div>
                     <div class="clock-time" id="timeText">00:00:00</div>
+                    <div id="homeBattery" hidden role="group" aria-label="배터리"><b aria-hidden="true"><i></i></b><span></span></div>
                 </div>
                 <div class="top-weather" data-sk>
                     <div class="top-weather-main">
@@ -5819,6 +5825,29 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
     // 로그인 판정은 이미지·날씨·수식 라이브러리 로딩과 독립적으로 시작한다.
     checkUserAuth();
+    (() => {
+        const badge = document.getElementById('homeBattery');
+        if (!badge || window.AndroidApp || !navigator.getBattery ||
+            !(matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone)) return;
+        async function startBattery() {
+            try {
+                const battery = await navigator.getBattery();
+                function renderBattery() {
+                    if (!Number.isFinite(battery.level)) { badge.hidden = true; return; }
+                    const percent = Math.round(Math.max(0, Math.min(1, battery.level)) * 100);
+                    badge.hidden = false;
+                    badge.classList.toggle('low', !battery.charging && percent <= 20);
+                    badge.querySelector('i').style.width = percent + '%';
+                    badge.querySelector('span').textContent = (battery.charging && percent < 100 ? '충전 중 ' : '') + percent + '%';
+                }
+                battery.addEventListener('levelchange', renderBattery);
+                battery.addEventListener('chargingchange', renderBattery);
+                window.addEventListener('pageshow', renderBattery);
+                renderBattery();
+            } catch { badge.hidden = true; }
+        }
+        startBattery();
+    })();
     </script>
 </body>
 </html>
