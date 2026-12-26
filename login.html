@@ -2207,8 +2207,21 @@ html:has(#policyReader[open]){overflow:hidden}
             id.maxLength = service.math ? 64 : 20;
             password.placeholder = service.name + ' 비밀번호를 입력하세요.';
             id.value = service.math ? '' : 'ufes';
-            id.oninput = service.math ? null : () => {
-                if (!id.value.startsWith('ufes')) id.value = 'ufes' + id.value.replace(/^u(?:f(?:es?)?)?/i, '');
+            id.inputMode = 'numeric';
+            id.pattern = service.math ? '[0-9]+' : 'ufes[0-9]+';
+            id.oninput = () => {
+                const prefix = service.math ? '' : 'ufes';
+                const start = id.selectionStart;
+                const digits = id.value.replace(/\D/g, '');
+                if (id.value !== prefix + digits) {
+                    const caret = prefix.length + id.value.slice(0, start).replace(/\D/g, '').length;
+                    id.value = prefix + digits;
+                    id.setSelectionRange(caret, caret);
+                }
+            };
+            password.inputMode = service.math ? 'text' : 'numeric';
+            password.oninput = service.math ? null : () => {
+                password.value = password.value.replace(/\D/g, '');
             };
             id.onkeydown = service.math ? null : event => {
                 if (event.key === 'Backspace' && id.selectionEnd <= 4) event.preventDefault();
@@ -2224,7 +2237,7 @@ html:has(#policyReader[open]){overflow:hidden}
             submit.disabled = true;
             try {
                 const account = id.value.trim();
-                if (!service.math && account === 'ufes') {
+                if (!id.validity.valid || (!service.math && !/^[0-9]+$/.test(password.value))) {
                     submit.disabled = false;
                     id.focus();
                     return;
