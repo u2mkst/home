@@ -1,6 +1,6 @@
 {
-  "name": "K&P 수학입시학원 학생 홈",
-  "short_name": "K&P 학생",
+  "name": "K&P 수학입시학원",
+  "short_name": "K&P 수학입시학원",
   "description": "K&P 학생 학습정보와 학원 소식, 오늘의 문제를 확인하세요.",
   "id": "index.html",
   "start_url": "index.html",
@@ -11,19 +11,19 @@
   "lang": "ko",
   "icons": [
     {
-      "src": "assets/icon-192.png",
+      "src": "assets/kp-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/icon-512.png",
+      "src": "assets/kp-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/icon-maskable-512.png",
+      "src": "assets/kp-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
