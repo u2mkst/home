@@ -563,6 +563,17 @@
             #signupQuestion { font-size:22px }
             #registerForm .form-row { flex-wrap:wrap }
         }
+        #quickLinkCard .quick-link-label { font-size:clamp(11px,1.1vw,13px); word-break:keep-all; }
+        #guestPanel { color:#172b4c; }
+        #guestPanel .guest-back { display:inline-flex; align-items:center; gap:6px; color:#526680; font-size:14px; font-weight:600; text-decoration:none; margin-bottom:22px; }
+        #guestPanel h2 { margin:0 0 10px; font:700 25px/1.4 var(--font-title); letter-spacing:-1px; }
+        #guestPanel p { margin:0 0 24px; color:#596c85; font-size:14px; line-height:1.65; word-break:keep-all; }
+        #guestPanel .guest-tabs { display:flex; gap:6px; padding:5px; background:#f1f5fb; border-radius:14px; margin-bottom:22px; }
+        #guestPanel .guest-tabs a { display:flex; align-items:center; justify-content:center; gap:6px; padding:13px 0; flex:1; font-weight:700; font-size:15px; color:#63728b; text-decoration:none; border-radius:10px; }
+        #guestPanel a[aria-current="true"] { background:white; color:var(--primary); box-shadow:0 2px 6px #183c7214; }
+        #guestPanel .guest-go { display:block; background:var(--primary); color:white; text-decoration:none; padding:16px; text-align:center; font-weight:700; border-radius:14px; }
+        #guestPanel .guest-go:active { opacity:.85; }
+        #guestPanel small { display:block; margin-top:14px; font-size:12px; color:#63728b; text-align:center; }
     </style>
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
@@ -675,6 +686,18 @@
                 <button type="submit" id="loginSubmitBtn">로그인</button>
             </form>
         </div>
+
+        <section id="guestPanel" class="card-body hidden" aria-labelledby="guestTitle">
+            <a class="guest-back" href="#login">← 회원 로그인</a>
+            <h2 id="guestTitle" tabindex="-1">비회원 로그인</h2>
+            <div class="guest-tabs" aria-label="학습 서비스">
+                <a href="#guest-u2m"><img src="assets/u2m-icon.png" alt="" width="20" height="20">유투엠</a>
+                <a href="#guest-mathflat"><img src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="" width="20" height="20">매쓰플랫</a>
+            </div>
+            <p id="guestGuide"></p>
+            <a class="guest-go" id="guestGo" href=""></a>
+            <small>아이디와 비밀번호는 해당 서비스에서 직접 입력해 주세요.</small>
+        </section>
 
         <!-- 학생 회원가입 폼 카드 — 네이버 회원가입처럼 한 화면에 한 항목씩 입력 -->
         <div id="registerCard" class="card-body hidden">
@@ -876,14 +899,14 @@
         <!-- 유투엠 바로가기는 www가 아니라 학원 전용 주소로 직접 연다: www에서 로그인하면 유투엠이 http://swgwanggyo...로 넘겨서
              업데이트 전 앱(usesCleartextTraffic=false)이 ERR_CLEARTEXT_NOT_PERMITTED로 막는다. 학원 주소에서 직접 로그인하면 https로만 이동한다. -->
         <div class="quick-link-card" id="quickLinkCard" data-sk>
-            <a href="https://swgwanggyo.u2math.co.kr/Login/Index" class="quick-link-item">
+            <a href="https://swgwanggyo.u2math.co.kr/Login/Index" class="quick-link-item" data-guest="u2m">
                 <div class="quick-link-icon"><img src="assets/u2m-icon.png" alt="유투엠"></div>
-                <span class="quick-link-label">유투엠</span>
+                <span class="quick-link-label">유투엠 비회원 로그인</span>
             </a>
             <div class="quick-link-divider"></div>
-            <a href="https://student.mathflat.com/" class="quick-link-item">
+            <a href="https://student.mathflat.com/" class="quick-link-item" data-guest="mathflat">
                 <div class="quick-link-icon"><img src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="매쓰플랫"></div>
-                <span class="quick-link-label">매쓰플랫</span>
+                <span class="quick-link-label">매쓰플랫 비회원 로그인</span>
             </a>
         </div>
 
@@ -1863,6 +1886,44 @@
                 if (submitBtn) submitBtn.disabled = false;
             }
         }
+    </script>
+    <script>
+    (() => {
+        const panel = document.getElementById('guestPanel');
+        const links = document.querySelectorAll('#quickLinkCard [data-guest]');
+        const services = new Map();
+        for (const link of links) {
+            const key = link.dataset.guest;
+            services.set('#guest-' + key, {url:link.href, name:key === 'u2m' ? '유투엠' : '매쓰플랫'});
+            link.href = '#guest-' + key;
+        }
+        function renderGuest() {
+            const service = services.get(location.hash);
+            if (!service && panel.classList.contains('hidden')) return;
+            for (const id of ['loginCard','loginSwitchMode','quickLinkCard']) {
+                document.getElementById(id).classList.toggle('hidden', !!service);
+            }
+            panel.classList.toggle('hidden', !service);
+            if (!service) {
+                document.getElementById('loginId').focus();
+                return;
+            }
+            document.getElementById('loginPassword').value = '';
+            for (const tab of panel.querySelectorAll('.guest-tabs a')) {
+                tab.setAttribute('aria-current', String(tab.hash === location.hash));
+            }
+            const go = document.getElementById('guestGo');
+            go.href = service.url;
+            go.textContent = service.name + ' 로그인으로 계속하기 ↗';
+            document.getElementById('guestGuide').textContent = service.name === '유투엠'
+                ? '학원에 등록한 유투엠 계정으로 로그인한 뒤, 내 메뉴에서 유투엠을 선택해 주세요.'
+                : '매쓰플랫에서 학생을 선택하고 아이디 또는 등록한 휴대폰 번호로 로그인해 주세요.';
+            document.getElementById('guestTitle').focus({preventScroll:true});
+        }
+        window.addEventListener('hashchange', renderGuest);
+        window.addEventListener('pageshow', renderGuest);
+        renderGuest();
+    })();
     </script>
 </body>
 </html>
