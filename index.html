@@ -1881,7 +1881,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     // 점검 중에도 유투엠/매쓰플랫은 쓸 수 있게 바로가기를 보여준다(학생 정보가 로드됐으면 자동 로그인 포함).
     function kstGateGo(kind) {
         if (currentStudentData) { if (kind === 'u2m') goToU2MWithCredentials(); else handleMathflatClick(); return; }
-        window.location.href = kind === 'u2m' ? 'https://swgwanggyo.u2math.co.kr/Login/Index' : 'https://student.mathflat.com/';
+        window.location.href = kind === 'u2m' ? 'https://swgwanggyo.u2math.co.kr/Login/Index?returnUrl=/Mypage/MyMenu' : 'https://student.mathflat.com/';
     }
 
     let currentStudentData = null;
@@ -3139,7 +3139,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     async function goToU2MWithCredentials() {
         await transmitBridgeCredentials();
         showToast("🚀 유투엠 페이지로 이동합니다...");
-        setTimeout(() => { window.location.href = "https://swgwanggyo.u2math.co.kr/Login/Index"; }, 800);
+        window.location.href = "https://swgwanggyo.u2math.co.kr/Login/Index?returnUrl=/Mypage/MyMenu";
     }
 
     async function handleMathflatClick() {
