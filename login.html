@@ -2142,6 +2142,20 @@ html:has(#policyReader[open]){overflow:hidden}
     (() => {
         const panel = document.getElementById('guestPanel');
         const links = document.querySelectorAll('#quickLinkCard [data-guest]');
+        const preview = new URLSearchParams(location.search).get('preview') === 'app';
+        if (preview) {
+            const notice = document.createElement('div');
+            notice.textContent = '앱 미리보기 · 가상 정보만 입력하세요. 로그인 전송은 차단됩니다.';
+            notice.style.cssText = 'position:fixed;top:0;left:0;right:0;text-align:center;background:#edf4ff;color:#004bbf;padding:7px;font-size:12px;z-index:1000';
+            document.body.append(notice);
+            document.querySelectorAll('#loginCard form, #guestForm').forEach(form => {
+                form.addEventListener('submit', event => {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    notice.textContent = '미리보기에서는 로그인 정보를 보내지 않아요.';
+                }, true);
+            });
+        }
         const bridge = window.AndroidApp;
         const common = typeof bridge?.loginToU2M === 'function';
         // reportHeartbeat는 두 자동 입력기가 모두 포함된 버전부터 확인 가능한 브리지다.
@@ -2154,7 +2168,7 @@ html:has(#policyReader[open]){overflow:hidden}
         for (const link of links) {
             const math = link.dataset.guest === 'mathflat';
             const dedicated = math && typeof bridge?.loginToMathflat === 'function';
-            if (!bundled && !(common && typeof bridge?.loginToMathflat === 'function')) continue;
+            if (!preview && !bundled && !(common && typeof bridge?.loginToMathflat === 'function')) continue;
             const hash = '#guest-' + link.dataset.guest;
             const name = math ? '매쓰플랫' : '유투엠';
             services.set(hash, {url:link.href, name, math, dedicated});
@@ -2206,7 +2220,7 @@ html:has(#policyReader[open]){overflow:hidden}
         form.addEventListener('submit', event => {
             event.preventDefault();
             const service = services.get(location.hash);
-            if (!service || submit.disabled || !id.value.trim() || !password.value) return;
+            if (preview || !service || submit.disabled || !id.value.trim() || !password.value) return;
             submit.disabled = true;
             try {
                 const account = id.value.trim();
