@@ -646,6 +646,53 @@
     setTimeout(finishPageSkeleton, 4000);
     window.addEventListener('pageshow', event => { if (event.persisted) finishPageSkeleton(); });
 </script>
+<style>
+.login-view:not(.has-exam-ranking) .daily-study.has-news, #newsSample {
+    position:relative; isolation:isolate; background:linear-gradient(155deg,#f7faff,#e4efff);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:clamp(100px,13vh,125px) 8% 84px; overflow:hidden; container-type:inline-size;
+}
+#newsSample { width:100%; max-width:478px; margin:auto; aspect-ratio:478/688; border-radius:16px; box-sizing:border-box; }
+.daily-study.has-news::before, #newsSample::before {
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:1;
+    background:linear-gradient(#004bbf12 1px,transparent 1px),linear-gradient(90deg,#004bbf12 1px,transparent 1px);
+    background-size:24px 24px; mask-image:radial-gradient(ellipse 95% 46% at 85% 100%,black,transparent);
+}
+.daily-study.has-news .header-zone, #newsSample .header-zone {
+    position:absolute; inset:0 0 auto; height:30%; margin:0; display:flex; justify-content:center;align-items:center;
+    mix-blend-mode:multiply; width:100%; pointer-events:auto;
+}
+.daily-study.has-news .header-zone .logo-wrapper, #newsSample .logo-wrapper {
+    width:180px; max-width:56%; height:42px; overflow:hidden; display:grid; place-content:center;
+}
+.daily-study.has-news .header-zone .logo-img, #newsSample .logo-img { display:block; width:244px; max-width:none; height:auto; }
+.daily-study.has-news .daily-news, #newsSample .daily-news {
+    position:relative; margin:auto 0; display:flex; flex-direction:column; align-items:center; text-align:center;
+    width:100%; max-width:440px; gap:0; z-index:1;
+}
+.daily-study.has-news .daily-news-text, #newsSample .daily-news-text {
+    color:#142f54; font:700 clamp(19px,6.75cqw,28px)/1.52 var(--font-title,sans-serif);
+    letter-spacing:-1px; text-wrap:balance; word-break:keep-all; white-space:pre-line; overflow-wrap:anywhere; width:100%;
+}
+.daily-news-text::before { content:""; display:block; width:32px; height:3px; margin:0 auto 25px; border-radius:4px; background:#0051bf; }
+.daily-study.has-news .daily-news-art, #newsSample .daily-news-art {
+    position:static; order:2; width:40%; max-width:154px; height:auto; margin:30px auto 0; color:#0052c6; pointer-events:none;
+}
+.daily-study.has-news .daily-news-art svg, #newsSample .daily-news-art svg { display:block; width:100%; height:auto; filter:none; }
+.daily-news-dots { order:3; }
+.login-view:not(.has-exam-ranking) .kst-signature,#newsSample .kst-signature { position:absolute;left:0;right:0;bottom:20px;display:flex;align-items:center;justify-content:center;gap:8px;color:#536989;font:600 12px/1.5 var(--font-body,sans-serif);margin:0; }
+#newsSample .kst-signature img {width:21px;height:21px;mix-blend-mode:multiply}
+@media(max-width:760px),(max-height:650px) {
+    .login-view:not(.has-exam-ranking) .daily-study.has-news { padding:20px 6% 46px; }
+    .daily-study.has-news .header-zone {position:static;height:auto;margin:0 auto 16px;align-self:center}
+    .daily-study.has-news .daily-news { flex-direction:row; gap:10px; text-align:left; flex-wrap:wrap; }
+    .daily-study.has-news .daily-news-text { font-size:17px;flex:1; }
+    .daily-study.has-news .daily-news-text::before {display:none}
+    .daily-study.has-news .daily-news-art {width:22%;margin:0}
+    .daily-news-dots {width:100%;margin:0}
+    .login-view:not(.has-exam-ranking) .kst-signature {bottom:10px}
+}
+</style>
 </head>
 <body class="login-view">
 
@@ -711,7 +758,7 @@
         <!-- 🟢 네이버 로그인처럼 로고를 카드 밖 맨 위에 독립적으로 배치 -->
         <div class="header-zone" id="logoZone" data-sk>
             <div class="logo-wrapper">
-                <img src="https://search.pstatic.net/common/?src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20250713_196%2F1752417299448f8dDm_PNG%2FKP%25BC%25F6%25C7%25D0%25C0%25D4%25BD%25C3%25C7%25D0%25BF%25F8_%25B7%25CE%25B0%25A1%25B7%25CE1.png" alt="K&amp;P 수학입시학원 로고" class="logo-img">
+                <img src="assets/academy-horizontal.png" alt="K&amp;P 수학입시학원 로고" class="logo-img">
             </div>
         </div>
 

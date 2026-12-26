@@ -422,7 +422,54 @@
 .app-shell .main-area{min-width:0}
 @media(max-width:900px){.app-shell .sidebar{border-bottom:1px solid #e0e7f1;scrollbar-width:thin}.app-shell .sidebar .nav-icon{display:none}.app-shell .topbar{padding:14px 16px}.app-shell .content-scroll{padding:10px 16px 40px}.app-shell .ops-short button,.app-shell .stat-card{padding:16px;min-height:88px}.app-shell .stat-value{font-size:23px}}
 @media(max-width:580px){.app-shell .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.app-shell .stat-value{font-size:18px}.app-shell .stat-label{font-size:12px}.app-shell .ops-short button{font-size:16px}}
-</style></head>
+</style><style>
+.login-view:not(.has-exam-ranking) .daily-study.has-news, #newsSample {
+    position:relative; isolation:isolate; background:linear-gradient(155deg,#f7faff,#e4efff);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:clamp(100px,13vh,125px) 8% 84px; overflow:hidden; container-type:inline-size;
+}
+#newsSample { width:100%; max-width:478px; margin:auto; aspect-ratio:478/688; border-radius:16px; box-sizing:border-box; }
+.daily-study.has-news::before, #newsSample::before {
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:1;
+    background:linear-gradient(#004bbf12 1px,transparent 1px),linear-gradient(90deg,#004bbf12 1px,transparent 1px);
+    background-size:24px 24px; mask-image:radial-gradient(ellipse 95% 46% at 85% 100%,black,transparent);
+}
+.daily-study.has-news .header-zone, #newsSample .header-zone {
+    position:absolute; inset:0 0 auto; height:30%; margin:0; display:flex; justify-content:center;align-items:center;
+    mix-blend-mode:multiply; width:100%; pointer-events:auto;
+}
+.daily-study.has-news .header-zone .logo-wrapper, #newsSample .logo-wrapper {
+    width:180px; max-width:56%; height:42px; overflow:hidden; display:grid; place-content:center;
+}
+.daily-study.has-news .header-zone .logo-img, #newsSample .logo-img { display:block; width:244px; max-width:none; height:auto; }
+.daily-study.has-news .daily-news, #newsSample .daily-news {
+    position:relative; margin:auto 0; display:flex; flex-direction:column; align-items:center; text-align:center;
+    width:100%; max-width:440px; gap:0; z-index:1;
+}
+.daily-study.has-news .daily-news-text, #newsSample .daily-news-text {
+    color:#142f54; font:700 clamp(19px,6.75cqw,28px)/1.52 var(--font-title,sans-serif);
+    letter-spacing:-1px; text-wrap:balance; word-break:keep-all; white-space:pre-line; overflow-wrap:anywhere; width:100%;
+}
+.daily-news-text::before { content:""; display:block; width:32px; height:3px; margin:0 auto 25px; border-radius:4px; background:#0051bf; }
+.daily-study.has-news .daily-news-art, #newsSample .daily-news-art {
+    position:static; order:2; width:40%; max-width:154px; height:auto; margin:30px auto 0; color:#0052c6; pointer-events:none;
+}
+.daily-study.has-news .daily-news-art svg, #newsSample .daily-news-art svg { display:block; width:100%; height:auto; filter:none; }
+.daily-news-dots { order:3; }
+.login-view:not(.has-exam-ranking) .kst-signature,#newsSample .kst-signature { position:absolute;left:0;right:0;bottom:20px;display:flex;align-items:center;justify-content:center;gap:8px;color:#536989;font:600 12px/1.5 var(--font-body,sans-serif);margin:0; }
+#newsSample .kst-signature img {width:21px;height:21px;mix-blend-mode:multiply}
+@media(max-width:760px),(max-height:650px) {
+    .login-view:not(.has-exam-ranking) .daily-study.has-news { padding:20px 6% 46px; }
+    .daily-study.has-news .header-zone {position:static;height:auto;margin:0 auto 16px;align-self:center}
+    .daily-study.has-news .daily-news { flex-direction:row; gap:10px; text-align:left; flex-wrap:wrap; }
+    .daily-study.has-news .daily-news-text { font-size:17px;flex:1; }
+    .daily-study.has-news .daily-news-text::before {display:none}
+    .daily-study.has-news .daily-news-art {width:22%;margin:0}
+    .daily-news-dots {width:100%;margin:0}
+    .login-view:not(.has-exam-ranking) .kst-signature {bottom:10px}
+}
+</style>
+</head>
 <body>
 
     <div id="kstLoadingOverlay" data-sk-overlay class="kst-loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
@@ -612,11 +659,13 @@
                             </div>
                             <details id="academyPreview" style="margin:14px 0">
                                 <summary style="cursor:pointer;color:#004bbf;font-weight:700;padding:12px 0">로그인 화면 미리보기</summary>
-                                <div style="position:relative;isolation:isolate;overflow:hidden;max-width:460px;margin:auto;background:linear-gradient(155deg,#f7faff,#e4efff);border-radius:18px;padding:28px 9% 135px;min-height:360px;display:flex;align-items:center">
-                                    <div style="position:absolute;inset:0;background:linear-gradient(#004bbf12 1px,transparent 1px),linear-gradient(90deg,#004bbf12 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse 95% 46% at 85% 100%,black,transparent);z-index:-1"></div>
-                                    <div id="previewNewsCopy" style="font:700 23px/1.56 var(--font-title,sans-serif);letter-spacing:-.8px;color:#123563;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere"></div>
-                                    <div id="previewNewsDrawing" aria-hidden="true" style="position:absolute;right:5%;bottom:3%;width:36%;max-width:150px;color:#004bbf"></div>
-                                    <small style="position:absolute;bottom:20px;left:22px;color:#536989">© 2026 KST</small>
+                                <div id="newsSample"><div class="header-zone" >
+            <div class="logo-wrapper">
+                <img src="assets/academy-horizontal.png" alt="K&amp;P 수학입시학원 로고" class="logo-img">
+            </div>
+        </div>
+                                    <div class="daily-news"><div class="daily-news-text" id="previewNewsCopy"></div><div class="daily-news-art" id="previewNewsDrawing" aria-hidden="true"></div></div>
+                                    <div class="kst-signature"><img src="assets/logo-icon.png" alt="">© 2026 KST</div>
                                 </div>
                                 <div id="previewNewsPeriod" style="text-align:center;margin:10px 0;color:#52698b;font-size:13px"></div>
                             </details>
