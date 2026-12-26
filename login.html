@@ -567,11 +567,8 @@
         #guestPanel { color:#172b4c; }
         #guestPanel .guest-back { display:inline-flex; align-items:center; gap:6px; color:#526680; font-size:14px; font-weight:600; text-decoration:none; margin-bottom:22px; }
         #guestPanel h2 { margin:0 0 10px; font:700 25px/1.4 var(--font-title); letter-spacing:-1px; }
-        #quickLinkCard:has(.guest-caption) { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-        #quickLinkCard .guest-caption { grid-column:1/-1; font:600 13px var(--font-body); color:#63728b; text-align:left; }
-        #quickLinkCard:has(.guest-caption) .quick-link-divider { display:none; }
-        #quickLinkCard:has(.guest-caption) .quick-link-item { width:100%; background:transparent; box-shadow:none; padding:14px 4px; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:8px; }
-        #quickLinkCard:has(.guest-caption) .quick-link-label { color:#43536b; font-size:14px; }
+        .guest-caption + #quickLinkCard { margin-top:0; padding-top:4px; border-top:0; }
+        .guest-caption:not(.hidden) { display:block; margin:22px 0 0; padding-top:15px; border-top:1px solid #e6ebf3; font:600 13px var(--font-body); color:#63728b; text-align:left; }
         #guestPanel h2 { margin-bottom:22px; }
         #guestPanel small { display:block; margin-top:14px; font-size:12px; color:#63728b; text-align:center; }
     </style>
@@ -1919,7 +1916,7 @@
             const caption = document.createElement('div');
             caption.className = 'guest-caption';
             caption.textContent = 'K&P 가입 없이 학습하기';
-            document.getElementById('quickLinkCard').prepend(caption);
+            document.getElementById('quickLinkCard').before(caption);
         }
         function renderGuest() {
             form.reset();
@@ -1929,6 +1926,7 @@
             for (const key of ['loginCard','loginSwitchMode','quickLinkCard']) {
                 document.getElementById(key).classList.toggle('hidden', !!service);
             }
+            document.querySelector('.guest-caption')?.classList.toggle('hidden', !!service);
             panel.classList.toggle('hidden', !service);
             if (!service) return;
             document.getElementById('loginPassword').value = '';
