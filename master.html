@@ -439,9 +439,9 @@
     mix-blend-mode:multiply; width:100%; pointer-events:auto;
 }
 .daily-study.has-news .header-zone .logo-wrapper, #newsSample .logo-wrapper {
-    width:180px; max-width:56%; height:42px; overflow:hidden; display:grid; place-content:center;
+    width:162px; max-width:56%; height:42px; overflow:hidden; display:grid; place-content:center;
 }
-.daily-study.has-news .header-zone .logo-img, #newsSample .logo-img { display:block; width:244px; max-width:none; height:auto; }
+.daily-study.has-news .header-zone .logo-img, #newsSample .logo-img { display:block; width:220px; max-width:none; height:auto; }
 .daily-study.has-news .daily-news, #newsSample .daily-news {
     position:relative; margin:auto 0; display:flex; flex-direction:column; align-items:center; text-align:center;
     width:100%; max-width:440px; gap:0; z-index:1;
@@ -469,7 +469,16 @@
     .login-view:not(.has-exam-ranking) .kst-signature {bottom:10px}
 }
 </style>
-</head>
+<style>
+@media(min-width:761px) and (min-height:651px){
+    .daily-study.has-news .header-zone, #newsSample .header-zone { top:14px; }
+}
+@media(min-width:761px){
+    .login-view:not(.has-exam-ranking) .login-frame > .kst-signature {
+        grid-column:1/2; left:0; right:0; width:auto; justify-content:center; bottom:20px;
+    }
+}
+</style></head>
 <body>
 
     <div id="kstLoadingOverlay" data-sk-overlay class="kst-loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
