@@ -1247,7 +1247,10 @@
                 idx = ((i % list.length) + list.length) % list.length;
                 const n = list[idx];
                 panel.classList.toggle('wedding-news', n.illustration === 'wedding');
-                textEl.textContent = n.text;
+                // 짧은 결혼 축하 문구는 이름과 학원명이 서로 다른 줄에서 시작하도록 한다.
+                const greeting = n.illustration === 'wedding' && !n.text.includes('\n')
+                    ? n.text.match(/^(.{1,22}결혼을)\s+(K&P 수학입시학원이)\s+(.{1,24})$/u) : null;
+                textEl.textContent = greeting ? greeting.slice(1).join('\n') : n.text;
                 const themes = {
                     announcement: ['공지사항', '#004bbf', '#e4efff'],
                     achievement: ['수상 소식', '#955800', '#fff1ce'],
