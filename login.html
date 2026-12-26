@@ -567,12 +567,6 @@
         #guestPanel { color:#172b4c; }
         #guestPanel .guest-back { display:inline-flex; align-items:center; gap:6px; color:#526680; font-size:14px; font-weight:600; text-decoration:none; margin-bottom:22px; }
         #guestPanel h2 { margin:0 0 10px; font:700 25px/1.4 var(--font-title); letter-spacing:-1px; }
-        #guestPanel p { margin:0 0 24px; color:#596c85; font-size:14px; line-height:1.65; word-break:keep-all; }
-        #guestPanel .guest-tabs { display:flex; gap:6px; padding:5px; background:#f1f5fb; border-radius:14px; margin-bottom:22px; }
-        #guestPanel .guest-tabs a { display:flex; align-items:center; justify-content:center; gap:6px; padding:13px 0; flex:1; font-weight:700; font-size:15px; color:#63728b; text-decoration:none; border-radius:10px; }
-        #guestPanel a[aria-current="true"] { background:white; color:var(--primary); box-shadow:0 2px 6px #183c7214; }
-        #guestPanel .guest-go { display:block; background:var(--primary); color:white; text-decoration:none; padding:16px; text-align:center; font-weight:700; border-radius:14px; }
-        #guestPanel .guest-go:active { opacity:.85; }
         #guestPanel small { display:block; margin-top:14px; font-size:12px; color:#63728b; text-align:center; }
     </style>
     <link rel="stylesheet" href="css/tokens.css">
@@ -690,13 +684,18 @@
         <section id="guestPanel" class="card-body hidden" aria-labelledby="guestTitle">
             <a class="guest-back" href="#login">← 회원 로그인</a>
             <h2 id="guestTitle" tabindex="-1">비회원 로그인</h2>
-            <div class="guest-tabs" aria-label="학습 서비스">
-                <a href="#guest-u2m"><img src="assets/u2m-icon.png" alt="" width="20" height="20">유투엠</a>
-                <a href="#guest-mathflat"><img src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="" width="20" height="20">매쓰플랫</a>
-            </div>
-            <p id="guestGuide"></p>
-            <a class="guest-go" id="guestGo" href=""></a>
-            <small>아이디와 비밀번호는 해당 서비스에서 직접 입력해 주세요.</small>
+            <form id="guestForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="guestId" id="guestIdLabel">아이디</label>
+                    <input type="text" id="guestId" required autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="form-group">
+                    <label for="guestPassword" id="guestPasswordLabel">비밀번호</label>
+                    <input type="password" id="guestPassword" required autocomplete="off">
+                </div>
+                <button type="submit" id="guestSubmit">로그인</button>
+            </form>
+            <small>공용 태블릿에서는 학습을 마친 뒤 해당 서비스에서 로그아웃해 주세요.</small>
         </section>
 
         <!-- 학생 회원가입 폼 카드 — 네이버 회원가입처럼 한 화면에 한 항목씩 입력 -->
@@ -901,12 +900,12 @@
         <div class="quick-link-card" id="quickLinkCard" data-sk>
             <a href="https://swgwanggyo.u2math.co.kr/Login/Index" class="quick-link-item" data-guest="u2m">
                 <div class="quick-link-icon"><img src="assets/u2m-icon.png" alt="유투엠"></div>
-                <span class="quick-link-label">유투엠 비회원 로그인</span>
+                <span class="quick-link-label">유투엠</span>
             </a>
             <div class="quick-link-divider"></div>
             <a href="https://student.mathflat.com/" class="quick-link-item" data-guest="mathflat">
                 <div class="quick-link-icon"><img src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="매쓰플랫"></div>
-                <span class="quick-link-label">매쓰플랫 비회원 로그인</span>
+                <span class="quick-link-label">매쓰플랫</span>
             </a>
         </div>
 
@@ -1891,37 +1890,65 @@
     (() => {
         const panel = document.getElementById('guestPanel');
         const links = document.querySelectorAll('#quickLinkCard [data-guest]');
+        const bridge = window.AndroidApp;
+        const common = typeof bridge?.loginToU2M === 'function';
+        // reportHeartbeat는 두 자동 입력기가 모두 포함된 버전부터 확인 가능한 브리지다.
+        const bundled = common && typeof bridge?.reportHeartbeat === 'function';
         const services = new Map();
+        const form = document.getElementById('guestForm');
+        const id = document.getElementById('guestId');
+        const password = document.getElementById('guestPassword');
+        const submit = document.getElementById('guestSubmit');
         for (const link of links) {
-            const key = link.dataset.guest;
-            services.set('#guest-' + key, {url:link.href, name:key === 'u2m' ? '유투엠' : '매쓰플랫'});
-            link.href = '#guest-' + key;
+            const math = link.dataset.guest === 'mathflat';
+            const dedicated = math && typeof bridge?.loginToMathflat === 'function';
+            if (math ? !dedicated && !bundled : !common) continue;
+            const hash = '#guest-' + link.dataset.guest;
+            const name = math ? '매쓰플랫' : '유투엠';
+            services.set(hash, {url:link.href, name, math, dedicated});
+            link.href = hash;
+            link.querySelector('.quick-link-label').textContent = name + ' 비회원 로그인';
         }
         function renderGuest() {
+            form.reset();
+            submit.disabled = false;
             const service = services.get(location.hash);
             if (!service && panel.classList.contains('hidden')) return;
-            for (const id of ['loginCard','loginSwitchMode','quickLinkCard']) {
-                document.getElementById(id).classList.toggle('hidden', !!service);
+            for (const key of ['loginCard','loginSwitchMode','quickLinkCard']) {
+                document.getElementById(key).classList.toggle('hidden', !!service);
             }
             panel.classList.toggle('hidden', !service);
-            if (!service) {
-                document.getElementById('loginId').focus();
-                return;
-            }
+            if (!service) return;
             document.getElementById('loginPassword').value = '';
-            for (const tab of panel.querySelectorAll('.guest-tabs a')) {
-                tab.setAttribute('aria-current', String(tab.hash === location.hash));
-            }
-            const go = document.getElementById('guestGo');
-            go.href = service.url;
-            go.textContent = service.name + ' 로그인으로 계속하기 ↗';
-            document.getElementById('guestGuide').textContent = service.name === '유투엠'
-                ? '학원에 등록한 유투엠 계정으로 로그인한 뒤, 내 메뉴에서 유투엠을 선택해 주세요.'
-                : '매쓰플랫에서 학생을 선택하고 아이디 또는 등록한 휴대폰 번호로 로그인해 주세요.';
-            document.getElementById('guestTitle').focus({preventScroll:true});
+            document.getElementById('guestTitle').textContent = service.name + ' 비회원 로그인';
+            document.getElementById('guestIdLabel').textContent = service.math ? '매쓰플랫 아이디 또는 휴대폰 번호' : '유투엠 아이디';
+            document.getElementById('guestPasswordLabel').textContent = service.name + ' 비밀번호';
+            id.placeholder = service.math ? '아이디 또는 휴대폰 번호' : '아이디 전체 입력';
+            id.maxLength = service.math ? 64 : 20;
+            password.maxLength = service.math ? 128 : 20;
+            submit.textContent = service.name + ' 로그인';
         }
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            const service = services.get(location.hash);
+            if (!service || submit.disabled || !id.value.trim() || !password.value) return;
+            submit.disabled = true;
+            try {
+                const account = id.value.trim();
+                if (service.dedicated) bridge.loginToMathflat(account, password.value);
+                else if (service.math) bridge.loginToU2M('', '', password.value, account);
+                else bridge.loginToU2M(account, password.value, '', '');
+            } catch {
+                location.assign(service.url);
+                return;
+            } finally {
+                form.reset();
+            }
+            location.assign(service.url);
+        });
         window.addEventListener('hashchange', renderGuest);
         window.addEventListener('pageshow', renderGuest);
+        window.addEventListener('pagehide', () => form.reset());
         renderGuest();
     })();
     </script>
