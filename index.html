@@ -1104,16 +1104,62 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             #view-home .home-learning .mf-sub { margin:14px 0 4px; }
             #view-home .home-learning .mf-chart { flex:none; }
         }
+        /* 두 학습 서비스의 제목, 갱신 시각, 지표, 기간에 같은 서식을 쓴다. */
+        #view-home .home-learning :is(.mf-head,.u2m-report-head) {
+            display:flex; align-items:center; justify-content:space-between; gap:8px;
+            flex-wrap:wrap; margin:0 0 12px; min-height:32px;
+        }
+        #view-home .home-learning :is(.mf-head h2,.u2m-report-head > strong) {
+            display:flex; align-items:center; gap:8px; margin:0;
+            font:700 18px/1.35 var(--font-body); letter-spacing:-.035em; color:var(--text-main);
+        }
+        .home-learning :is(.mf-logo-wrap,.mf-logo,.u2m-report-head .menu-icon) {
+            width:22px; height:22px; display:grid; place-items:center; object-fit:contain;
+        }
+        .home-learning :is(.mf-upd,.report-updated,.report-pager,.mf-foot,.u2m-report-period) {
+            font:500 12px/1.45 var(--font-body); color:var(--text-muted);
+            font-variant-numeric:tabular-nums;
+        }
+        .home-learning .mf-upd { margin-left:auto; gap:4px; }
+        .home-learning .report-updated:not(:empty) { margin-left:auto; }
+        .home-learning .report-pager + .report-updated { margin-left:2px; }
+        .home-learning .mf-refresh {
+            display:grid; place-items:center; width:32px; height:32px; padding:0;
+            color:var(--text-muted); border-radius:50%; font:600 18px/1 var(--font-body);
+        }
+        .home-learning .mf-refresh:enabled:hover { background:var(--lg-surface-soft); color:var(--text-main); }
+        #view-home .home-learning :is(.mf-sub,.u2m-report-title) {
+            font:700 15px/1.45 var(--font-body); color:var(--text-main); letter-spacing:-.025em;
+        }
+        #view-home .home-learning :is(.mf-stat .l,.u2m-report-value span) {
+            font:600 13px/1.4 var(--font-body); color:var(--text-muted);
+        }
+        #view-home .home-learning :is(.mf-stat .v,.u2m-report-value strong) {
+            font-family:var(--font-body); font-variant-numeric:tabular-nums;
+            font-weight:700; color:var(--text-main); letter-spacing:-.025em;
+        }
+        .home-learning .u2m-report-value strong { font-size:16px; }
+        .home-learning .u2m-report-period { margin-top:6px; }
+        .home-learning .u2m-report-body:has(.u2m-report-item) { justify-content:safe center; }
+        @container (max-width:439px) {
+            #view-home .home-learning :is(.mf-head h2,.u2m-report-head > strong) { font-size:16px; }
+            .home-learning .report-pager ~ .report-updated { display:none; }
+        }
         @container (min-width:560px) {
-            #view-home .home-learning .mf-card:has(.mf-stats) { display:grid; grid-template-columns:44% minmax(0,1fr); grid-template-rows:auto 1fr auto; column-gap:22px; align-items:center; }
-            #view-home .home-learning .mf-card:has(.mf-stats) .mf-head { grid-area:1/1; flex-wrap:wrap; gap:6px; }
+            #view-home .home-learning .mf-card:has(.mf-stats) { display:grid; grid-template-columns:44% minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; column-gap:22px; align-items:center; }
+            #view-home .home-learning .mf-card:has(.mf-stats) .mf-head { grid-area:1/1/2/-1; }
             #mfBody:has(.mf-stats), #mfBody > .mf-summary { display:contents !important; }
             .home-learning .mf-sub { margin-top:0; }
             .home-learning .mf-chart { align-self:center; }
-            .mf-summary .mf-stats { grid-area:2/1/4/2; }
-            .mf-summary .mf-sub { grid-area:1/2; }
-            .mf-summary .mf-chart { grid-area:2/2; }
-            .mf-summary .mf-foot { grid-area:3/2; }
+            .mf-summary .mf-stats { grid-area:2/1/5/2; }
+            #view-home .home-learning .mf-sub { margin:0; font-size:14px; }
+            #view-home .home-learning .mf-chart svg { max-height:clamp(78px,14cqw,124px); }
+            .home-learning .mf-foot { margin-top:4px; }
+            .home-learning .mf-legend { gap:8px; font-size:11px; }
+            .home-learning .u2m-report-values { box-sizing:border-box; }
+            .mf-summary .mf-sub { grid-area:2/2; }
+            .mf-summary .mf-chart { grid-area:3/2; }
+            .mf-summary .mf-foot { grid-area:4/2; }
             .home-learning .u2m-report-item { display:grid; grid-template-columns:44% 1fr; column-gap:22px; align-content:center; }
             .home-learning .u2m-report-values { grid-area:1/2/3/3; margin:0; border-left:1px solid var(--lg-border); padding-left:22px; }
             .home-learning .u2m-report-title { align-self:end; }
@@ -1214,6 +1260,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 <section class="u2m-report-card" id="u2mReportCard" aria-live="polite">
                     <div class="u2m-report-head">
                         <strong><img class="menu-icon" src="assets/u2m-icon.png" alt="" width="22" height="22">유투엠 학습정보</strong>
+                        <span class="report-updated" id="reportUpdated"></span>
                         <button type="button" class="mf-refresh u2m-report-refresh" onclick="refreshStudentReport()" title="보고서 새로고침" aria-label="유투엠 보고서 새로고침">↻</button>
                     </div>
                     <button type="button" id="u2mRetry" hidden>다시 시도하기</button>
@@ -2646,6 +2693,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     function mfShowUpdated() {
         const el = document.getElementById('mfUpdated');
         if (el) el.textContent = mfData ? mfUpdatedText(mfData.at) : '';
+        const stamp = document.getElementById('reportUpdated');
+        if (stamp?.dataset.at) stamp.textContent = mfUpdatedText(Number(stamp.dataset.at));
     }
 
     function mfRenderData() {
@@ -2863,7 +2912,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const pager = document.createElement('div');
         pager.className = 'report-pager';
         pager.innerHTML = '<button type="button" aria-label="이전 보고서">‹</button><span></span><button type="button" aria-label="다음 보고서">›</button><button type="button" aria-label="자동 넘김 정지">Ⅱ</button>';
-        card.querySelector('.u2m-report-head').insertBefore(pager, card.querySelector('.u2m-report-refresh'));
+        card.querySelector('.u2m-report-head').insertBefore(pager, document.getElementById('reportUpdated'));
         const [prev, next, pause] = pager.querySelectorAll('button');
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
         let paused = reduced.matches;
@@ -2917,6 +2966,10 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         if (!card || !body) return;
         clearInterval(reportTimer);
         card.querySelector('.report-pager')?.remove();
+        const stamp = document.getElementById('reportUpdated');
+        stamp.textContent = '';
+        stamp.removeAttribute('title');
+        delete stamp.dataset.at;
         body.ontouchstart = body.ontouchend = body.ontouchcancel = null;
         const native = window.kstU2MReport;
         const useNative = native && native.owner === localStorage.getItem('u2m_id');
@@ -3007,11 +3060,12 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         });
         setupReportSlides(card, body);
         if (payload.fetchedAt) {
-            const stamp = document.createElement('div');
-            stamp.style.cssText = 'font-size:.68rem;text-align:right;margin-top:2px;';
             const date = new Date(payload.fetchedAt);
-            stamp.textContent = Number.isNaN(date.getTime()) ? '' : '보고서 확인: ' + date.toLocaleString('ko-KR', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-            body.appendChild(stamp);
+            if (Number.isFinite(date.getTime())) {
+                stamp.dataset.at = String(date.getTime());
+                stamp.title = '보고서 확인: ' + date.toLocaleString('ko-KR');
+                stamp.textContent = mfUpdatedText(date.getTime());
+            }
         }
     }
 
