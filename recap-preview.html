@@ -7,7 +7,7 @@ a{color:inherit;font-weight:700}.metric{width:min(90%,500px);text-align:left;mar
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script>const apiBase='https://kst-backend-r12i4tznd-yhwings21-4601s-projects.vercel.app';
+<script>const apiBase='https://kst-backend-btk7q49s9-yhwings21-4601s-projects.vercel.app';
 const section=document.querySelector('section'),footer=document.querySelector('footer'),clock=document.querySelector('#clock');
 const token=location.origin===new URL('https://u2mkst.github.io/home/').origin?'':location.hash.slice(1);
 let idToken,record,page=0,deadline=0,timer,frame,startX,sharing=false;
@@ -45,10 +45,12 @@ let currentStudent,openedAt,courseIndex=0;
 const proofs={},pending={};
 let preparing=false;
 const sources=['mf','u2m'];
+const reportErrors={campus_unreachable:'유투엠 로그인 페이지에 연결하지 못했어요.',report_unavailable:'유투엠 월별 보고서를 열지 못했어요.',browser_start:'보고서 조회 서버가 준비되지 않았어요.',timeout:'유투엠 응답이 늦어지고 있어요.',limited:'유투엠 조회 간격이 지나면 다시 시도해 주세요.',login:'유투엠 연동 계정을 확인해 주세요.'};
 function statusFor(type){
  const data=record?.[type];
  if(!record||pending[type]||!data||data.state==='loading')return ['wait','조회 중'];
  if(data.cached)return ['warn','최근 기록 사용'];
+ if(type==='u2m'&&data.reason==='campus_unreachable')return ['warn','사이트 연결 지연'];
  if(data.partial)return ['warn','일부 기간 조회'];
  if(data.state==='ok')return ['done','조회 완료'];
  if(data.state==='empty')return ['done','기록 없음'];
@@ -89,7 +91,9 @@ async function gather(types,manual=false){
  redrawLoad();
  const options=section.querySelector('.recapLoad .options');
  const retry=missing.filter(type=>!['missing','login'].includes(record[type].state));
- section.querySelector('.recapLoad .hint').textContent='일부 기록이 빠졌어요. 다시 조회하거나 확인된 기록만 볼 수 있어요.';
+ const issue=missing.includes('u2m')?record.u2m:null;
+ const note=issue&&(reportErrors[issue.reason]||reportErrors[issue.state]);
+ section.querySelector('.recapLoad .hint').textContent=(note?note+' ':'일부 기록이 빠졌어요. ')+'다시 조회하거나 확인된 기록만 볼 수 있어요.';
  options.hidden=false;
  const again=options.querySelector('#retryRead');
  again.hidden=!retry.length;
@@ -289,7 +293,7 @@ async function refresh(type,manual=false){
     courseIndex=0;
     if(data.result.state==='ok'&&!data.result.partial)try{sessionStorage.setItem('annualReportCache',JSON.stringify({uid:student.uid,date:record.today,until:Date.now()+480000,result:data.result,proof:data.proof}))}catch{}
    }
-  }else record[type]={...old,refreshing:false,reason:data.result.state};
+  }else record[type]={...old,refreshing:false,reason:data.result.reason||data.result.state};
  }catch(e){if(record)record[type]=old?{...old,refreshing:false,reason:'failed'}:{state:'failed',reason:e.message}}
  finally{
   pending[type]=false;
@@ -308,11 +312,11 @@ function report(type){
  const data=record[type]||{state:'empty'};
  const info={loading:'기록을 가져오고 있어요',missing:'매쓰플랫 계정을 등록해 주세요',limited:'잠시 후 다시 시도해 주세요',login:'연동 계정을 확인해 주세요',empty:'올해 조회된 기록이 없어요',failed:'기록을 불러오지 못했어요'};
   const retry=!token&&!['loading','missing','login'].includes(data.state)?reloadCard(type):'';
- const why={limited:'잠시 후 다시 시도해 주세요',format:'학습 기록 형식이 달라졌어요',range:'요청한 기간의 기록이 오지 않았어요',timeout:'응답 시간이 길어지고 있어요',network:'학습 서비스에 연결하지 못했어요','401':'학생 홈에 다시 로그인해 주세요','403':'연동 권한을 확인해 주세요','503':'결산 서버가 응답하지 않아요','502':'학습 서비스 응답이 늦어지고 있어요'};
+ const why={...reportErrors,limited:'잠시 후 다시 시도해 주세요',format:'학습 기록 형식이 달라졌어요',range:'요청한 기간의 기록이 오지 않았어요',timeout:'응답 시간이 길어지고 있어요',network:'학습 서비스에 연결하지 못했어요','401':'학생 홈에 다시 로그인해 주세요','403':'연동 권한을 확인해 주세요','503':'결산 서버가 응답하지 않아요','502':'학습 서비스 응답이 늦어지고 있어요'};
  if(type==='u2m'&&data.state==='loading')return '<b>유투엠</b><h1>월별 보고서를 모으고 있어요</h1><p>다른 장을 보는 동안에도 조회가 계속돼요.</p>';
  if(type==='u2m'&&data.state==='empty'&&data.monthsChecked)return '<b>유투엠</b><h1>올해 보고서가 없어요</h1><p>'+data.monthsChecked.length+'개월 조회 완료</p>'+retry;
  if(data.state!=='ok')return '<b>'+label+'</b><h1>'+(why[data.reason]||info[data.state]||info.failed)+'</h1>'+(data.retry?'<p>'+data.retry+'초 후 다시 조회할 수 있어요.</p>':'')+retry;
- const notice=(data.cached?'<p>학생 홈에 마지막으로 표시된 기록'+(data.refreshing?' · 최신 기록 조회 중':'')+'</p>':data.refreshing?'<p>새 기록을 확인하고 있어요</p>':'')+(!token&&!data.refreshing&&(data.reason||data.cached||data.partial)?retry:'');
+ const notice=(data.reason&&type==='u2m'&&reportErrors[data.reason]?'<p>'+reportErrors[data.reason]+'</p>':'')+(data.cached?'<p>학생 홈에 마지막으로 표시된 기록'+(data.refreshing?' · 최신 기록 조회 중':'')+'</p>':data.refreshing?'<p>새 기록을 확인하고 있어요</p>':'')+(!token&&!data.refreshing&&(data.reason||data.cached||data.partial)?retry:'');
  if(type==='mf'){
   const sum=i=>data.months.some(r=>r[i]===null)?null:data.months.reduce((a,r)=>a+r[i],0);
   const total=sum(0),right=sum(1),wrong=sum(2);
