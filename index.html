@@ -1145,6 +1145,32 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             #view-home .home-learning :is(.mf-head h2,.u2m-report-head > strong) { font-size:16px; }
             .home-learning .report-pager ~ .report-updated { display:none; }
         }
+        /* Keep feedback within the existing header, including while retrying. */
+        .home-learning .study-status { display:flex; align-items:center; gap:4px; margin-left:auto; }
+        .home-learning .study-status [hidden] { display:none; }
+        .home-learning .study-status .study-stamp {
+            font:500 12px/1.3 var(--font-body); color:var(--text-muted);
+            text-align:right; white-space:pre-line; font-variant-numeric:tabular-nums;
+        }
+        .home-learning .study-status[data-state="failed"] .study-stamp::first-line { color:var(--text-main); font-weight:700; }
+        #view-home .home-learning .study-status .study-retry {
+            margin:0; padding:0 10px; min-height:32px; border:0; border-radius:10px;
+            background:var(--accent); color:white; font:600 12px/1 var(--font-body); cursor:pointer;
+        }
+        #view-home .home-learning :is(.mf-head,.u2m-report-head) { flex-wrap:nowrap; }
+        .home-learning .report-pager + .study-status { margin-left:0; }
+        .home-learning .report-pager { flex-shrink:0; }
+        @container (max-width:519px) {
+            #view-home .home-learning :is(.mf-head,.u2m-report-head) {
+                display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:26px 32px; gap:3px;
+            }
+            .home-learning :is(.mf-head h2,.u2m-report-head > strong) { grid-column:1/-1; }
+            .home-learning .study-status { grid-column:2; grid-row:2; }
+            .home-learning .report-pager { grid-column:1; grid-row:2; margin:0; gap:2px; }
+            #view-home .home-learning .mf-sub { margin:6px 0 2px; }
+            #view-home .home-learning .mf-chart svg { max-height:108px; }
+            .home-learning .mf-foot { margin-top:3px; }
+        }
         @container (min-width:560px) {
             #view-home .home-learning .mf-card:has(.mf-stats) { display:grid; grid-template-columns:44% minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; column-gap:22px; align-items:center; }
             #view-home .home-learning .mf-card:has(.mf-stats) .mf-head { grid-area:1/1/2/-1; }
@@ -1253,17 +1279,18 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             <div class="mf-card" id="mfCard">
                 <div class="mf-head" data-sk>
                     <h2><span class="mf-logo-wrap"><img class="mf-logo" src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="매쓰플랫" onerror="this.parentNode.textContent='📚'"></span>매쓰플랫 · 이번 주</h2>
-                    <div class="mf-upd"><span id="mfUpdated"></span><button type="button" class="mf-refresh" id="mfRefresh" title="새로고침" onclick="mathflatRefresh(true)">↻</button></div>
+                    <div class="mf-upd study-status"><span id="mfUpdated" class="study-stamp" role="status"></span><button type="button" class="study-retry" id="mfRetry" hidden onclick="mathflatRefresh(true)">다시 시도</button><button type="button" class="mf-refresh" id="mfRefresh" title="새로고침" onclick="mathflatRefresh(true)">↻</button></div>
                 </div>
                 <div id="mfBody" data-sk><div class="mf-msg" data-sk-pending role="status" aria-label="학습 정보를 불러오는 중">불러오는 중...</div></div>
             </div>
                 <section class="u2m-report-card" id="u2mReportCard" aria-live="polite">
                     <div class="u2m-report-head">
                         <strong><img class="menu-icon" src="assets/u2m-icon.png" alt="" width="22" height="22">유투엠 학습정보</strong>
-                        <span class="report-updated" id="reportUpdated"></span>
-                        <button type="button" class="mf-refresh u2m-report-refresh" onclick="refreshStudentReport()" title="보고서 새로고침" aria-label="유투엠 보고서 새로고침">↻</button>
+                        <div class="study-status"><span class="study-stamp" id="reportUpdated" role="status"></span>
+                        <button type="button" class="study-retry" id="u2mRetry" hidden>다시 시도</button>
+                        <button type="button" class="mf-refresh u2m-report-refresh" onclick="refreshStudentReport()" title="보고서 새로고침" aria-label="유투엠 보고서 새로고침">↻</button></div>
                     </div>
-                    <button type="button" id="u2mRetry" hidden>다시 시도하기</button>
+
                     <div id="u2mReportBody" class="u2m-report-body">보고서 정보를 확인하고 있어요...</div>
                 </section>
             </div>
@@ -2138,6 +2165,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     // 그래서 auth.signOut()의 성공/실패 여부와 무관하게 항상 실행되어야 한다.
     function clearLocalSessionArtifacts() {
         reportStudentUid = null;
+        lastNativeReport = null;
         webReport = null;
         try { sessionStorage.removeItem('kst_u2m_home'); } catch {}
         localStorage.removeItem('u2m_id');
@@ -2631,7 +2659,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     let mfListening = false;
     let mfBusy = false;
     let mfData = null;           // { weeks:[{start,end,n,correct,wrong,rate}], at }
-    let mfNote = '';
+    let mfFailed = false;
     let mfUpdatedTimer = null;
 
     const mfKey = (name) => `kst_mf_${name}_${currentUserUid || (auth.currentUser && auth.currentUser.uid) || 'anon'}`;
@@ -2690,11 +2718,32 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const min = Math.floor((Date.now() - at) / 60000);
         return min < 1 ? '방금 업데이트' : min < 60 ? `${min}분 전` : `${Math.floor(min / 60)}시간 전`;
     }
+    function studyStatus(id, state, at, detail = '') {
+        const stamp = document.getElementById(id);
+        if (!stamp) return;
+        const slot = stamp.parentElement;
+        const failed = state === 'failed';
+        const date = new Date(at);
+        const valid = !!at && Number.isFinite(date.getTime());
+        const pad = n => String(n).padStart(2, '0');
+        slot.dataset.state = state || 'ready';
+        slot.querySelector('.study-retry').hidden = !failed;
+        const refresh = slot.querySelector('.mf-refresh');
+        refresh.hidden = failed;
+        refresh.disabled = state === 'loading';
+        const time = valid ? `${date.getMonth() + 1}/${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}` : '';
+        stamp.title = [detail, valid ? '마지막 갱신: ' + date.toLocaleString('ko-KR') : ''].filter(Boolean).join(' · ');
+        stamp.textContent = failed ? '조회 실패' + (valid ? '\n마지막 기록 ' + time : '')
+            : state === 'loading' ? '불러오는 중…' : valid ? mfUpdatedText(date.getTime()) : '';
+    }
+
     function mfShowUpdated() {
-        const el = document.getElementById('mfUpdated');
-        if (el) el.textContent = mfData ? mfUpdatedText(mfData.at) : '';
+        if (mfData && !mfBusy && mfData.owner === mfKey('cache')) {
+            studyStatus('mfUpdated', mfFailed ? 'failed' : '', mfData.at);
+        }
         const stamp = document.getElementById('reportUpdated');
-        if (stamp?.dataset.at) stamp.textContent = mfUpdatedText(Number(stamp.dataset.at));
+        if (stamp?.dataset.at && stamp.parentElement.dataset.state === 'ready')
+            stamp.textContent = mfUpdatedText(Number(stamp.dataset.at));
     }
 
     function mfRenderData() {
@@ -2704,10 +2753,12 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
         // 매쓰플랫처럼 정답률 / 푼 문제 수를 먼저 크게
         const stats = document.createElement('div'); stats.className = 'mf-stats';
-        [['정답률', cur.n ? String(cur.rate) : '-', cur.n ? '%' : ''], ['푼 문제 수', String(cur.n), '문제']].forEach(([label, val, unit]) => {
+        if (cur.n === 0) stats.setAttribute('aria-label', '이 주에 푼 문제가 없어 정답률을 계산할 수 없어요.');
+        [['정답률', cur.n ? String(cur.rate) : '—', cur.n ? '%' : ''], ['푼 문제 수', String(cur.n), '문제']].forEach(([label, val, unit]) => {
             const cell = document.createElement('div'); cell.className = 'mf-stat';
             const l = document.createElement('div'); l.className = 'l'; l.textContent = label;
             const v = document.createElement('div'); v.className = 'v'; v.textContent = val;
+            if (label === '정답률' && !cur.n) v.title = '푼 문제가 없어 정답률을 계산할 수 없어요.';
             if (unit) { const u = document.createElement('small'); u.textContent = unit; v.appendChild(u); }
             cell.append(l, v); stats.appendChild(cell);
         });
@@ -2761,16 +2812,15 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const f1 = document.createElement('span'); f1.textContent = `정답 ${cur.correct} · 오답 ${cur.wrong}`;
         const f2 = document.createElement('span'); f2.textContent = mfRange(mfMonday(new Date(cur.start + 'T00:00:00')));
         foot.append(f1, f2); body.appendChild(foot);
-        if (mfNote) { const n = document.createElement('div'); n.className = 'mf-note'; n.textContent = mfNote; body.appendChild(n); }
         mfSetBody(body);
         mfShowUpdated();
     }
 
     function mfRenderState(state) {
         if (state === 'pw') mfMessage('매쓰플랫 로그인에 실패했어요', '비밀번호가 바뀌었다면 다시 등록해 주세요.', '다시 등록하기', () => openMathflatBottomSheet());
-        else if (state === 'down') mfMessage('지금은 매쓰플랫에 연결할 수 없어요', '잠시 후 다시 시도해 주세요.', '다시 시도', () => mathflatRefresh(true));
+        else if (state === 'down') mfMessage('학습 기록을 불러오지 못했어요', '저장된 기록이 없어요. 잠시 후 다시 시도해 주세요.');
         else mfMessage('불러오는 중...', '');
-        const el = document.getElementById('mfUpdated'); if (el) el.textContent = '';
+        studyStatus('mfUpdated', state === 'loading' ? 'loading' : state === 'down' ? 'failed' : '', null);
     }
 
     async function mfFetchJson(url, options) {
@@ -2837,13 +2887,17 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     // Android 키오스크 앱에서 유투엠 보고서 페이지를 열어 저장한 데이터만 읽는다.
     // 일반 브라우저에서는 AndroidApp 브리지가 없으므로 카드를 표시하지 않는다.
     let webReport = null;
+    let lastNativeReport = null;
     let reportStudentUid = null;
     const retryReport = document.getElementById('u2mRetry');
     retryReport.addEventListener('click', () => {
+        if (window.kstU2MReport?.owner && window.kstU2MReport.owner === localStorage.getItem('u2m_id')) {
+            refreshStudentReport();
+            return;
+        }
         if (webReport?.status !== 'failed') return;
         if (!auth.currentUser || auth.currentUser.uid !== webReport.uid) return;
-        if (webReport.payload) fetchStudentReport(auth.currentUser);
-        else webReport = null;
+        fetchStudentReport(auth.currentUser);
         loadU2MReportFromApp();
     });
 
@@ -2870,15 +2924,20 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         return Array.isArray(calls) ? calls.filter(t => Date.now() - t < 3600000) : [];
     }
 
+    function validStudyReport(payload) {
+        return Array.isArray(payload?.reports) && (payload.status === 'empty' ||
+            (payload.status === 'ok' && payload.reports.length > 0 && payload.reports.every(row => row && typeof row === 'object')));
+    }
+
     async function fetchStudentReport(user) {
         const calls = recentReportCalls();
         if (calls.length >= MF_MAX_CALLS_PER_HOUR) {
-            webReport = {uid:user.uid, payload:webReport?.uid === user.uid ? webReport.payload : null, status:'failed', message:'조회 한도에 도달했어요. 잠시 후 다시 시도해 주세요.'};
+            webReport = {uid:user.uid, payload:webReport?.uid === user.uid ? webReport.payload : null, status:'failed', updatedAt:webReport?.updatedAt || webReport?.expires - 600000, message:'조회 한도에 도달했어요. 잠시 후 다시 시도해 주세요.'};
             return;
         }
         mfWrite('u2mCalls', [...calls, Date.now()]);
         const previous = webReport?.uid === user.uid ? webReport.payload : null;
-        const request = {uid:user.uid, status:'loading', payload:previous};
+        const request = {uid:user.uid, status:'loading', payload:previous, updatedAt:webReport?.updatedAt || webReport?.expires - 600000};
         webReport = request;
         try {
             const response = await fetch(BACKEND_URL + '/api/u2m-report', {
@@ -2895,8 +2954,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             }
             const payload = await response.json();
             if (webReport !== request || auth.currentUser?.uid !== user.uid) return;
-            if (!['ok','empty'].includes(payload.status) || !Array.isArray(payload.reports)) throw new Error('invalid_report');
-            webReport = {uid:user.uid, payload, expires:Date.now() + 600000};
+            if (!validStudyReport(payload)) throw new Error('invalid_report');
+            webReport = {uid:user.uid, payload, updatedAt:Date.now(), expires:Date.now() + 600000};
             try { sessionStorage.setItem('kst_u2m_home', JSON.stringify(webReport)); } catch {}
         } catch {
             if (webReport !== request || auth.currentUser?.uid !== user.uid) return;
@@ -2912,7 +2971,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const pager = document.createElement('div');
         pager.className = 'report-pager';
         pager.innerHTML = '<button type="button" aria-label="이전 보고서">‹</button><span></span><button type="button" aria-label="다음 보고서">›</button><button type="button" aria-label="자동 넘김 정지">Ⅱ</button>';
-        card.querySelector('.u2m-report-head').insertBefore(pager, document.getElementById('reportUpdated'));
+        card.querySelector('.u2m-report-head').insertBefore(pager, card.querySelector('.study-status'));
         const [prev, next, pause] = pager.querySelectorAll('button');
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
         let paused = reduced.matches;
@@ -2977,7 +3036,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         card.hidden = false;
         retryReport.hidden = true;
         const refresh = card.querySelector('.u2m-report-refresh');
-        refresh.disabled = false;
+        studyStatus('reportUpdated', '', null);
         body.replaceChildren();
         if (!uid || uid !== reportStudentUid) {
             body.textContent = '유투엠 학습정보를 불러오고 있어요…';
@@ -2985,42 +3044,45 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             return;
         }
         if (!useNative) {
-            if (webReport?.uid !== uid || webReport.expires <= Date.now() - 3600000) webReport = null;
+            if (webReport?.uid !== uid || (!webReport.status && webReport.expires <= Date.now() - 3600000)) webReport = null;
             if (!webReport) {
                 try {
                     const cached = JSON.parse(sessionStorage.getItem('kst_u2m_home'));
-                    if (cached?.uid === uid && cached.expires > Date.now() - 3600000 && Array.isArray(cached.payload?.reports)) webReport = cached;
+                    if (cached?.uid === uid && cached.expires > Date.now() - 3600000 && validStudyReport(cached.payload)) webReport = cached;
                     else sessionStorage.removeItem('kst_u2m_home');
                 } catch {}
             }
-            if (currentView === 'home' && (!webReport || webReport.expires <= Date.now())) {
+            if (currentView === 'home' && (!webReport || (!webReport.status && webReport.expires <= Date.now()))) {
                 fetchStudentReport(auth.currentUser);
             }
-            refresh.disabled = webReport?.status === 'loading';
-            if (webReport?.payload && webReport.status) {
-                const note = document.createElement('small');
-                note.textContent = webReport.status === 'loading' ? '최근 기록 · 업데이트 중…' :
-                    (webReport.message || '새로고침 실패') + ' 이전 기록을 표시해요.';
-                body.appendChild(note);
-                retryReport.hidden = webReport.status !== 'failed';
-            }
-            if (webReport?.status === 'failed' && !webReport.payload) {
-                body.textContent = webReport.message || '유투엠에 연결하지 못했어요.';
-                retryReport.hidden = false;
-                return;
-            }
             if (!webReport?.payload) {
-                body.textContent = '유투엠 학습정보를 불러오고 있어요…';
+                studyStatus('reportUpdated', webReport?.status, null, webReport?.message);
+                body.textContent = webReport?.status === 'failed'
+                    ? webReport.message || '불러오지 못했어요. 저장된 기록이 없어요.'
+                    : '유투엠 학습정보를 불러오고 있어요…';
                 return;
             }
         }
-        const payload = useNative ? native.payload : webReport.payload;
-        if (!payload || payload.status === 'empty') {
-            body.textContent = useNative ? '유투엠 성적통계를 열어 보고서를 확인해 주세요.' : '현재 표시할 보고서가 없어요.';
+        let payload = useNative ? native.payload : webReport.payload;
+        let state = useNative ? '' : webReport.status;
+        if (useNative && validStudyReport(payload)) {
+            if (lastNativeReport?.uid !== uid || lastNativeReport.payload !== payload || lastNativeReport.owner !== native.owner)
+                lastNativeReport = {uid, owner:native.owner, payload, at:Date.now()};
+        } else if (useNative) {
+            state = 'failed';
+            payload = lastNativeReport?.uid === uid && lastNativeReport.owner === native.owner
+                ? lastNativeReport.payload : null;
+        }
+        if (!validStudyReport(payload)) {
+            studyStatus('reportUpdated', 'failed', null);
+            body.textContent = '불러오지 못했어요. 저장된 기록이 없어요.';
             return;
         }
-        if (payload.status !== 'ok' || !Array.isArray(payload.reports) || !payload.reports.length) {
-            body.textContent = '보고서 정보를 불러오지 못했어요. 유투엠 보고서 목록을 다시 열어 주세요.';
+        const updated = payload.fetchedAt || (useNative ? lastNativeReport.at : webReport.updatedAt || webReport.expires - 600000);
+        studyStatus('reportUpdated', state, updated, useNative ? '' : webReport.message);
+        if (updated && Number.isFinite(new Date(updated).getTime())) stamp.dataset.at = String(new Date(updated).getTime());
+        if (payload.status === 'empty') {
+            body.textContent = useNative ? '유투엠 성적통계를 열어 보고서를 확인해 주세요.' : '현재 표시할 보고서가 없어요.';
             return;
         }
         payload.reports.forEach(report => {
@@ -3059,14 +3121,6 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             body.appendChild(item);
         });
         setupReportSlides(card, body);
-        if (payload.fetchedAt) {
-            const date = new Date(payload.fetchedAt);
-            if (Number.isFinite(date.getTime())) {
-                stamp.dataset.at = String(date.getTime());
-                stamp.title = '보고서 확인: ' + date.toLocaleString('ko-KR');
-                stamp.textContent = mfUpdatedText(date.getTime());
-            }
-        }
     }
 
     // 홈 최초 렌더링 때도 Android 앱에 저장된 보고서가 있으면 표시한다.
@@ -3087,14 +3141,27 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         // 저장된 매쓰플랫 아이디/비밀번호(암호문)가 바뀌면 이전 결과/실패 기록은 무효다.
         const credTag = `${currentStudentData.mathflatId || currentStudentData.studentPhone || ''}|${currentStudentData.mathflatPw || ''}`;
         let cached = mfRead('cache');
-        if (cached && cached.tag !== credTag) cached = null;
-        if (mfData && mfData.tag !== credTag) mfData = null;
+        if (cached && (cached.tag !== credTag || cached.weeks?.length !== 4 || !Number.isFinite(cached.at))) cached = null;
+        if (cached) cached.owner = mfKey('cache');
+        if (mfData && (mfData.tag !== credTag || mfData.owner !== mfKey('cache'))) { mfData = null; mfFailed = false; mfRenderState('loading'); }
+        const requestOwner = mfKey('cache');
+        const student = currentStudentData;
+        const stillCurrent = () => requestOwner === mfKey('cache') && currentStudentData &&
+            credTag === `${currentStudentData.mathflatId || currentStudentData.studentPhone || ''}|${currentStudentData.mathflatPw || ''}`;
+        function showLastMathflat() {
+            const old = mfData || cached;
+            if (old?.weeks?.length === 4 && old.at) {
+                mfData = old;
+                mfFailed = true;
+                mfRenderData();
+            } else mfRenderState('down');
+        }
         const fresh = cached && cached.weeks && Date.now() - cached.at < MF_CACHE_TTL;
-        if (!force && fresh && mfData?.at === cached.at && mfData.tag === credTag && !mfNote && document.querySelector('#mfBody .mf-stats')) {
+        if (!force && fresh && mfData?.at === cached.at && mfData.tag === credTag && !mfFailed && document.querySelector('#mfBody .mf-stats')) {
             mfShowUpdated();
             return;
         }
-        if (!force && fresh) { mfData = cached; mfNote = ''; mfRenderData(); return; }
+        if (!force && fresh && !mfFailed) { mfData = cached; mfRenderData(); return; }
         const net = mfNetState();
         if (force) {
             const last = mfRead('forced') || 0;
@@ -3103,21 +3170,21 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             mfWrite('forced', Date.now());
         } else if (net.calls.length >= MF_MAX_CALLS_PER_HOUR || (net.nextTry && Date.now() < net.nextTry)) {
             // 최근에 실패했거나 호출이 너무 잦으면 이번에는 매쓰플랫을 부르지 않고 가진 기록만 보여준다.
-            const old = mfData || cached;
-            if (old && old.weeks) { mfData = old; mfNote = `연결이 불안정해 ${mfUpdatedText(old.at)} 기록을 보여드려요.`; mfRenderData(); }
-            else mfRenderState('down');
+            showLastMathflat();
             return;
         }
 
         mfBusy = true;
         if (!mfData && cached && cached.weeks) { mfData = cached; mfRenderData(); } // 기다리는 동안 이전 기록을 먼저 보여줌
         else if (!mfData) mfRenderState('loading');
+        if (mfData) studyStatus('mfUpdated', 'loading', mfData.at);
         try {
             const rawId = currentStudentData.mathflatId || currentStudentData.studentPhone || '';
             const rawPw = currentStudentData.mathflatPw || '';
             const [mId, mPw] = (rawId && rawPw) ? (await decryptAESBatch([rawId, rawPw])).map(v => (v || '').trim()) : ['', ''];
+            if (!stillCurrent()) return;
             if (!mId || !mPw) { mfData = null; mfApplyLayout(false); return; }
-            if (looksLikeCipherText(mId) || looksLikeCipherText(mPw)) { mfRecordFailure(); mfRenderState('down'); return; }
+            if (looksLikeCipherText(mId) || looksLikeCipherText(mPw)) { mfRecordFailure(); showLastMathflat(); return; }
 
             // 같은 (암호화된) 비밀번호로 이미 로그인에 실패했다면 다시 시도하지 않는다.
             if (mfRead('pwfail') === credTag) { mfData = null; mfRenderState('pw'); return; }
@@ -3131,6 +3198,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                     body: JSON.stringify({ id: mId, password: mPw, userType: 'STUDENT', serviceType: 'MATHFLAT' })
                 });
             } catch (e) { throw new Error('network'); }
+            if (!stillCurrent()) return;
             const ld = login.data || {};
             if (!login.res.ok || !ld.accessToken || !ld.userId) {
                 if ([400, 401, 403].includes(login.res.status)) { mfWrite('pwfail', credTag); mfData = null; mfRenderState('pw'); return; }
@@ -3140,20 +3208,31 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             const cur = mfMonday(new Date());
             const url = `${MF_WEEKLY_URL}${encodeURIComponent(ld.userId)}?startDate=${mfIso(mfAddDays(cur, -21))}&endDate=${mfIso(mfAddDays(cur, 6))}`;
             const weekly = await mfFetchJson(url, { headers: Object.assign({ Authorization: `${ld.tokenType || 'Bearer'} ${ld.accessToken}` }, headers) });
-            if (!weekly.res.ok || !weekly.data || !Array.isArray(weekly.data.data)) throw new Error('server');
+            if (!stillCurrent()) return;
+            if (!weekly.res.ok || !Array.isArray(weekly.data?.data)) throw new Error('server');
+            // 빈 목록은 정상 응답이지만 필수 항목이 빠진 행은 0문제로 처리하지 않는다.
+            const count = v => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== ''))
+                && Number.isInteger(Number(v)) && Number(v) >= 0;
+            if (weekly.data.data.some(row => !row || !/^\d{4}-\d{2}-\d{2}/.test(row.weekStartDate)
+                || !(count(row.totalCount) || (count(row.correctCount) && count(row.wrongCount))))) {
+                throw new Error('invalid_week');
+            }
 
-            mfData = { weeks: mfBuildWeeks(weekly.data.data), at: Date.now(), tag: credTag };
+            mfData = { weeks: mfBuildWeeks(weekly.data.data), at: Date.now(), tag: credTag, owner:requestOwner };
             mfRecordSuccess();
-            mfNote = '';
+            mfFailed = false;
             mfWrite('cache', mfData);
             mfRenderData();
         } catch (e) {
+            if (!stillCurrent()) return;
             // 연결 문제: 이전 기록이 있으면 그대로 보여주고, 없으면 안내 문구
             mfRecordFailure();
-            const old = mfData || cached;
-            if (old && old.weeks) { mfData = old; mfNote = `연결에 실패해 ${mfUpdatedText(old.at)} 기록을 보여드려요.`; mfRenderData(); }
-            else mfRenderState('down');
-        } finally { mfBusy = false; }
+            showLastMathflat();
+        } finally {
+            mfBusy = false;
+            if (stillCurrent() && mfData) mfShowUpdated();
+            if (!stillCurrent() && auth.currentUser && currentStudentData && currentStudentData !== student) mathflatRefresh(false);
+        }
     }
 
     function initMathflatCard() {
