@@ -748,7 +748,7 @@
         /* ============ 홈: 유투엠 보고서 카드 ============ */
         .u2m-report-card { width:100%; box-sizing:border-box; padding:16px; border-radius:20px; background:var(--lg-surface); box-shadow:inset 0 0 0 1px var(--lg-border); color:var(--text-main); }
         .u2m-report-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:.92rem; }
-        .home-learning { --study-blue:#5BA3F7; --study-bar:rgba(91,163,247,.22); }
+        .home-learning { --study-blue:var(--accent); --study-bar:color-mix(in srgb,var(--study-blue) 23%,transparent); }
         .u2m-report-refresh:disabled { opacity:.45; cursor:wait; }
         #u2mRetry { margin-top:10px; padding:9px 15px; border:0; border-radius:10px; font:inherit; font-weight:600; background:var(--lg-surface-soft); color:var(--text-main); cursor:pointer; }
         .u2m-report-refresh:hover { background:var(--lg-surface-soft); }
@@ -1094,14 +1094,16 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
         .home-learning .u2m-report-title { font-size:var(--fs-lg); }
         .home-learning .u2m-report-period { font-size:var(--fs-sm); }
-        .home-learning .u2m-report-values { display:flex; flex-direction:column; gap:14px; }
+        .home-learning .u2m-report-values { display:flex; flex-direction:column; gap:16px; }
+        .home-learning .u2m-report-value:first-child { --meter-fill:var(--study-blue); }
+        .home-learning .u2m-report-value:last-child { --meter-fill:#60a5fa; }
+        .home-learning .u2m-report-value meter::-webkit-meter-optimum-value { background:var(--meter-fill); border-radius:10px; }
+        .home-learning .u2m-report-value meter::-moz-meter-bar { background:var(--meter-fill); border-radius:10px; }
         .home-learning .u2m-report-value { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px; padding:0; background:none; }
         .home-learning .u2m-report-value span { font-size:var(--fs-sm); }
         .home-learning .u2m-report-value strong { margin:0; font-size:var(--fs-md); }
         .home-learning .u2m-report-value meter { grid-column:1/-1; width:100%; height:9px; appearance:none; border:none; border-radius:10px; background:var(--lg-surface-soft); }
         .home-learning meter::-webkit-meter-bar { background:var(--lg-surface-soft); border:0; height:9px; border-radius:10px; }
-        .home-learning meter::-webkit-meter-optimum-value { background:var(--study-blue); border-radius:10px; }
-        .home-learning meter::-moz-meter-bar { background:var(--study-blue); border-radius:10px; }
         @media(min-width:768px) {
             #view-home:has(.u2m-report-card:not([hidden])) .main-grid { grid-template-columns:280px minmax(0,1fr); }
             #view-home.mf-layout-on .home-rail { min-height:0; gap:16px; padding-block:26px; justify-content:safe center; }
@@ -1142,8 +1144,8 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         #view-home .home-learning :is(.mf-sub,.u2m-report-title) {
             font:700 15px/1.45 var(--font-body); color:var(--text-main); letter-spacing:-.025em;
         }
-        #view-home .home-learning :is(.mf-stat .l,.u2m-report-value span) {
-            font:600 13px/1.4 var(--font-body); color:var(--text-muted);
+        #view-home .home-learning :is(.mf-stats > span,.u2m-report-value span) {
+            font:600 14px/1.4 var(--font-body); color:var(--text-muted);
         }
         #view-home .home-learning :is(.mf-stat .v,.u2m-report-value strong) {
             font-family:var(--font-body); font-variant-numeric:tabular-nums;
@@ -1197,9 +1199,11 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             .mf-summary .mf-sub { grid-area:2/2; }
             .mf-summary .mf-chart { grid-area:3/2; }
             .mf-summary .mf-foot { grid-area:4/2; }
-            .home-learning .u2m-report-item { display:grid; grid-template-columns:44% 1fr; column-gap:22px; align-content:center; }
-            .home-learning .u2m-report-values { grid-area:1/2/3/3; margin:0; border-left:1px solid var(--lg-border); padding-left:22px; }
+            .home-learning .u2m-report-item { display:grid; grid-template-columns:44% minmax(0,1fr); column-gap:22px; align-content:center; }
+            .home-learning .u2m-report-values { grid-area:1/2/3/3; margin:0; min-width:0; }
             .home-learning .u2m-report-title { align-self:end; }
+            #view-home .home-learning .u2m-report-title { font-size:clamp(16px,3cqw,20px); line-height:1.4; }
+            .home-learning .u2m-report-period { align-self:start; font-size:13px; }
         }
     </style>
     <!-- 인터넷이 끊겼을 때 흰 화면·공룡 대신 "다시 시도" 안내 화면(offline.html)을 보여 주는 서비스 워커 -->
@@ -1289,14 +1293,14 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             <div class="home-learning">
             <div class="mf-card" id="mfCard">
                 <div class="mf-head" data-sk>
-                    <h2><span class="mf-logo-wrap"><img class="mf-logo" src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="매쓰플랫" onerror="this.parentNode.textContent='📚'"></span>매쓰플랫 · 이번 주</h2>
+                    <h2><span class="mf-logo-wrap"><img class="mf-logo" src="https://www.mathflat.com/wp-content/uploads/2026/07/favicon.webp" alt="매쓰플랫" onerror="this.parentNode.textContent='📚'"></span>매쓰플랫</h2>
                     <div class="mf-upd study-status"><span id="mfUpdated" class="study-stamp" role="status"></span><button type="button" class="study-retry" id="mfRetry" hidden onclick="mathflatRefresh(true)">다시 시도</button><button type="button" class="mf-refresh" id="mfRefresh" title="새로고침" onclick="mathflatRefresh(true)">↻</button></div>
                 </div>
                 <div id="mfBody" data-sk><div class="mf-msg" data-sk-pending role="status" aria-label="학습 정보를 불러오는 중">불러오는 중...</div></div>
             </div>
                 <section class="u2m-report-card" id="u2mReportCard" aria-live="polite">
                     <div class="u2m-report-head">
-                        <strong><img class="menu-icon" src="assets/u2m-icon.png" alt="" width="22" height="22">유투엠 학습정보</strong>
+                        <strong><img class="menu-icon" src="assets/u2m-icon.png" alt="" width="22" height="22">유투엠</strong>
                         <div class="study-status"><span class="study-stamp" id="reportUpdated" role="status"></span>
                         <button type="button" class="study-retry" id="u2mRetry" hidden>다시 시도</button>
                         <button type="button" class="mf-refresh u2m-report-refresh" onclick="refreshStudentReport()" title="보고서 새로고침" aria-label="유투엠 보고서 새로고침">↻</button></div>
