@@ -748,7 +748,8 @@
         /* ============ 홈: 유투엠 보고서 카드 ============ */
         .u2m-report-card { width:100%; box-sizing:border-box; padding:16px; border-radius:20px; background:var(--lg-surface); box-shadow:inset 0 0 0 1px var(--lg-border); color:var(--text-main); }
         .u2m-report-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:.92rem; }
-        .home-learning { --study-blue:var(--accent); --study-bar:color-mix(in srgb,var(--study-blue) 23%,transparent); }
+        .home-learning { --study-blue:#095be8; --study-bar:#c2dbff; --study-light:#57a3ff; }
+        :root[data-theme="dark"] .home-learning { --study-blue:#4494ff; --study-bar:#85baff; --study-light:#8cc8ff; }
         .u2m-report-refresh:disabled { opacity:.45; cursor:wait; }
         #u2mRetry { margin-top:10px; padding:9px 15px; border:0; border-radius:10px; font:inherit; font-weight:600; background:var(--lg-surface-soft); color:var(--text-main); cursor:pointer; }
         .u2m-report-refresh:hover { background:var(--lg-surface-soft); }
@@ -786,7 +787,6 @@
         .mf-legend { display: flex; gap: 12px; font-size: var(--fs-2xs); font-weight: 700; color: var(--text-muted); }
         .mf-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 3px; margin-right: 5px; }
         .mf-chart { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
-        .mf-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
         .mf-foot { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); color: var(--text-muted); font-weight: 600; margin-top: 8px; flex-wrap: wrap; }
         .mf-tip { position: absolute; pointer-events: none; background: rgba(60,64,72,0.94); color: #fff; border-radius: var(--radius-sm); padding: 9px 13px; font-size: var(--fs-xs); line-height: 1.7; min-width: 146px; transform: translateX(-50%); display: none; z-index: 3; }
         :root[data-theme="dark"] .mf-tip { background: rgba(240,244,250,0.96); color: #111; }
@@ -851,7 +851,6 @@
         #view-home .mf-card { background: none; border: none; box-shadow: none; border-radius: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
         #view-home .mf-head { margin-bottom: 8px; }
         #view-home .mf-head h2 { font-size: var(--fs-xl); }
-        #view-home .mf-chart svg { max-height: 260px; }
         #view-home .mf-stats { gap: 14px; }
         #view-home .mf-stat { background: var(--lg-surface-soft); box-shadow: none; }
 
@@ -916,12 +915,40 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
 
         #view-home .home-learning .mf-stats { display:flex; flex-direction:column; align-items:flex-start; gap:6px; font-size:14px; color:var(--text-muted); }
-        .mf-stats strong { color:var(--text-main); font-size:clamp(32px,7cqw,48px); line-height:1.1; }
+        .mf-stats strong { color:var(--text-main); font-variant-numeric:tabular-nums; font-size:clamp(32px,7cqw,48px); line-height:1.1; }
         .mf-stats strong small { font-size:18px; margin-left:5px; }
-        .mf-stats b { color:var(--study-blue); }
+        .mf-stats b { color:var(--accent); }
+        :root[data-theme="dark"] .mf-stats b { color:#83bbff; }
+        .home-learning .mf-chart:has(.mf-hit) {
+            display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:stretch;
+            height:clamp(108px,19cqw,138px); isolation:isolate;
+        }
+        .home-learning .mf-chart:has(.mf-hit)::before {
+            content:""; position:absolute; inset:18px 0 24px; pointer-events:none;
+            background:repeating-linear-gradient(to top,var(--lg-border) 0 1px,transparent 1px 33.33%);
+        }
+        .home-learning .mf-hit {
+            justify-items:stretch; text-align:center;
+            position:relative; display:grid; grid-template-rows:minmax(0,1fr) 24px;
+            padding:0; border:none; background:transparent; min-width:0;
+            font:600 clamp(10px,1.95cqw,13px)/1.3 var(--font-body);
+            color:var(--text-muted); cursor:pointer; font-variant-numeric:tabular-nums;
+        }
+        .home-learning .mf-hit:focus-visible { outline:2px solid var(--study-blue); border-radius:8px; }
+        .mf-hit .mf-column { position:relative; display:flex; justify-content:center; align-items:end; }
+        .mf-hit .mf-column::after {
+            content:""; height:var(--height); width:min(60%,38px); background:var(--study-bar);
+            border-radius:8px 8px 0 0;
+        }
+        .mf-hit .mf-column b { position:absolute; bottom:var(--height); padding-bottom:3px; }
+        .mf-hit .mf-label { align-self:end; white-space:nowrap; letter-spacing:-.05em; font-size:clamp(9px,2.1cqw,13px); }
+        .home-learning .mf-hit[data-i="3"] { color:var(--accent); font-weight:700; }
+        :root[data-theme="dark"] .home-learning .mf-hit[data-i="3"] { color:#83bbff; }
+        .mf-hit[data-i="3"] .mf-column::after { background:var(--study-blue); }
+        .home-learning .mf-tip { top:0; min-width:min(146px,100%); max-width:100%; box-sizing:border-box; }
         .home-learning .mf-summary .mf-chart { grid-area:2/2/4/3; }
         @container (max-width:559px) {
-            #view-home .home-learning .mf-summary { display:grid !important; grid-template-columns:42% 1fr; align-items:center; }
+            #view-home .home-learning .mf-summary { display:grid !important; grid-template-columns:40% minmax(0,1fr); align-items:center; }
             .home-learning .mf-summary .mf-chart { grid-area:1/2; }
             .mf-summary .mf-foot { grid-column:1/-1; }
         }
@@ -1076,10 +1103,6 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         .home-learning #u2mRetry { align-self:center; }
         #view-home .home-learning .mf-msg { padding:12px 6px; margin:auto; }
         #view-home .home-learning .mf-chart { min-height:0; }
-        #view-home .home-learning .mf-chart svg { max-height:150px; }
-        @container (min-width:560px) {
-            #view-home .home-learning .mf-chart svg { max-height:clamp(97px,15cqw,146px); }
-        }
         .home-learning .u2m-report-body { touch-action: pan-y pinch-zoom; }
         html.sk-loading #view-home .home-learning > #mfCard,
         #view-home .home-learning > #mfCard:has([data-sk-pending]) { overflow:hidden; }
@@ -1096,7 +1119,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         .home-learning .u2m-report-period { font-size:var(--fs-sm); }
         .home-learning .u2m-report-values { display:flex; flex-direction:column; gap:16px; }
         .home-learning .u2m-report-value:first-child { --meter-fill:var(--study-blue); }
-        .home-learning .u2m-report-value:last-child { --meter-fill:#60a5fa; }
+        .home-learning .u2m-report-value:last-child { --meter-fill:var(--study-light); }
         .home-learning .u2m-report-value meter::-webkit-meter-optimum-value { background:var(--meter-fill); border-radius:10px; }
         .home-learning .u2m-report-value meter::-moz-meter-bar { background:var(--meter-fill); border-radius:10px; }
         .home-learning .u2m-report-value { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px; padding:0; background:none; }
@@ -1151,7 +1174,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             font-family:var(--font-body); font-variant-numeric:tabular-nums;
             font-weight:700; color:var(--text-main); letter-spacing:-.025em;
         }
-        .home-learning .u2m-report-value strong { font-size:16px; }
+        .home-learning .u2m-report-value strong { font-size:18px; }
         .home-learning .u2m-report-period { margin-top:6px; }
         .home-learning .u2m-report-body:has(.u2m-report-item) { justify-content:safe center; }
         @container (max-width:439px) {
@@ -1173,6 +1196,10 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         #view-home .home-learning :is(.mf-head,.u2m-report-head) { flex-wrap:nowrap; }
         .home-learning .report-pager + .study-status { margin-left:0; }
         .home-learning .report-pager { flex-shrink:0; }
+        @container (max-width:559px) {
+            .home-learning > #u2mReportCard:not([hidden]) { min-height:312px; }
+            .home-learning .u2m-report-values { gap:10px; }
+        }
         @container (max-width:519px) {
             #view-home .home-learning :is(.mf-head,.u2m-report-head) {
                 display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:26px 32px; gap:3px;
@@ -1181,7 +1208,6 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             .home-learning .study-status { grid-column:2; grid-row:2; }
             .home-learning .report-pager { grid-column:1; grid-row:2; margin:0; gap:2px; }
             #view-home .home-learning .mf-sub { margin:6px 0 2px; }
-            #view-home .home-learning .mf-chart svg { max-height:108px; }
             .home-learning .mf-foot { margin-top:3px; }
         }
         @container (min-width:560px) {
@@ -1190,19 +1216,18 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             #mfBody:has(.mf-stats), #mfBody > .mf-summary { display:contents !important; }
             .home-learning .mf-sub { margin-top:0; }
             .home-learning .mf-chart { align-self:center; }
-            .mf-summary .mf-stats { grid-area:2/1/5/2; }
+            .mf-summary .mf-stats { grid-area:2/1/4/2; }
             #view-home .home-learning .mf-sub { margin:0; font-size:14px; }
-            #view-home .home-learning .mf-chart svg { max-height:clamp(78px,14cqw,124px); }
             .home-learning .mf-foot { margin-top:4px; }
             .home-learning .mf-legend { gap:8px; font-size:11px; }
             .home-learning .u2m-report-values { box-sizing:border-box; }
             .mf-summary .mf-sub { grid-area:2/2; }
-            .mf-summary .mf-chart { grid-area:3/2; }
-            .mf-summary .mf-foot { grid-area:4/2; }
+            .mf-summary .mf-chart { grid-area:2/2/4/3; }
+            .mf-summary .mf-foot { grid-area:4/1/5/-1; }
             .home-learning .u2m-report-item { display:grid; grid-template-columns:44% minmax(0,1fr); column-gap:22px; align-content:center; }
-            .home-learning .u2m-report-values { grid-area:1/2/3/3; margin:0; min-width:0; }
+            .home-learning .u2m-report-values { grid-area:1/2/3/3; margin:0; min-width:0; gap:18px; }
             .home-learning .u2m-report-title { align-self:end; }
-            #view-home .home-learning .u2m-report-title { font-size:clamp(16px,3cqw,20px); line-height:1.4; }
+            #view-home .home-learning .u2m-report-title { font-size:clamp(16px,3cqw,20px); line-height:1.4; overflow-wrap:anywhere; }
             .home-learning .u2m-report-period { align-self:start; font-size:13px; }
         }
     </style>
@@ -2686,7 +2711,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     function mfMonday(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
     function mfAddDays(d, n) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
     // 매쓰플랫과 같은 표기: 그 주의 목요일이 속한 달의 N째주 (예: 09.28~10.04 → 10월 1째주)
-    function mfWeekLabel(monday) { const th = mfAddDays(monday, 3); return `${th.getMonth() + 1}월 ${Math.ceil(th.getDate() / 7)}째주`; }
+    function mfWeekLabel(monday) { const th = mfAddDays(monday, 3); return `${th.getMonth() + 1}월 ${Math.ceil(th.getDate() / 7)}주`; }
     function mfRange(monday) { const s = monday, e = mfAddDays(monday, 6); return `${s.getFullYear()}.${mfPad(s.getMonth() + 1)}.${mfPad(s.getDate())}~${mfPad(e.getMonth() + 1)}.${mfPad(e.getDate())}`; }
     const mfNum = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.min(Math.round(n), 100000) : 0; };
 
@@ -2778,22 +2803,41 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         body.className = 'mf-summary';
         body.appendChild(stats);
 
-        const W = 520, H = 184, yT = 12, bot = 144, step = W / 4, max = Math.max(1, ...weeks.map(w => w.n)) * 1.12;
-        const pts = weeks.map((w, i) => ({ x: step * i + step / 2, y: bot - (bot - yT) * w.n / max }));
-        let h = `<line x1="0" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--lg-border)"/>`;
+        const max = Math.max(1, ...weeks.map(w => w.n));
+        const chart = document.createElement('div');
+        chart.className = 'mf-chart';
+        chart.setAttribute('role','group');
+        chart.setAttribute('aria-label','최근 4주 푼 문제 수');
         weeks.forEach((w, i) => {
-            h += `<rect x="${pts[i].x - 26}" y="${pts[i].y}" width="52" height="${bot - pts[i].y}" rx="10" fill="${i === 3 ? 'var(--study-blue)' : 'var(--study-bar)'}"/>`;
-            h += `<text x="${pts[i].x}" y="${bot + 28}" text-anchor="middle" fill="var(--text-muted)" font-size="19" font-weight="700">${i === 3 ? '이번 주' : mfWeekLabel(mfMonday(new Date(w.start + 'T00:00:00')))}</text>`;
+            const week = document.createElement('button');
+            week.type = 'button';
+            week.className = 'mf-hit';
+            week.dataset.i = String(i);
+            week.style.setProperty('--height', (w.n / max * 80) + '%');
+            const monday = mfMonday(new Date(w.start + 'T00:00:00'));
+            week.setAttribute('aria-label', mfRange(monday) + ' · ' + w.n + '문제 · 정답률 ' + (w.n ? w.rate + '%' : '—'));
+            const bar = document.createElement('span');
+            bar.className = 'mf-column';
+            const value = document.createElement('b');
+            value.textContent = String(w.n);
+            bar.appendChild(value);
+            const label = document.createElement('span');
+            label.className = 'mf-label';
+            label.textContent = i === 3 ? '이번 주' : mfWeekLabel(monday);
+            week.append(bar, label);
+            chart.appendChild(week);
         });
-        weeks.forEach((w, i) => { h += `<rect class="mf-hit" data-i="${i}" x="${step * i}" y="0" width="${step}" height="${bot + 10}" fill="transparent" style="cursor:pointer"/>`; });
-
-        const chart = document.createElement('div'); chart.className = 'mf-chart';
-        chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${h}</svg>`;
         const tip = document.createElement('div'); tip.className = 'mf-tip'; chart.appendChild(tip);
-        const svg = chart.querySelector('svg');
-        svg.addEventListener('click', (e) => {
+        chart.addEventListener('focusout', () => { tip.style.display = 'none'; });
+        chart.addEventListener('keydown', e => { if (e.key === 'Escape') tip.style.display = 'none'; });
+        chart.addEventListener('click', (e) => {
             const hit = e.target.closest('.mf-hit'); if (!hit) return;
-            const i = Number(hit.dataset.i), w = weeks[i], b = svg.getBoundingClientRect(), c = chart.getBoundingClientRect();
+            const i = Number(hit.dataset.i), w = weeks[i];
+            if (tip.dataset.week === hit.dataset.i && tip.style.display === 'block') {
+                tip.style.display = 'none';
+                return;
+            }
+            tip.dataset.week = hit.dataset.i;
             tip.replaceChildren();
             const head = document.createElement('b'); head.textContent = mfRange(mfMonday(new Date(w.start + 'T00:00:00'))); tip.appendChild(head);
             [['문제수', `${w.n}문제`, 'var(--study-bar)'], ['정답률', `${w.n ? w.rate + '%' : '—'}`, 'var(--study-blue)']].forEach(([k, v, color]) => {
@@ -2801,10 +2845,10 @@ body{background-color:var(--bg-page);color:var(--text-main)}
                 const em = document.createElement('em'); em.textContent = v;
                 row.append(dot, document.createTextNode(`${k} `), em); tip.appendChild(row);
             });
-            const half = 75, x = (pts[i].x / W) * b.width + (b.left - c.left);
-            tip.style.left = `${Math.min(Math.max(x, half), c.width - half)}px`;
-            tip.style.top = '0px';
             tip.style.display = 'block';
+            const half = tip.offsetWidth / 2;
+            const x = hit.offsetLeft + hit.offsetWidth / 2;
+            tip.style.left = Math.min(Math.max(x, half), chart.clientWidth - half) + 'px';
         });
         body.appendChild(chart);
 
