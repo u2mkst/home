@@ -2241,6 +2241,33 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     ===================================================================== */
     let currentView = 'home';
 
+    // 앱 더보기 → QR 스캔. 새 기능은 아래 목록에 'KST:1:이름'과 실행 함수를 한 쌍으로 등록한다.
+    // 스캔한 문자열을 URL이나 실행할 코드로 사용하지 않는다.
+    const studentQrActions = new Map([
+        ['KST:1:today', () => showView('mathq')],
+    ]);
+
+    window.onKstQrScanned = function (content) {
+        if (!window.AndroidApp || document.hidden || !currentUserUid ||
+            auth.currentUser?.uid !== currentUserUid || !currentStudentData ||
+            !document.getElementById('loadingOverlay')?.classList.contains('hidden') ||
+            document.querySelector('dialog[open]') ||
+            document.getElementById('kstMaintenanceGate')?.getClientRects().length) return;
+
+        const action = typeof content === 'string' && content.length <= 128
+            ? studentQrActions.get(content.trim()) : undefined;
+        if (!action) {
+            showToast('등록되지 않은 QR 코드예요.');
+            return;
+        }
+        if (currentView !== 'home') {
+            showToast('홈으로 돌아가서 다시 스캔해 주세요.');
+            return;
+        }
+        action();
+    };
+
+
     function showView(view) {
         if(view !== 'mypage' && document.getElementById('mp-sheet')?.open)document.getElementById('mp-sheet').close();
 
