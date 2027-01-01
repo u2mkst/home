@@ -481,7 +481,41 @@
         left:0; right:0; justify-content:center; bottom:34px;
     }
 }
-</style></head>
+</style><style>
+#qrPanel{--q-blue:#004bbf;--q-line:#e0e9f6;--q-soft:#f3f7fe}
+#qrPanel [hidden]{display:none!important}
+#qrPanel .qr-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,1fr);gap:26px;margin-top:22px}
+#qrPanel label,#qrPanel h4{display:block;font:700 15px var(--font-body);margin:0 0 9px}
+#qrPanel :is(input,select){display:block;width:100%;height:48px;border:1px solid #d3dff0;background:white;color:#132943;border-radius:13px;padding:0 14px;font:500 15px var(--font-body);margin-bottom:19px;box-sizing:border-box}
+#qrPanel button{border:0;font:700 14px var(--font-body);padding:10px 15px;border-radius:12px;background:#eaf2ff;color:var(--q-blue);cursor:pointer;min-height:42px}
+#qrPanel button:disabled{opacity:.48;cursor:wait}
+#qrPanel .qr-main{color:white;background:var(--q-blue);flex:1;min-height:48px}
+#qrPanel :is(button,input,select):focus-visible{outline:3px solid #72aeff;outline-offset:2px}
+#qrPanel .qr-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#qrMsg{font-size:14px;line-height:1.55;color:var(--q-blue);margin:14px 0}#qrMsg[data-error=true]{color:#bd3434}
+#qrPaper{background:var(--q-soft);padding:20px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#16365e;overflow-wrap:anywhere}
+#qrBlank{padding:55px 0;line-height:1.65;color:#536987;font-size:15px}
+#qrCanvas{width:min(204px,100%);height:auto;display:block;border-radius:12px}
+#qrPaper small,#qrList small{font-size:13px;color:#587092;line-height:1.6}
+#qrPanel .qr-list-head,#qrPanel .qr-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--q-line);padding:16px 0;flex-wrap:wrap}
+#qrPanel .qr-list-head{margin-top:24px;padding-top:21px}
+#qrPanel h4{margin:0;font-size:18px}
+#qrPanel .qr-meta{flex:1;min-width:145px;overflow-wrap:anywhere}
+#qrPanel .qr-meta small{display:block;margin-top:4px}
+#qrPanel .qr-row[aria-current=true] .qr-meta strong{color:var(--q-blue)}
+#qrPanel .qr-stop{background:#fff0ef;color:#ba353d}
+#qrPanel button:enabled:hover{filter:brightness(.95)}
+@media(max-width:900px){#qrPanel .qr-layout{grid-template-columns:1fr;gap:10px}}
+@media print{
+    body:has(#qrPaper.print-qr) :is(.sidebar,.topbar,#qrExport){display:none!important}
+    body:has(#qrPaper.print-qr) *{visibility:hidden!important}
+    body #qrPaper.print-qr,body #qrPaper.print-qr *{visibility:visible!important}
+    body #qrPaper.print-qr{position:fixed!important;inset:0!important;width:100%;height:100%;background:white;color:#101c36;box-sizing:border-box}
+    body #qrPaper.print-qr canvas{width:94mm}
+    body #qrPaper.print-qr #qrExport{display:none!important}
+}
+</style>
+</head>
 <body>
 
     <div id="kstLoadingOverlay" data-sk-overlay class="kst-loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
@@ -525,6 +559,9 @@
                 </div>
                 <div class="nav-item" data-section="section-notice" data-keywords="메인공지 전광판 공지예약 학원소식 로그인화면 축하" onclick="switchSection('section-notice')">
                     <span class="nav-icon">📢</span> 공지 &amp; 전광판
+                </div>
+                <div class="nav-item" data-section="section-qr" data-keywords="QR코드 스캔 큐알 인쇄 학생용 만들기" onclick="switchSection('section-qr')">
+                    <span class="nav-icon">▦</span> QR 관리
                 </div>
                 <div class="nav-item" data-section="section-inbox" data-keywords="문의 건의사항" onclick="switchSection('section-inbox')">
                     <span class="nav-icon">📬</span> 알림 수신함
@@ -586,6 +623,7 @@
                         </div>
                         <h2 style="font-size:18px;margin:26px 0 14px">자주 쓰는 업무</h2>
                         <div class="ops-short">
+                        <button type="button" data-go="qr">QR 관리<small>스캔 기능 설정 · QR 만들기 및 인쇄</small><span>→</span></button>
                         <button type="button" data-go="students">학생 관리<small>학생 검색 · PIN 초기화 · 출석 관리</small><span>→</span></button>
                         <button type="button" data-go="notice">학원 소식<small>로그인 화면에 소식 게시</small><span>→</span></button>
                         <button type="button" data-go="notice">공지 예약<small>전광판 게시 시간 설정</small><span>→</span></button>
@@ -615,6 +653,44 @@
                     </section>
 
                     <!-- 공지 & 전광판 -->
+                    <section id="section-qr" class="content-section">
+                        <div class="panel-card" id="qrPanel">
+                            <h3>QR 관리</h3>
+                            <p class="panel-desc">학생이 K&amp;P 앱 홈에서 더보기 → QR 스캔을 누르면 선택한 화면이 열려요.</p>
+                            <div class="qr-layout">
+                                <div>
+                                    <form id="qrForm">
+                                        <label for="qrName">QR 이름</label>
+                                        <input id="qrName" required maxlength="48" placeholder="예) 중2 월·화반 수업 시작" autocomplete="off">
+                                        <label for="qrView">스캔하면 열리는 화면</label>
+                                        <select id="qrView" required>
+                                            <option value="mathq">오늘의 문제</option>
+                                            <option value="ranking">순위</option>
+                                            <option value="inquiry">문의</option>
+                                            <option value="mypage">마이페이지</option>
+                                        </select>
+                                        <div class="qr-actions">
+                                            <button class="qr-main" id="qrSave" type="submit">QR 만들기</button>
+                                            <button type="button" id="qrNew" hidden>새로 만들기</button>
+                                        </div>
+                                    </form>
+                                    <p id="qrMsg" role="status"></p>
+                                </div>
+                                <div id="qrPaper">
+                                    <div id="qrBlank">이름과 기능을 선택해<br>QR을 만들어 보세요.</div>
+                                    <canvas id="qrCanvas" width="960" height="960" hidden aria-label="학생용 QR 코드"></canvas>
+                                    <strong id="qrCaption"></strong>
+                                    <small id="qrHint"></small>
+                                    <div class="qr-actions" id="qrExport" hidden>
+                                        <button type="button" id="qrPng">PNG 저장</button>
+                                        <button type="button" id="qrPrint">인쇄</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="qr-list-head"><h4>만든 QR</h4><button type="button" id="qrReload">새로고침</button></div>
+                            <div id="qrList"></div>
+                        </div>
+                    </section>
                     <section id="section-notice" class="content-section">
                         <div class="panel-card">
                             <h3>📢 메인 공지 및 전광판</h3>
@@ -2046,7 +2122,8 @@
         'M2 12h5l3-8 4 16 3-8h5',
         'M5 3h14v18H5z M11 18h2',
         'M4 20v-6h3v6z M11 20V4h3v16z M18 20V9h3v11z',
-        'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0'
+        'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0',
+        'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h4v4h-7z M21 14h.1',
     ];
     const clean = str => str.replace(/^[^가-힣a-zA-Z0-9]+/u,'').trim();
     function go(entry) {
@@ -2163,5 +2240,7 @@
     }
 })();
 </script>
+    <script src="js/qrcode-generator-1.4.4.js"></script>
+    <script src="js/master-qr.js"></script>
 </body>
 </html>

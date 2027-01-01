@@ -2241,30 +2241,48 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     ===================================================================== */
     let currentView = 'home';
 
-    // 앱 더보기 → QR 스캔. 새 기능은 아래 목록에 'KST:1:이름'과 실행 함수를 한 쌍으로 등록한다.
-    // 스캔한 문자열을 URL이나 실행할 코드로 사용하지 않는다.
-    const studentQrActions = new Map([
-        ['KST:1:today', () => showView('mathq')],
-    ]);
+    // 학생 QR은 앱에서만 읽고, 서버에 저장한 코드의 허용된 화면만 연다.
+    const studentQrActions = new Set(['mathq', 'ranking', 'inquiry', 'mypage']);
+    let qrBusy = false;
+    function canScanStudentQr() {
+        return !!(window.AndroidApp && !document.hidden && currentUserUid &&
+            auth.currentUser?.uid === currentUserUid && currentStudentData &&
+            document.getElementById('loadingOverlay')?.classList.contains('hidden') &&
+            !document.querySelector('dialog[open]') &&
+            !document.getElementById('kstMaintenanceGate')?.getClientRects().length);
+    }
 
-    window.onKstQrScanned = function (content) {
-        if (!window.AndroidApp || document.hidden || !currentUserUid ||
-            auth.currentUser?.uid !== currentUserUid || !currentStudentData ||
-            !document.getElementById('loadingOverlay')?.classList.contains('hidden') ||
-            document.querySelector('dialog[open]') ||
-            document.getElementById('kstMaintenanceGate')?.getClientRects().length) return;
+    window.onKstQrScanned = async function (content) {
+        if (!canScanStudentQr() || qrBusy) return;
+        const code = typeof content === 'string' && content.length <= 128
+            ? /^KST:1:(today|[a-f0-9]{32})$/.exec(content.trim()) : null;
+        if (!code) { showToast('등록되지 않은 QR 코드예요.'); return; }
+        if (currentView !== 'home') { showToast('홈으로 돌아가서 다시 스캔해 주세요.'); return; }
 
-        const action = typeof content === 'string' && content.length <= 128
-            ? studentQrActions.get(content.trim()) : undefined;
-        if (!action) {
-            showToast('등록되지 않은 QR 코드예요.');
-            return;
+        const student = currentUserUid;
+        const ready = () => canScanStudentQr() && currentUserUid === student && currentView === 'home';
+        qrBusy = true;
+        try {
+            const token = await getIdToken();
+            if (!token || !ready()) return;
+            const response = await fetch(BACKEND_URL + '/api/qr', {
+                method:'POST', cache:'no-store', signal:AbortSignal.timeout(10000),
+                headers:{'Content-Type':'application/json', Authorization:'Bearer ' + token},
+                body:JSON.stringify({action:'resolve', id:code[1]})
+            });
+            if (!ready()) return;
+            if (response.status === 410) { showToast('사용이 중지된 QR 코드예요.'); return; }
+            if (response.status === 404) { showToast('등록되지 않은 QR 코드예요.'); return; }
+            if (!response.ok) throw new Error('qr_unavailable');
+            const {view} = await response.json();
+            if (!ready()) return;
+            if (!studentQrActions.has(view)) { showToast('지원하지 않는 QR 기능이에요.'); return; }
+            showView(view);
+        } catch {
+            if (ready()) showToast('QR 설정을 확인하지 못했어요. 잠시 후 다시 스캔해 주세요.');
+        } finally {
+            qrBusy = false;
         }
-        if (currentView !== 'home') {
-            showToast('홈으로 돌아가서 다시 스캔해 주세요.');
-            return;
-        }
-        action();
     };
 
 
