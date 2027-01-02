@@ -1256,43 +1256,50 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 .study-status[hidden],#view-home .home-learning .mf-refresh[hidden]{display:none!important}
 #schoolScheduleBottomSheet .kc-jump button{min-width:42px;min-height:42px}
 #schoolScheduleBottomSheet [aria-pressed="true"]{font-weight:700}
-#schoolScheduleBottomSheet .bottom-sheet-container{overscroll-behavior:contain}
-#opsBanner[hidden]{display:none!important}
-#opsBanner{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5100;width:min(460px,91vw);max-height:56svh;overflow:auto;display:grid;gap:8px}
-#opsBanner details{background:var(--lg-surface,#fff);color:var(--text-main);border:1px solid var(--lg-border);border-radius:20px;padding:18px;box-shadow:0 12px 38px #0a244924;backdrop-filter:blur(28px)}
-#opsBanner summary{cursor:pointer;font-weight:700;color:var(--accent);overflow-wrap:anywhere}
-#opsBanner p,.study-hold p{white-space:pre-line;line-height:1.55;overflow-wrap:anywhere;font-size:15px;margin:10px 0}
-#opsBanner button,#schoolScheduleList button,.kc-jump button{font:600 14px var(--font-body);border:none;border-radius:12px;cursor:pointer;background:var(--lg-surface-soft);color:var(--text-main);padding:9px 13px}
-#opsBanner button{float:right;background:#004bbf;color:white}
-.study-hold{margin:auto;max-width:95%;text-align:center;padding:10px;color:var(--text-muted)}
-.study-hold strong{font:700 19px var(--font-body);color:var(--accent)}
-.study-status[hidden],.home-learning .study-hold~*{display:none!important}
-#schoolScheduleBottomSheet .bottom-sheet-container{width:min(840px,100%);max-width:840px;box-sizing:border-box;background:var(--bg-page);color:var(--text-main);padding:18px clamp(14px,3vw,30px) 24px}
-#schoolScheduleList{--event:#148a83;--test:#dc5353;--break:#9376e1;display:block;max-height:none;overflow:visible;color:var(--text-main)}
-#schoolScheduleList [data-type="시험"]{--event:var(--test)}
-#schoolScheduleList [data-type="휴일·방학"]{--event:var(--break)}
-#schoolScheduleBottomSheet .sheet-title{font:700 23px var(--font-title)}
-#schoolScheduleBottomSheet .tt-nav-row{display:flex;align-items:center;gap:12px;margin:16px 0}
-#schoolScheduleBottomSheet .tt-nav-label{flex:1;font:700 20px var(--font-body)}
-#schoolScheduleBottomSheet .tt-nav-btn{min-width:42px;height:42px;color:var(--text-main);border-radius:13px;font-size:21px}
-.kc-jump,.kc-controls,.kc-state{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.kc-state{justify-content:space-between;padding:12px 0;font-size:14px}
-.kc-controls{margin:12px 0 20px}
-#schoolScheduleList .kc-controls button[aria-pressed=true],#schoolScheduleList .kc-grid button[aria-pressed=true]{background:#004bbf;color:white}
-.kc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-self:start}
-.kc-grid span{text-align:center;font-size:13px;font-weight:600;color:var(--text-muted);padding:5px}
-#schoolScheduleList .kc-grid button{display:block;position:relative;padding:7px 0 12px;font-size:15px;border-radius:13px;line-height:20px;min-height:44px}
-.kc-grid button[aria-current=date]{box-shadow:inset 0 0 0 2px #659be5}
-.kc-grid button i{display:inline-block;position:relative;width:6px;height:6px;background:var(--event);border-radius:50%;margin:0 1px}
-.kc-grid button:has(i){display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center}
-.kc-grid button i:first-of-type{margin-left:4px}
-.kc-grid button[aria-pressed=true] i{background:white}
-.kc-split:has(.kc-grid){display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:22px}
-.kc-detail{background:var(--lg-surface);border-radius:18px;padding:18px;line-height:1.55;overflow-wrap:anywhere}
-.kc-detail p{color:var(--text-muted);margin:12px 0;font-size:14px}
-.kc-row{border-left:3px solid var(--event);padding:2px 10px;margin-top:15px}
-.kc-row small,.kc-row strong{display:block}.kc-row small{color:var(--text-muted);margin-bottom:5px;font-size:13px}
-@media(max-width:690px){.kc-split:has(.kc-grid){grid-template-columns:1fr;gap:14px}#schoolScheduleList .kc-controls button{padding:8px;font-size:12px}.kc-grid{gap:3px}#schoolScheduleList .kc-grid button{font-size:13px}}
+#schoolScheduleBottomSheet *{box-sizing:border-box}#schoolScheduleBottomSheet{margin:0;background:#f3f6fb;color:#142746;font:15px Pretendard,"Malgun Gothic",sans-serif;letter-spacing:-.045em}#schoolScheduleBottomSheet main{max-width:1100px;width:94%;margin:6vh auto}#schoolScheduleBottomSheet header,#schoolScheduleBottomSheet nav,#schoolScheduleBottomSheet .line,#schoolScheduleBottomSheet .row,#schoolScheduleBottomSheet header,#schoolScheduleBottomSheet .line{justify-content:space-between}#schoolScheduleBottomSheet h1,#schoolScheduleBottomSheet h2,#schoolScheduleBottomSheet h3,#schoolScheduleBottomSheet p{margin:0}#schoolScheduleBottomSheet h1{font-size:29px}#schoolScheduleBottomSheet header span{font-size:15px;color:#657894;margin-left:14px;font-weight:500}#schoolScheduleBottomSheet button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:none;cursor:pointer;border-radius:12px;padding:10px 17px;font-weight:700}#schoolScheduleBottomSheet button:hover{background:#edf4ff}#schoolScheduleBottomSheet article{display:grid;grid-template-columns:1.85fr 1fr;gap:20px;margin-top:24px}#schoolScheduleBottomSheet section,#schoolScheduleBottomSheet aside{background:white;border:1px solid #e3eaf5;border-radius:26px;box-shadow:0 7px 24px #11396904;padding:28px}#schoolScheduleBottomSheet h2{font-size:22px}#schoolScheduleBottomSheet nav{gap:5px}#schoolScheduleBottomSheet nav button{padding:8px 12px;background:#f3f6fb;color:#345079}#schoolScheduleBottomSheet nav button:first-child{color:#0051cd;font-size:14px}#schoolScheduleBottomSheet .grid{display:grid;grid-template-columns:repeat(7,1fr);margin-top:19px;gap:4px}#schoolScheduleBottomSheet .grid small{text-align:center;color:#8795a9;font-weight:700;padding:10px 0}#schoolScheduleBottomSheet .grid button{min-width:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:7px 3px;min-height:79px;border-top:1px solid #eef2f8;border-radius:0;font-size:15px}#schoolScheduleBottomSheet .grid b{width:30px;height:30px;display:grid;place-items:center;border-radius:50%}#schoolScheduleBottomSheet .grid :nth-child(7n){color:#db5259}#schoolScheduleBottomSheet .grid :nth-child(7n+6){color:#3376d9}#schoolScheduleBottomSheet .grid .sel{background:#eef5ff;border-radius:12px}#schoolScheduleBottomSheet .today b{background:#0051cc;color:white}#schoolScheduleBottomSheet .tag{color:var(--c);background:var(--bg);font-weight:700;font-size:12px;width:100%;padding:5px 2px;text-align:center;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#schoolScheduleBottomSheet footer{margin-top:16px;color:#71829c;font-size:12px;gap:17px}#schoolScheduleBottomSheet i{display:inline-block;background:var(--c);height:7px;width:7px;border-radius:50%;margin-right:5px}#schoolScheduleBottomSheet aside{padding:12px;display:flex;flex-direction:column}#schoolScheduleBottomSheet .hero{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(115deg,#eaf4ff,#d9e9ff);padding:24px;color:#064cbc}#schoolScheduleBottomSheet .hero strong{font-size:36px;display:block;margin:11px 0 2px;letter-spacing:-2px}#schoolScheduleBottomSheet .hero span{font-size:14px;font-weight:700}#schoolScheduleBottomSheet .hero p{color:#405e8b;font-size:13px}#schoolScheduleBottomSheet .hero svg{position:absolute;right:8px;bottom:8px;width:38%}#schoolScheduleBottomSheet #kc-agenda{padding:24px 12px 8px}#schoolScheduleBottomSheet h3{font-size:18px;margin-bottom:12px}#schoolScheduleBottomSheet .row{display:flex;text-align:left;width:100%;padding:14px 0;gap:12px}#schoolScheduleBottomSheet .row small{font-size:12px;color:#637593;display:block;margin-bottom:4px;font-weight:500}#schoolScheduleBottomSheet .row i{margin:0 2px 0 4px}#schoolScheduleBottomSheet .row.on{background:#f0f6ff;color:#0051cc}#schoolScheduleBottomSheet .note{color:#75839a;font-size:12px;text-align:right;margin-top:15px}#schoolScheduleBottomSheet #kc-rows{max-height:340px;overflow:auto}#schoolScheduleBottomSheet #kc-rows p{color:#76859a;padding:20px 0}@media(max-width:900px){#schoolScheduleBottomSheet article{grid-template-columns:1fr}#schoolScheduleBottomSheet main{margin:20px auto}#schoolScheduleBottomSheet section{padding:15px}#schoolScheduleBottomSheet header span{display:block;margin:5px 0;font-size:13px}#schoolScheduleBottomSheet .grid button{min-height:65px}#schoolScheduleBottomSheet .tag{font-size:10px}#schoolScheduleBottomSheet .hero svg{max-width:130px}#schoolScheduleBottomSheet h2{font-size:18px}#schoolScheduleBottomSheet nav button{padding:7px}#schoolScheduleBottomSheet button{padding:9px 12px}}#schoolScheduleBottomSheet{border:0;background:#f4f7fc;color:inherit;width:min(1140px,97vw);max-width:98vw;max-height:96dvh;padding:0;border-radius:30px;box-shadow:0 30px 90px #00183b33}#schoolScheduleBottomSheet::backdrop{background:#0b1d3e66;backdrop-filter:blur(4px)}#schoolScheduleBottomSheet[open]{animation:kpCalendarEnter .24s ease-out}@keyframes kpCalendarEnter{from{opacity:0;transform:translateY(22px)}}#schoolScheduleBottomSheet main{margin:24px auto;width:95%}#schoolScheduleBottomSheet header h1{margin-right:auto}#schoolScheduleBottomSheet article{margin-top:18px}#schoolScheduleBottomSheet .grid button{min-height:clamp(55px,8.3vh,80px)}#schoolScheduleBottomSheet .grid button.holiday b{color:#d34552}#schoolScheduleBottomSheet .grid .today b{color:white}#schoolScheduleBottomSheet .grid button{gap:3px}#schoolScheduleBottomSheet .grid{margin-top:10px}#schoolScheduleBottomSheet .note,#schoolScheduleBottomSheet #kc-status{font-size:12px;margin-top:13px;color:#637593}#schoolScheduleBottomSheet #kc-rows{position:relative;max-height:36vh}#schoolScheduleBottomSheet #kc-rows .row{padding:11px 4px}@media(max-width:900px){#schoolScheduleBottomSheet article{grid-template-columns:1fr}#schoolScheduleBottomSheet .line:last-child{flex-wrap:wrap}#schoolScheduleBottomSheet header h1{font-size:22px}#schoolScheduleBottomSheet .note{display:none}#schoolScheduleBottomSheet .grid button{min-height:52px}#schoolScheduleBottomSheet .hero{padding:14px}#schoolScheduleBottomSheet .hero strong{font-size:25px}#schoolScheduleBottomSheet .hero svg{max-width:90px}}@media(prefers-reduced-motion:reduce){#schoolScheduleBottomSheet[open]{animation:none}}html:has(#schoolScheduleBottomSheet[open]){overflow:hidden}#schoolScheduleBottomSheet{height:min(744px,94dvh);overflow:hidden;scrollbar-width:none}#schoolScheduleBottomSheet main{height:100%;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:20px 0}#schoolScheduleBottomSheet article{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);min-height:0}#schoolScheduleBottomSheet section{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;align-self:stretch;padding:clamp(13px,2.5vh,26px)}#schoolScheduleBottomSheet .grid{grid-template-rows:32px repeat(6,minmax(0,1fr));margin-top:8px}#schoolScheduleBottomSheet .grid button{min-height:0;min-width:0;overflow:hidden;padding:3px;gap:2px}#schoolScheduleBottomSheet .grid b{flex:none}#schoolScheduleBottomSheet aside,#schoolScheduleBottomSheet #kc-agenda{min-height:0;min-width:0}#schoolScheduleBottomSheet #kc-agenda{display:flex;flex-direction:column;flex:1}#schoolScheduleBottomSheet #kc-rows{max-height:none;min-height:0;overflow-y:auto;scrollbar-width:none}#schoolScheduleBottomSheet::-webkit-scrollbar,#schoolScheduleBottomSheet #kc-rows::-webkit-scrollbar{display:none}#schoolScheduleBottomSheet .hero{flex:none}#schoolScheduleBottomSheet .tag{padding:3px 2px;flex:none}
+@media(max-height:800px),(max-width:960px){#schoolScheduleBottomSheet main{padding:12px 0}#schoolScheduleBottomSheet article{margin-top:8px;gap:10px}#schoolScheduleBottomSheet .grid b{height:24px;width:24px}#schoolScheduleBottomSheet .grid{gap:2px}#schoolScheduleBottomSheet footer{margin-top:6px}#schoolScheduleBottomSheet .hero{padding:14px}#schoolScheduleBottomSheet .hero strong{font-size:27px;margin:5px 0}#schoolScheduleBottomSheet #kc-agenda{padding:14px 6px 0}#schoolScheduleBottomSheet .tag{font-size:11px;padding:1px}#schoolScheduleBottomSheet section{padding:12px}
+}
+@media(max-width:700px){#schoolScheduleBottomSheet article{grid-template-columns:1fr;grid-template-rows:65% minmax(0,1fr)}#schoolScheduleBottomSheet .hero{display:none}#schoolScheduleBottomSheet aside{padding:0 10px}#schoolScheduleBottomSheet #kc-agenda{padding:8px}#schoolScheduleBottomSheet h3{font-size:15px;margin:0}#schoolScheduleBottomSheet .grid{margin-top:0;grid-template-rows:24px repeat(6,minmax(0,1fr))}#schoolScheduleBottomSheet .grid button{padding:1px}#schoolScheduleBottomSheet .tag{font-size:10px}#schoolScheduleBottomSheet footer{gap:8px}#schoolScheduleBottomSheet .grid small{padding:4px}#schoolScheduleBottomSheet header{gap:3px}
+}
+@media(max-height:680px){#schoolScheduleBottomSheet .grid b{height:20px;width:20px;font-size:13px}#schoolScheduleBottomSheet .grid button{gap:0;padding:0}#schoolScheduleBottomSheet .tag{font-size:10px}#schoolScheduleBottomSheet .grid small{padding:2px}#schoolScheduleBottomSheet .grid{grid-template-rows:20px repeat(6,minmax(0,1fr))}#schoolScheduleBottomSheet .note,#schoolScheduleBottomSheet footer{display:none}#schoolScheduleBottomSheet section{grid-template-rows:auto minmax(0,1fr)}}#schoolScheduleBottomSheet .agendaHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#schoolScheduleBottomSheet #kc-agenda .agendaHead h3{margin:0}#schoolScheduleBottomSheet #kc-autoplay{color:#0051c9;background:#edf4ff;border-radius:99px;font-size:12px;padding:8px 12px}#schoolScheduleBottomSheet #kc-rows{overscroll-behavior:contain;overflow-anchor:none;touch-action:pan-y;mask-image:linear-gradient(black 96%,transparent)}#schoolScheduleBottomSheet header,#schoolScheduleBottomSheet nav,#schoolScheduleBottomSheet .line,#schoolScheduleBottomSheet .row,#schoolScheduleBottomSheet footer{display:flex;align-items:center;gap:10px}#schoolScheduleBottomSheet header,#schoolScheduleBottomSheet .line{justify-content:space-between}#schoolScheduleBottomSheet .row{justify-content:flex-start;text-align:left}#schoolScheduleBottomSheet .row i{flex:none}#schoolScheduleBottomSheet footer{gap:17px}#schoolScheduleBottomSheet nav{gap:5px}#schoolScheduleBottomSheet .grid button{align-items:center}#schoolScheduleBottomSheet .grid button.holiday b{color:#d34552}#schoolScheduleBottomSheet main>.line{margin-top:12px}#schoolScheduleBottomSheet main>.line>*{margin:0}
+
+
+#schoolScheduleBottomSheet .hero strong{font-size:clamp(23px,3.6vh,36px)}
+#schoolScheduleBottomSheet .grid button.holiday b{color:#d94b51}
+#schoolScheduleBottomSheet .grid button.today b{color:white}
+#schoolScheduleBottomSheet .row span{min-width:0;overflow-wrap:anywhere}
+#schoolScheduleBottomSheet .grid .tag{overflow:hidden;max-width:100%}
+#schoolScheduleBottomSheet button:focus:not(:focus-visible){outline:0}
+#schoolScheduleBottomSheet .row small{line-height:1.45}
+#schoolScheduleBottomSheet .line small{overflow-wrap:anywhere}
+#schoolScheduleBottomSheet .line .note{display:block}
+#schoolScheduleBottomSheet #kc-rows{position:relative}
+#schoolScheduleBottomSheet .grid button{min-height:0}
+#schoolScheduleBottomSheet .hero p{max-width:68%}
+#schoolScheduleBottomSheet{margin:auto;letter-spacing:-.045em;font-family:var(--font-body);text-align:left;line-height:1.35}
+#schoolScheduleBottomSheet button{width:auto;min-height:0;box-shadow:none}
+#schoolScheduleBottomSheet .grid button,#schoolScheduleBottomSheet .row{width:100%}
+#schoolScheduleBottomSheet .hero p{max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#schoolScheduleBottomSheet .hero strong{font-size:clamp(23px,3.6vh,36px)}
+#schoolScheduleBottomSheet .hero{height:clamp(110px,17vh,152px)}
+#schoolScheduleBottomSheet .hero svg{max-height:90%}
+#schoolScheduleBottomSheet footer button{font-size:12px;color:var(--text-muted);padding:5px;display:flex;align-items:center}
+#schoolScheduleBottomSheet footer button[aria-pressed=true]{background:#dceaff;color:#0054da}
+#schoolScheduleBottomSheet footer{gap:4px;flex-wrap:wrap}
+#schoolScheduleBottomSheet .line small{font-size:12px;color:var(--text-muted)}
+#schoolScheduleBottomSheet .note{padding:3px;flex:none}
+#schoolScheduleBottomSheet .grid button.holiday b{color:#dd454e}
+#schoolScheduleBottomSheet .grid .today b{background:#0051cc;color:#fff!important}
+#schoolScheduleBottomSheet .row span{min-width:0;overflow-wrap:anywhere}
+#schoolScheduleBottomSheet .grid .tag{max-width:100%}
+:root[data-theme=dark] #schoolScheduleBottomSheet{background:#171c24;color:#edf3ff}
+:root[data-theme=dark] #schoolScheduleBottomSheet :is(section,aside){background:#212731;border-color:#363f4c}
+:root[data-theme=dark] #schoolScheduleBottomSheet :is(.hero,.sel,.row.on,nav button,button:hover,footer button[aria-pressed=true]){background:#19375d;color:#9acaff}
+:root[data-theme=dark] #schoolScheduleBottomSheet :is(small,.hero p,header span,footer button){color:#b4c5dc}
+:root[data-theme=dark] #schoolScheduleBottomSheet .grid button{border-color:#363f4c}
+:root[data-theme=dark] #schoolScheduleBottomSheet .tag{color:#fff;background:color-mix(in srgb,var(--c) 48%,#212731)}
+@media(max-width:700px){#schoolScheduleBottomSheet footer button{font-size:10px;padding:1px}#schoolScheduleBottomSheet header span{max-width:40vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
 
 </style>
 </head>
@@ -1797,26 +1804,9 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     </div>
 
     <!-- 🗓️ 학교 학사일정 바텀 시트 -->
-    <div id="schoolScheduleBottomSheet" role="dialog" aria-label="학교 학사일정" class="bottom-sheet-overlay" onclick="handleSchoolScheduleOverlayClick(event)">
-        <div class="bottom-sheet-container" onclick="event.stopPropagation()" style="max-height:86vh; overflow-y:auto;">
-            <div class="sheet-drag-handle"></div>
-            <div class="sheet-title">학사일정</div>
-            <div class="sheet-subtitle" id="schoolScheduleSchoolLabel">나이스에서 학교 학사일정을 불러옵니다.</div>
-            <div class="tt-nav-row" style="margin-top:14px;">
-                <button class="tt-nav-btn" onclick="navigateSchoolScheduleMonth(-1)" aria-label="이전 달">◀</button>
-                <span class="tt-nav-label" id="schoolScheduleMonthLabel">-</span>
-                <div class="kc-jump">
-                    <button type="button" onclick="navigateSchoolScheduleMonth(0)">오늘</button>
-                    <button type="button" aria-label="학사일정 새로고침" onclick="loadSchoolScheduleRows(true)">↻</button>
-                </div>
-                <button class="tt-nav-btn" onclick="navigateSchoolScheduleMonth(1)" aria-label="다음 달">▶</button>
-            </div>
-            <div id="schoolScheduleList" class="tt-period-list" aria-live="polite">
-                <div class="no-data">학교 일정을 불러오는 중...</div>
-            </div>
-            <button type="button" class="btn-base btn-secondary" style="margin-top:16px;" onclick="closeSchoolScheduleBottomSheet()">닫기</button>
-        </div>
-    </div>
+    <dialog id="schoolScheduleBottomSheet" aria-label="학사일정"><main><header><h1>학사일정<span id="schoolScheduleSchoolLabel"></span></h1><button aria-label="닫기" onclick="closeSchoolScheduleBottomSheet()">✕</button></header>
+<article><section><div class="line"><h2 id="kc-title"></h2><nav><button onclick="navigateSchoolScheduleMonth(0)">오늘</button><button aria-label="이전" onclick="navigateSchoolScheduleMonth(-1)">❮</button><button aria-label="다음" onclick="navigateSchoolScheduleMonth(1)">❯</button></nav></div><div class="grid" id="kc-dates"></div><footer id="kc-legend"></footer></section>
+<aside><div class="hero"><span id="kc-examTitle"></span><strong id="kc-examLeft"></strong><p id="kc-examName"></p><svg viewBox="0 0 122 116" fill="none" stroke="#1467db" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(10 61 58)"><rect x="32" y="23" width="64" height="79" rx="8" fill="#94bfff"/><rect x="26" y="17" width="64" height="79" rx="8" fill="white"/><path d="M39 17V10M51 17V10M63 17V10M75 17V10M39 33H76M39 45H60M39 56H52"/><circle cx="65" cy="71" r="15" fill="#0051cc"/><path d="M58 71l5 5 9-11" stroke="white" stroke-width="3"/></g><path d="M101 12v12m-6-6h12M12 73v8m-4-4h8"/></svg></div><div id="kc-agenda"><div class="agendaHead"><h3 id="kc-heading"></h3><button id="kc-autoplay" hidden></button></div><div id="kc-rows"></div></div></aside></article><div class="line"><small id="kc-status" role="status"></small><button class="note" onclick="loadSchoolScheduleRows(true)">나이스 새로고침 ↻</button></div></main></dialog>
 
     <!-- ============================================================ -->
     <!-- 5. 문의 뷰 -->
@@ -6101,7 +6091,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     // 시험 D-Day 배지를 누르면 나이스 학교 학사일정을 표시한다.
     // 학사일정: 선택한 달이 속한 달력 연도로 조회하고 학교가 바뀌면 이전 요청을 무시한다.
     let schoolScheduleMonth = new Date();
-    let schoolDay = '', agendaOnly = false, calendarFilter = '전체', calendarRequest = 0;
+    let schoolDay = '', calendarFilter = '전체', calendarRequest = 0;
     let schoolRows = [], calendarLoaded = '', calendarStatus = '';
     const calEl = id => document.getElementById(id);
     const dateId = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('');
@@ -6117,30 +6107,211 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         const n=Number(String(grade||'').match(/[1-6]/)?.[0]);
         return !n || !fields.includes('Y') || fields[n-1] !== 'N';
     }
+    const schedulePanel = (()=>{
+const backup={"2026":{"2026-01-01":["1월 1일"],"2026-02-16":["설날 전날"],"2026-02-17":["설날"],"2026-02-18":["설날 다음 날"],"2026-03-01":["3·1절"],"2026-03-02":["대체공휴일(3·1절)"],"2026-05-01":["노동절"],"2026-05-05":["어린이날"],"2026-05-24":["부처님 오신 날"],"2026-05-25":["대체공휴일(부처님 오신 날)"],"2026-06-03":["전국동시지방선거"],"2026-06-06":["현충일"],"2026-07-17":["제헌절"],"2026-08-15":["광복절"],"2026-08-17":["대체공휴일(광복절)"],"2026-09-24":["추석 전날"],"2026-09-25":["추석"],"2026-09-26":["추석 다음 날"],"2026-10-03":["개천절"],"2026-10-05":["대체공휴일(개천절)"],"2026-10-09":["한글날"],"2026-12-25":["기독탄신일"]},"2027":{"2027-01-01":["1월 1일"],"2027-02-06":["설날 전날"],"2027-02-07":["설날"],"2027-02-08":["설날 다음 날"],"2027-02-09":["대체공휴일(설날)"],"2027-03-01":["3·1절"],"2027-05-01":["노동절"],"2027-05-03":["대체공휴일(노동절)"],"2027-05-05":["어린이날"],"2027-05-13":["부처님 오신 날"],"2027-06-06":["현충일"],"2027-07-17":["제헌절"],"2027-07-19":["대체공휴일(제헌절)"],"2027-08-15":["광복절"],"2027-08-16":["대체공휴일(광복절)"],"2027-09-14":["추석 전날"],"2027-09-15":["추석"],"2027-09-16":["추석 다음 날"],"2027-10-03":["개천절"],"2027-10-04":["대체공휴일(개천절)"],"2027-10-09":["한글날"],"2027-10-11":["대체공휴일(한글날)"],"2027-12-25":["기독탄신일"],"2027-12-27":["대체공휴일(기독탄신일)"]}}
+const sheet=calEl("schoolScheduleBottomSheet"), $=id=>sheet.querySelector("#kc-"+id)
+const colors={'시험':'#0054da','학교 행사':'#008579','공휴일':'#d24e50','방학':'#8151cf'}
+
+
+const cache={},pending={}
+function valid(data,y){
+ return data&&typeof data==='object'&&Object.keys(data).length>0&&Object.entries(data).every(([k,v])=>k.startsWith(y+'-')&&/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isFinite(Date.parse(k))&&new Date(k).toISOString().startsWith(k)&&Array.isArray(v)&&v.length&&v.every(x=>typeof x==='string'&&x.trim()&&x.length<=80))
+}
+function stored(y){
+ if(cache[y])return cache[y]
+ try{const c=JSON.parse(localStorage.getItem('kp.holidays.'+y));if(valid(c?.data,y))return cache[y]=c}catch{}
+ return {data:backup[y]}
+}
+function today(){return new Date(Date.now()+32400000).toISOString().slice(0,10)}
+async function update(y){
+ if(stored(y).stamp===today())return
+ if(pending[y])return pending[y]
+ pending[y]=(async()=>{
+ try{
+ const response=await fetch('https://holidays.hyunbin.page/'+y+'.json',{cache:'no-store',signal:AbortSignal.timeout(7000)})
+ if(!response.ok)throw Error()
+ const data=await response.json()
+ if(!valid(data,y))throw Error()
+ cache[y]={data,stamp:today()}
+ try{localStorage.setItem('kp.holidays.'+y,JSON.stringify(cache[y]))}catch{}
+ }catch{}finally{delete pending[y]}
+ })()
+ return pending[y]
+}
+sheet.onclick=e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}}
+
+const list=$('rows'),play=$('autoplay')
+let enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let resumeAt=0,frame=0,previous=0,position=0,holding=false,returning=false
+function pauseFor(ms=6000){
+ resumeAt=performance.now()+ms
+ position=list.scrollTop
+ returning=false
+}
+function tick(now){
+ frame=0
+ if(!sheet.open||document.hidden||!enabled||play.hidden)return
+ const elapsed=Math.min(60,now-previous)
+ previous=now
+ if(!holding&&now>=resumeAt){
+ const max=list.scrollHeight-list.clientHeight
+ if(returning){
+ position=Math.max(0,position-elapsed*.22)
+ if(position===0)pauseAtTop(now)
+ }else{
+ position=Math.min(max,position+elapsed*.017)
+ if(position>=max){returning=true;resumeAt=now+2600}
+ }
+ list.scrollTop=position
+ }
+ frame=requestAnimationFrame(tick)
+}
+function pauseAtTop(now){returning=false;resumeAt=now+2400}
+function restart(ms){
+ cancelAnimationFrame(frame)
+ play.hidden=list.scrollHeight<=list.clientHeight+1
+ play.textContent=enabled?'Ⅱ　일시정지':'▶　자동 재생'
+ pauseFor(ms)
+ previous=performance.now()
+ frame=requestAnimationFrame(tick)
+}
+play.onclick=()=>{enabled=!enabled;restart(0)}
+list.tabIndex=0
+list.setAttribute('aria-label','일정 목록')
+list.addEventListener('pointerdown',()=>{holding=true;pauseFor()})
+for(const event of ['pointerup','pointercancel'])window.addEventListener(event,()=>{if(holding){holding=false;pauseFor()}})
+for(const event of ['wheel','touchmove','touchend','keydown'])list.addEventListener(event,()=>pauseFor(),{passive:true})
+list.addEventListener('scroll',()=>{if(holding||performance.now()<resumeAt&&!returning&&Math.abs(list.scrollTop-position)>1)pauseFor()})
+sheet.addEventListener('close',()=>{holding=false;cancelAnimationFrame(frame)})
+if(window.ResizeObserver)new ResizeObserver(()=>{if(sheet.open)restart(2400)}).observe(list)
+
+const legend=$('legend')
+const palette={...colors,'휴일·방학':colors['방학']}
+let activeYear=0
+function refreshHolidays(){
+    const year=schoolScheduleMonth.getFullYear()
+    activeYear=year
+    update(year).then(()=>{
+        if(sheet.open && activeYear===year) render()
+    })
+}
+function node(tag,value,cls=''){
+    const el=document.createElement(tag)
+    el.className=cls
+    el.textContent=value
+    return el
+}
+function render(){
+    if(!sheet.open)return
+    const first=dateId(schoolScheduleMonth).slice(0,6)
+    const year=schoolScheduleMonth.getFullYear(), month=schoolScheduleMonth.getMonth()
+    const current=today().replaceAll('-','')
+    const holidays=stored(year)
+    const groups=new Map()
+    function add(id,type,name){
+        if(!groups.has(id))groups.set(id,new Map())
+        const group=groups.get(id)
+        const normalized=name.replace(/\s/g,'')
+        if([...group.keys()].some(x=>x.replace(/\s/g,'')===normalized))return
+        group.set(name,type)
+    }
+    for(const [key,names] of Object.entries(holidays.data||{})){
+        for(const name of names)add(key.replaceAll('-',''),'공휴일',name)
+    }
+    for(const row of schoolRows){
+        const id=String(row.AA_YMD||''),name=String(row.EVENT_NM||'').trim()
+        if(!/^\d{8}$/.test(id)||!name||!calForGrade(row,currentStudentData?.grade))continue
+        const tag=calTag(name)
+        if(groups.has(id)&&/공휴일|대체휴일/.test(name)&&!/(방학|시험|고사)/.test(name))continue
+        add(id,tag,name)
+    }
+    const badge=calEl('ddayText')
+    const next=[...groups.keys()].sort().find(id=>id>=current&&[...groups.get(id)].some(([name,t])=>t==='시험'&&!/범위|안내|준비|신청/.test(name)))
+    const homeName=badge.querySelector('.dd-txt')?.textContent
+    $('examTitle').textContent=next?'다음 시험까지':homeName?'홈 디데이':'다음 시험'
+    $('examLeft').textContent=next?next===current?'D-DAY':'D-'+Math.round((calDate(next)-calDate(current))/86400000):badge.querySelector('.dd-n')?.textContent||'—'
+    $('examName').textContent=next?calFmt(calDate(next))+' · '+[...groups.get(next)].find(([,t])=>t==='시험')[0]:homeName||'예정된 시험이 없어요.'
+    $('examName').title=$('examName').textContent
+    $('title').textContent=year+'년 '+(month+1)+'월'
+    const grid=$('dates')
+    grid.replaceChildren()
+    for(const weekday of '월화수목금토일')grid.append(node('small',weekday))
+    for(let i=0;i<(schoolScheduleMonth.getDay()+6)%7;i++)grid.append(node('div',''))
+    legend.replaceChildren()
+    for(const t of ['전체','시험','학교 행사','공휴일','휴일·방학']){
+        const button=node('button','')
+        if(t!=='전체'){
+            const dot=node('i','')
+            dot.style.setProperty('--c',palette[t])
+            button.append(dot)
+        }
+        button.append(t)
+        button.setAttribute('aria-pressed',String(t===calendarFilter))
+        button.onclick=()=>{calendarFilter=t;schoolDay='';render()}
+        legend.append(button)
+    }
+    list.replaceChildren()
+    const end=new Date(year,month+1,0).getDate()
+    for(let d=1;d<=end;d++){
+        const id=first+String(d).padStart(2,'0')
+        const all=[...(groups.get(id)||[])]
+        const events=all.filter(([,t])=>calendarFilter==='전체'||t===calendarFilter)
+        const button=node('button','',[schoolDay===id?'sel':'',id===current?'today':'',all.some(([,t])=>t==='공휴일')?'holiday':''].join(' '))
+        button.append(node('b',d))
+        button.setAttribute('aria-label',[calFmt(calDate(id)),...events.map(([name])=>name)].join(' '))
+        button.setAttribute('aria-pressed',String(id===schoolDay))
+        button.onclick=()=>{schoolDay=id;render()}
+        grid.append(button)
+        events.forEach(([name,type],i)=>{
+            const color=palette[type]
+            if(!i){
+                const tag=node('span',name.replace(/^대체공휴일.*$/,'대체휴일').replace(/ [123]일차$/,'')+(events.length>1?' +'+(events.length-1):''),'tag')
+                tag.style.setProperty('--c',color)
+                tag.style.setProperty('--bg',color+'14')
+                button.append(tag)
+            }
+            const row=node('button','','row'+(schoolDay===id?' on':''))
+            const dot=node('i','')
+            dot.style.setProperty('--c',color)
+            const copy=node('span','')
+            copy.append(node('small',calFmt(calDate(id))),name)
+            row.append(dot,copy)
+            row.onclick=button.onclick
+            list.append(row)
+        })
+    }
+    $('heading').textContent=calendarFilter==='전체'?'이달의 일정':calendarFilter
+    if(!list.children.length)list.append(node('p','등록된 일정이 없어요.'))
+    $('status').textContent=[calendarStatus,year+'년 공휴일 · '+(holidays.stamp===today()?'오늘 갱신':holidays.stamp?'저장본 '+holidays.stamp:holidays.data?'기본 저장본':'자료 없음')].filter(Boolean).join(' / ')
+    list.scrollTop=list.querySelector('.on')?.offsetTop||0
+    restart(list.querySelector('.on')?6000:2400)
+}
+sheet.addEventListener('close',()=>{if(!sheet.open)calendarRequest++})
+window.addEventListener('online',()=>{if(sheet.open)loadSchoolScheduleRows()})
+let stamp=today()
+function checkDate(){
+    if(sheet.open&&!document.hidden&&stamp!==today()){stamp=today();loadSchoolScheduleRows()}
+}
+document.addEventListener('visibilitychange',checkDate)
+setInterval(checkDate,60000)
+return {render,refreshHolidays}
+})();
+    function renderSchoolScheduleList(){schedulePanel.render()}
     function openSchoolScheduleBottomSheet() {
         if (!currentStudentData) return showToast('학생 정보를 불러오는 중이에요.');
         schoolScheduleMonth = new Date();
         schoolDay=dateId(schoolScheduleMonth);
         schoolScheduleMonth.setDate(1);
-        agendaOnly=false;
         calendarFilter='전체';
-        calEl('schoolScheduleBottomSheet').classList.add('active');
+        calEl('schoolScheduleBottomSheet').showModal();
         calEl('schoolScheduleBottomSheet').querySelector('button')?.focus({preventScroll:true});
         loadSchoolScheduleRows();
     }
     function closeSchoolScheduleBottomSheet() {
-        calEl('schoolScheduleBottomSheet').classList.remove('active');
+        calEl('schoolScheduleBottomSheet').close();
         document.querySelector('.kc-shortcut')?.focus({preventScroll:true});
         calendarRequest++;
     }
-    function handleSchoolScheduleOverlayClick(e) {
-        if(e.target===calEl('schoolScheduleBottomSheet'))closeSchoolScheduleBottomSheet();
-    }
-    document.addEventListener('keydown',event=>{
-        if(event.key==='Escape' && calEl('schoolScheduleBottomSheet')?.classList.contains('active')){
-            closeSchoolScheduleBottomSheet();
-        }
-    });
     function navigateSchoolScheduleMonth(delta) {
         if(delta===0){schoolScheduleMonth=new Date();schoolDay=dateId(schoolScheduleMonth);schoolScheduleMonth.setDate(1);}
         else {schoolScheduleMonth.setMonth(schoolScheduleMonth.getMonth()+delta);schoolDay='';}
@@ -6149,6 +6320,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
     function loadSchoolScheduleRows(force=false) {
         const student=currentStudentData, code=student?.schoolCode, year=schoolScheduleMonth.getFullYear();
         const seq=++calendarRequest;
+        schedulePanel.refreshHolidays();
         const key=code+'_'+year;
         const cacheKey='kp_cal_v2_'+key;
         const present=()=>seq===calendarRequest && code===currentStudentData?.schoolCode;
@@ -6194,70 +6366,6 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             }catch{fail()}
         });
     }
-    function renderSchoolScheduleList() {
-        const el=calEl('schoolScheduleList'), month=schoolScheduleMonth, today=dateId(new Date());
-        const prefix=dateId(month).slice(0,6), days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
-        calEl('schoolScheduleMonthLabel').textContent=month.getFullYear()+'년 '+(month.getMonth()+1)+'월';
-        const groups=new Map();
-        for(const row of schoolRows){
-            const id=String(row.AA_YMD||''),name=String(row.EVENT_NM||'').trim();
-            if(!id.startsWith(prefix)||!/^\d{8}$/.test(id)||!name||!calForGrade(row,currentStudentData?.grade))continue;
-            const tag=calTag(name);
-            if(calendarFilter!=='전체'&&tag!==calendarFilter)continue;
-            if(!groups.has(id))groups.set(id,new Set());
-            groups.get(id).add(name);
-        }
-        const dates=[...groups.keys()].sort();
-        const nearest=dates.find(k=>k>=today)||dates[0];
-        if(!schoolDay||(!groups.has(schoolDay)&&calendarFilter!=='전체'))schoolDay=nearest||prefix+'01';
-        const make=(tag,txt,cls='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cls;return n};
-        const command=(txt,fn,selected)=>{const b=make('button',txt);b.type='button';b.onclick=fn;if(selected!==undefined)b.setAttribute('aria-pressed',String(selected));return b};
-        el.replaceChildren();
-        const controls=make('div','','kc-controls');
-        for(const f of ['전체','시험','휴일·방학','학교 행사'])controls.append(command(f,()=>{calendarFilter=f;schoolDay='';renderSchoolScheduleList()},f===calendarFilter));
-        const change=command(agendaOnly?'달력 보기':'목록 보기',()=>{agendaOnly=!agendaOnly;renderSchoolScheduleList()});
-        change.style.marginLeft='auto';
-        controls.append(change);el.append(controls);
-        if(calendarStatus){
-            const state=make('div',calendarStatus,'kc-state');
-            if(!currentStudentData?.schoolCode)state.append(command('학교 등록',()=>{closeSchoolScheduleBottomSheet();showView('mypage')}));
-            else if(!calendarStatus.includes('확인하고'))state.append(command('다시 시도',()=>loadSchoolScheduleRows(true)));
-            el.append(state);
-            if(!calendarLoaded)return;
-        }
-        const split=make('div','','kc-split');
-        if(!agendaOnly){
-            const grid=make('div','','kc-grid');
-            for(const day of '일월화수목금토')grid.append(make('span',day));
-            for(let d=1;d<=days;d++){
-                const id=prefix+String(d).padStart(2,'0'), names=[...(groups.get(id)||[])];
-                const cell=command(String(d),()=>{schoolDay=id;renderSchoolScheduleList();calEl('kc'+id)?.focus({preventScroll:true})},id===schoolDay);
-                cell.id='kc'+id;
-                if(d===1)cell.style.gridColumnStart=month.getDay()+1;
-                cell.setAttribute('aria-label',calFmt(calDate(id))+' '+names.join(', '));
-                if(id===today)cell.setAttribute('aria-current','date');
-                for(const tag of new Set(names.map(calTag))){const dot=make('i','');dot.dataset.type=tag;cell.append(dot)}
-                grid.append(cell);
-            }
-            split.append(grid);
-        }
-        const detail=make('div','','kc-detail');
-        detail.append(make('b',agendaOnly?'이번 달 일정 '+dates.length+'일':calFmt(calDate(schoolDay))));
-        const show=agendaOnly?dates:[schoolDay];
-        for(const id of show){
-            const day=calDate(id);
-            const dist=Math.round((day-calDate(today))/86400000);
-            for(const name of groups.get(id)||[]){
-                const row=make('div','','kc-row');
-                row.dataset.type=calTag(name);
-                row.append(make('small',(agendaOnly?calFmt(day)+' · ':'')+calTag(name)+(dist>=0?' · '+(dist?'D-'+dist:'오늘'):'')),make('strong',name));
-                detail.append(row);
-            }
-        }
-        if(detail.childElementCount===1)detail.append(make('p',dates.length?'선택한 날에는 일정이 없어요.':'이 달에 해당하는 일정이 없어요.'));
-        split.append(detail);el.append(split);
-    }
-
     function toDateStr(d) { return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`; }
 
     /* =====================================================================
