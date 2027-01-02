@@ -37,6 +37,8 @@ async function verifyLegacyPasswordViaRest(email, pin) {
 
 // 로그인 실패를 응답하면서 IP별 "실패" 횟수도 센다.
 async function sendInvalid(req, res, lockout) {
+    // 인증 결과는 통계 저장 성공 여부에 영향을 받지 않는다.
+    await require("../lib/studyIssues").recordIssue("login").catch(() => {});
     try { await consumeIpQuota(req, "login-fail", IP_LOGIN_FAIL_LIMIT, IP_WINDOW_MS); } catch (e) { /* 세지 못해도 응답은 한다 */ }
     return res.status(401).json({
         error: "invalid",

@@ -1,5 +1,6 @@
 // Keep the existing public URL and delegate to the original handler.
 const handlers = Object.freeze({
+    "academy-ops": () => require("../handlers/academy-ops"),
     "qr": () => require("../handlers/student-qr"),
     "u2m-report": () => require("../handlers/u2m-report"),
     "account": () => require("../handlers/account"),

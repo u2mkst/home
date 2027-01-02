@@ -515,7 +515,50 @@
     body #qrPaper.print-qr #qrExport{display:none!important}
 }
 </style>
-</head>
+<style>
+#opsDesk{--ob:#004bbf;--oi:#152947;--ol:#dce6f2;--om:#556983;--os:#f2f6fd;color:var(--oi);padding-bottom:24px}
+#opsDesk *{box-sizing:border-box}#opsDesk [hidden]{display:none!important}
+#opsDesk .panel-card{padding:clamp(17px,2.4vw,32px);min-width:0}
+#opsTabs,.op-head,.op-row,.op-service{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#opsDesk :is(button,select,input,textarea){font:600 14px/1.45 var(--font-body);letter-spacing:-.02em;color:var(--oi)}
+#opsDesk button{border:0;background:#edf4ff;border-radius:12px;padding:10px 15px;min-height:42px;color:var(--ob);cursor:pointer}
+#opsDesk button:enabled:hover{filter:brightness(.95)}
+#opsDesk button:disabled{opacity:.5;cursor:progress}
+#opsDesk :is(button,select,input,textarea):focus-visible{outline:3px solid #89bfff;outline-offset:2px}
+#opsDesk #opsTabs{gap:6px;padding-bottom:12px;border-bottom:1px solid var(--ol)}
+#opsDesk #opsTabs button{background:transparent;color:var(--om);font-size:15px;border-radius:22px}
+#opsDesk #opsTabs [aria-pressed=true],#opsDesk .op-main{background:var(--ob);color:white}
+#opsDesk .op-head{justify-content:space-between;margin:14px 0}
+#opStatus{color:var(--ob);font-size:14px;overflow-wrap:anywhere}
+#opStatus[data-error=true],#opsDesk #opClear{color:#b83143}
+#opsDesk :is(input:not([type=checkbox]),select,textarea){display:block;border-radius:12px;min-height:44px;padding:10px 12px;background:#fbfdff;border:1px solid var(--ol);width:100%;margin:6px 0 10px;font-size:15px;font-weight:500}
+#opsDesk input[type=checkbox]{width:19px;height:19px;accent-color:var(--ob);vertical-align:middle}
+#opsDesk label{font-size:14px;font-weight:700;display:block;min-width:0}
+#opsDesk h3{font-size:22px;letter-spacing:-.04em;margin:0 0 12px}
+#opsDesk h4{font-size:18px;margin:25px 0 12px}
+#opsDesk p,#opsDesk small{color:var(--om);font-size:14px;line-height:1.6;margin:6px 0 17px;text-align:left}
+#opsDesk small{display:block;margin:4px 0 0;font-size:13px}
+#opsDesk .op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(176px,100%),1fr));gap:12px}
+#opsDesk .op-row{justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--ol);overflow-wrap:anywhere}
+#opsDesk .op-row>div{flex:1;min-width:155px}
+#opsDesk .op-service{margin-top:13px;border-radius:20px;padding:18px;background:var(--os)}
+#opsDesk .op-service .op-row{width:100%;border:0;padding:0}
+#opsDesk summary{color:var(--ob);cursor:pointer;font-size:14px}
+#opsDesk details p{white-space:pre-wrap}
+#opRoster{max-height:480px;overflow:auto}
+#opsDesk .op-student{display:flex;gap:16px;align-items:center;padding:0 8px;cursor:pointer}
+#opsDesk .op-student:has(:checked){background:#ecf4ff}
+#opsDesk .op-student .op-row{flex:1;margin:0}
+#opCounters{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:12px}
+#opCounters div{background:var(--os);border-radius:19px;padding:16px}
+#opCounters strong{display:block;font-size:29px;margin:12px 0;color:var(--ob)}
+#opDays{overflow:auto}#opDays table{border-collapse:collapse;width:100%;white-space:nowrap}
+#opDays :is(td,th){text-align:center;padding:13px 10px;border-bottom:1px solid var(--ol);font-size:14px}
+#opDays th{background:var(--os);color:var(--om)}#opDays tr:first-child td{font-weight:700}
+#opTablet{margin:auto;border-radius:20px;overflow:hidden;max-width:1080px;background:#f5f8fd;box-shadow:0 0 0 1px var(--ol);position:relative}
+#opFrame{width:1080px;height:760px;position:absolute;inset:0;transform-origin:top left;border:none;pointer-events:none;background:#fff}
+@media(max-width:680px){#opsDesk #opsTabs{gap:2px}#opsDesk #opsTabs button{padding:9px;font-size:13px}#opsDesk .op-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#opsDesk .op-row>div{min-width:126px}}
+</style></head>
 <body>
 
     <div id="kstLoadingOverlay" data-sk-overlay class="kst-loading-overlay" role="status" aria-label="화면을 불러오는 중"></div>
@@ -563,6 +606,7 @@
                 <div class="nav-item" data-section="section-qr" data-keywords="QR코드 스캔 큐알 인쇄 학생용 만들기" onclick="switchSection('section-qr')">
                     <span class="nav-icon">▦</span> QR 관리
                 </div>
+                <div class="nav-item" data-section="section-ops" data-keywords="학생 화면 미리보기 반 학년 캠퍼스 공지 읽음 오류 인터넷 연결 점검 일시 중지" onclick="switchSection('section-ops')"><span class="nav-icon">≡</span> 학습 운영</div>
                 <div class="nav-item" data-section="section-inbox" data-keywords="문의 건의사항" onclick="switchSection('section-inbox')">
                     <span class="nav-icon">📬</span> 알림 수신함
                     <span id="inboxNavBadge" class="nav-badge hidden">0</span>
@@ -623,6 +667,7 @@
                         </div>
                         <h2 style="font-size:18px;margin:26px 0 14px">자주 쓰는 업무</h2>
                         <div class="ops-short">
+                        <button type="button" data-go="ops">학습 운영<small>학생 화면 · 공지 대상 · 카드 점검 · 연결 오류</small><span>→</span></button>
                         <button type="button" data-go="qr">QR 관리<small>스캔 기능 설정 · QR 만들기 및 인쇄</small><span>→</span></button>
                         <button type="button" data-go="students">학생 관리<small>학생 검색 · PIN 초기화 · 출석 관리</small><span>→</span></button>
                         <button type="button" data-go="notice">학원 소식<small>로그인 화면에 소식 게시</small><span>→</span></button>
@@ -653,6 +698,81 @@
                     </section>
 
                     <!-- 공지 & 전광판 -->
+                    <section id="section-ops" class="content-section">
+    <div id="opsDesk">
+        <nav id="opsTabs" aria-label="학습 운영">
+            <button type="button" data-pane="preview">학생 화면</button>
+            <button type="button" data-pane="ann">대상 공지</button>
+            <button type="button" data-pane="groups">반·캠퍼스</button>
+            <button type="button" data-pane="cards">카드 점검</button>
+            <button type="button" data-pane="issues">연결 오류</button>
+        </nav>
+        <div class="op-head"><span id="opStatus" role="status"></span><button type="button" id="opRefresh">새로고침</button></div>
+        <div id="op-preview" class="panel-card">
+            <h3>학생 화면 미리보기</h3>
+            <p>예시 학생의 홈이에요. 실제 학생 계정과 학습 기록에는 영향을 주지 않아요.</p>
+            <div class="op-grid">
+                <label>학년<select id="opGrade"></select></label>
+                <label>화면 모드<select id="opTheme"><option value="light">라이트</option><option value="dark">다크</option></select></label>
+                <label>매쓰플랫<select id="opMf"><option value="ok">128문제</option><option value="zero">0문제</option><option value="fail">조회 실패</option><option value="cache">실패 · 지난 기록 있음</option><option value="pause">점검 중</option></select></label>
+                <label>유투엠<select id="opU2"><option value="ok">정상</option><option value="empty">보고서 없음</option><option value="fail">조회 실패</option><option value="pause">점검 중</option></select></label>
+            </div>
+            <div class="op-head"><button id="opPreviewReset">기본값으로</button><span id="opPreviewStatus" role="status"></span></div>
+            <div id="opTablet"><iframe id="opFrame" sandbox="" title="예시 학생 홈" referrerpolicy="no-referrer"></iframe></div>
+        </div>
+        <div id="op-ann" class="panel-card" hidden>
+            <h3>대상별 공지</h3>
+            <p>선택한 조건을 모두 만족하는 학생에게 게시 시점의 명단으로 전달해요. 선택하지 않은 항목은 전체예요.</p>
+            <form id="opPost">
+                <div class="op-grid" id="opScope">
+                    <label>캠퍼스<select name="campus"></select></label>
+                    <label>학원 반<select name="group"></select></label>
+                    <label>학년<select name="grade"></select></label>
+                    <label>학교 반<select name="schoolClass"></select></label>
+                </div>
+                <div class="op-head"><strong id="opAudience" aria-live="polite">대상 확인 중</strong><button type="button" data-jump="groups">반·캠퍼스 지정 ›</button></div>
+                <label>제목<input name="title" placeholder="예) 금요일 보충 수업 교실 안내" required maxlength="64"></label>
+                <label>내용<textarea name="body" placeholder="학생에게 전달할 내용을 입력해 주세요." required rows="4" maxlength="700"></textarea></label>
+                <div class="op-grid">
+                    <label>게시 시작 · 한국 시간<input type="datetime-local" name="start" required></label>
+                    <label>게시 종료 · 한국 시간<input type="datetime-local" name="end" required></label>
+                </div>
+                <button class="op-main" type="submit">대상 확인 후 게시</button>
+            </form>
+            <h4>전달 기록</h4>
+            <p>학생이 ‘읽음 확인’을 누른 인원입니다. 같은 학생이 여러 번 눌러도 한 번만 집계해요.</p>
+            <div id="opHistory"></div>
+        </div>
+        <div id="op-groups" class="panel-card" hidden>
+            <h3>반·캠퍼스 지정</h3>
+            <p>학생을 선택해 캠퍼스와 학원 반을 지정하세요. 학교 반과 학년은 학생 프로필을 따라갑니다.</p>
+            <form id="opAssign">
+                <div class="op-grid">
+                    <label>캠퍼스<input name="campus" maxlength="32" placeholder="예) 광교" list="opCampuses"></label>
+                    <label>학원 반<input name="group" maxlength="32" placeholder="예) 월화 A반" list="opClasses"></label>
+                </div>
+                <datalist id="opCampuses"></datalist><datalist id="opClasses"></datalist>
+                <p>빈칸은 기존 값을 유지해요. 입력한 항목만 바뀝니다.</p>
+                <div class="op-head"><button class="op-main" type="submit" id="opBatch">선택 0명에 적용</button><button type="button" id="opClear">배정 해제</button></div>
+            </form>
+            <input id="opSearch" placeholder="학생 이름 · 아이디 · 학년 · 반 · 캠퍼스 검색" aria-label="학생 검색">
+            <div class="op-head"><label><input type="checkbox" id="opAll"> 검색 결과 모두 선택</label><button id="opReset">선택 해제</button></div>
+            <div id="opRoster"></div>
+        </div>
+        <div id="op-cards" class="panel-card" hidden>
+            <h3>학습 카드 점검</h3>
+            <p>선택한 카드에만 안내를 표시해요. 학생 홈이 열려 있으면 약 90초 안에 적용돼요. 기존 표시 설정은 유지돼요.</p>
+            <div id="opServices"></div>
+        </div>
+        <div id="op-issues" class="panel-card" hidden>
+            <h3>연결 오류 현황</h3>
+            <p>한국 시간 기준 최근 7일 · 학생 로그인 인증 실패는 시도별, 나머지는 같은 계정·항목의 3분 내 반복을 한 번으로 집계합니다. 인터넷 끊김은 연결 복구 후 수신한 기록입니다.</p>
+            <div id="opCounters"></div>
+            <h4>일별 발생 건수</h4>
+            <div id="opDays"></div>
+        </div>
+    </div>
+</section>
                     <section id="section-qr" class="content-section">
                         <div class="panel-card" id="qrPanel">
                             <h3>QR 관리</h3>
@@ -2124,6 +2244,7 @@
         'M4 20v-6h3v6z M11 20V4h3v16z M18 20V9h3v11z',
         'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0',
         'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h4v4h-7z M21 14h.1',
+        'M3 4h18v13H3z M8 21h8 M12 17v4 M7 13v-2m5 2V7m5 6V9',
     ];
     const clean = str => str.replace(/^[^가-힣a-zA-Z0-9]+/u,'').trim();
     function go(entry) {
@@ -2242,5 +2363,6 @@
 </script>
     <script src="js/qrcode-generator-1.4.4.js"></script>
     <script src="js/master-qr.js"></script>
+<script src="js/academy-ops.js"></script>
 </body>
 </html>
