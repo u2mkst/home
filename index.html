@@ -920,7 +920,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         .mf-stats strong { color:var(--text-main); font-variant-numeric:tabular-nums; font-size:clamp(32px,7cqw,48px); line-height:1.1; }
         .mf-stats strong small { font-size:18px; margin-left:5px; }
         .mf-stats b { color:var(--accent-text); }
-        :root[data-theme="dark"] .mf-stats b { color:#83bbff; }
+        :root[data-theme="dark"] .mf-stats b { color:var(--accent-text); }
         .home-learning .mf-chart:has(.mf-hit) {
             display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:stretch;
             height:clamp(108px,19cqw,138px); isolation:isolate;
@@ -945,7 +945,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
         .mf-hit .mf-column b { position:absolute; bottom:var(--height); padding-bottom:3px; }
         .mf-hit .mf-label { align-self:end; white-space:nowrap; letter-spacing:-.05em; font-size:clamp(9px,2.1cqw,13px); }
         .home-learning .mf-hit[data-i="3"] { color:var(--accent-text); font-weight:700; }
-        :root[data-theme="dark"] .home-learning .mf-hit[data-i="3"] { color:#83bbff; }
+        :root[data-theme="dark"] .home-learning .mf-hit[data-i="3"] { color:var(--accent-text); }
         .mf-hit[data-i="3"] .mf-column::after { background:var(--study-blue); }
         .home-learning .mf-tip { top:0; min-width:min(146px,100%); max-width:100%; box-sizing:border-box; }
         .home-learning .mf-summary .mf-chart { grid-area:2/2/4/3; }
@@ -1003,7 +1003,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             margin-bottom: 5px;
         }
         #policyConsentDialog h3 { margin: 0; font-size: 14px; font-weight: 750; }
-        #policyConsentDialog a { color: var(--kst-blue, #2563eb); font-size: 12px; text-decoration: underline; }
+        #policyConsentDialog a { color: var(--accent-text, var(--kst-blue, #2563eb)); font-size: 12px; text-decoration: underline; }
         #policyConsentDialog label {
             display: flex;
             align-items: center;
@@ -1040,7 +1040,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
             line-height: 1.55;
             overflow-wrap: anywhere;
         }
-        #policyConsentDialog .policy-consent-document:focus-visible { outline: 2px solid var(--kst-blue, #2563eb); }
+        #policyConsentDialog .policy-consent-document:focus-visible { outline: 2px solid var(--accent-text, var(--kst-blue, #2563eb)); }
         #policyConsentDialog .policy-consent-document p { margin: 0 0 6px; color: inherit; }
         #policyConsentDialog .policy-consent-document h4 { margin: 8px 0 3px; font-weight: 750; }
         #policyConsentDialog .policy-consent-document ul,
@@ -1296,7 +1296,7 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 #schoolScheduleBottomSheet .grid .tag{max-width:100%}
 :root[data-theme=dark] #schoolScheduleBottomSheet{background:#171c24;color:#edf3ff}
 :root[data-theme=dark] #schoolScheduleBottomSheet :is(section,aside){background:#212731;border-color:#363f4c}
-:root[data-theme=dark] #schoolScheduleBottomSheet :is(.hero,.sel,.row.on,nav button,button:hover,footer button[aria-pressed=true]){background:#19375d;color:#9acaff}
+:root[data-theme=dark] #schoolScheduleBottomSheet :is(.hero,.sel,.row.on,nav button,button:hover,footer button[aria-pressed=true]){background:#19375d;color:var(--accent-text)}
 :root[data-theme=dark] #schoolScheduleBottomSheet :is(small,.hero p,header span,footer button){color:#b4c5dc}
 :root[data-theme=dark] #schoolScheduleBottomSheet .grid button{border-color:#363f4c}
 :root[data-theme=dark] #schoolScheduleBottomSheet .tag{color:#fff;background:color-mix(in srgb,var(--c) 48%,#212731)}
@@ -1318,12 +1318,12 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 
 :root[data-theme=dark] #schoolScheduleBottomSheet .grid > :is(small,button):nth-child(7n+1),
 :root[data-theme=dark] #schoolScheduleBottomSheet .grid button.holiday b{color:#ff949e}
-:root[data-theme=dark] #schoolScheduleBottomSheet .grid > :is(small,button):nth-child(7n){color:#85baff}
-:root[data-theme=dark] #schoolScheduleBottomSheet :is(.hero span,nav button:first-child){color:#a3ceff}
+:root[data-theme=dark] #schoolScheduleBottomSheet .grid > :is(small,button):nth-child(7n){color:var(--accent-text)}
+:root[data-theme=dark] #schoolScheduleBottomSheet :is(.hero span,nav button:first-child){color:var(--accent-text)}
 :root[data-theme=dark] #schoolScheduleBottomSheet :is(.line small,.note,#kc-rows p){color:#b4c5dc}
 :root[data-theme=dark] #schoolScheduleBottomSheet .tag{background:#334862}
 :root[data-theme=dark] #schoolScheduleBottomSheet .tag{background:color-mix(in srgb,var(--c) 42%,#212731)}
-:root[data-theme=dark] #schoolScheduleBottomSheet .hero svg{stroke:#8ec2ff}
+:root[data-theme=dark] #schoolScheduleBottomSheet .hero svg{stroke:var(--accent-text)}
 
 @media(max-width:700px){#schoolScheduleBottomSheet footer button{font-size:10px;padding:1px}#schoolScheduleBottomSheet header span{max-width:40vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 

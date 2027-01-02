@@ -15,7 +15,7 @@
 .kst-btn-secondary:hover { background: var(--kst-surface-soft); }
 .kst-btn-danger { color: var(--kst-danger); background: var(--kst-danger-soft); border-color: var(--kst-danger-border); }
 .kst-btn-danger:hover { color: #fff; background: var(--kst-danger); border-color: var(--kst-danger); }
-.kst-btn-ghost { color: var(--kst-blue); background: transparent; border-color: transparent; }
+.kst-btn-ghost { color: var(--accent-text, var(--kst-blue)); background: transparent; border-color: transparent; }
 .kst-btn-ghost:hover { background: var(--kst-blue-soft); }
 .kst-btn:active { transform: translateY(1px); }
 

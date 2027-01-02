@@ -8,7 +8,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = '홈 화면에 추가';
-    button.style.cssText = 'display:block;width:auto;margin:12px auto;padding:9px 16px;font-size:13px;font-family:inherit;font-weight:600;background:transparent;color:var(--primary,#004bbf);border:1px solid #b9cff2;border-radius:12px;cursor:pointer';
+    button.style.cssText = 'display:block;width:auto;margin:12px auto;padding:9px 16px;font-size:13px;font-family:inherit;font-weight:600;background:transparent;color:var(--accent-text,var(--primary,#004bbf));border:1px solid #b9cff2;border-radius:12px;cursor:pointer';
     function mount() {
         const host = document.querySelector('#view-mypage .page-header-zone, #view-my .page-header-zone, #quickLinkCard');
         if (host && !button.isConnected) host.after(button);
