@@ -1298,6 +1298,22 @@ body{background-color:var(--bg-page);color:var(--text-main)}
 :root[data-theme=dark] #schoolScheduleBottomSheet :is(small,.hero p,header span,footer button){color:#b4c5dc}
 :root[data-theme=dark] #schoolScheduleBottomSheet .grid button{border-color:#363f4c}
 :root[data-theme=dark] #schoolScheduleBottomSheet .tag{color:#fff;background:color-mix(in srgb,var(--c) 48%,#212731)}
+#schoolScheduleBottomSheet #kc-dates{position:relative;--strip:clamp(14px,2vh,18px);--offset:clamp(26px,3.7vh,34px)}
+#schoolScheduleBottomSheet #kc-dates button{position:relative;padding:1px 3px}
+#schoolScheduleBottomSheet #kc-dates b{height:min(30px,calc(var(--offset) - 3px));width:min(30px,calc(var(--offset) - 3px))}
+#schoolScheduleBottomSheet #kc-dates .tag{
+    position:absolute;pointer-events:none;left:2px;right:2px;width:auto;
+    top:calc(var(--offset) + var(--lane) * (var(--strip) + 2px));
+    height:var(--strip);line-height:var(--strip);font-size:11px;padding:0 3px;
+    border-radius:5px;text-align:center
+}
+#schoolScheduleBottomSheet #kc-dates .extra{position:absolute;right:2px;top:4px;font-size:10px;color:var(--text-muted)}
+@media(max-height:780px),(max-width:700px){
+    #schoolScheduleBottomSheet #kc-dates{--offset:23px;--strip:clamp(11px,1.95vh,15px)}
+    #schoolScheduleBottomSheet #kc-dates .tag{font-size:10px}
+}
+@media(max-height:660px){#schoolScheduleBottomSheet #kc-dates{--offset:19px;--strip:11px}}
+
 :root[data-theme=dark] #schoolScheduleBottomSheet .grid > :nth-child(7n+1),
 :root[data-theme=dark] #schoolScheduleBottomSheet .grid button.holiday b{color:#ff949e}
 :root[data-theme=dark] #schoolScheduleBottomSheet .grid > :nth-child(7n){color:#85baff}
@@ -6261,6 +6277,9 @@ function render(){
     }
     list.replaceChildren()
     const end=new Date(year,month+1,0).getDate()
+    const offset=schoolScheduleMonth.getDay()
+    const spans=[], buttons=[], ongoing=new Map()
+    const slots=Array.from({length:end},()=>[null,null])
     for(let d=1;d<=end;d++){
         const id=first+String(d).padStart(2,'0')
         const all=[...(groups.get(id)||[])]
@@ -6271,13 +6290,18 @@ function render(){
         button.setAttribute('aria-pressed',String(id===schoolDay))
         button.onclick=()=>{schoolDay=id;render()}
         grid.append(button)
-        events.forEach(([name,type],i)=>{
+        buttons.push(button)
+        events.forEach(([name,type])=>{
             const color=palette[type]
-            if(!i){
-                const tag=node('span',name.replace(/^대체공휴일.*$/,'대체휴일').replace(/ [123]일차$/,'')+(events.length>1?' +'+(events.length-1):''),'tag')
-                tag.style.setProperty('--c',color)
-                tag.style.setProperty('--bg',color+'14')
-                button.append(tag)
+            const title=name.replace(/\s*\(?[1-9]\d*일[차째]\)?$/,'').trim()||name
+            const key=type+':'+title.replace(/\s/g,'')
+            const prev=ongoing.get(key)
+            if(prev && prev.last===d-1){
+                prev.last=d
+            }else{
+                const span={first:d,last:d,title,type}
+                ongoing.set(key,span)
+                spans.push(span)
             }
             const row=node('button','','row'+(schoolDay===id?' on':''))
             const dot=node('i','')
@@ -6289,6 +6313,34 @@ function render(){
             list.append(row)
         })
     }
+    // 긴 일정부터 한 줄을 확보하고 토요일에서만 띠를 나눈다.
+    spans.sort((a,b)=>(b.last-b.first)-(a.last-a.first)||a.first-b.first)
+    for(const span of spans){
+        let preferred=0
+        for(let d=span.first;d<=span.last;d++){
+            const lanes=slots[d-1]
+            if(lanes[preferred])preferred=1-preferred
+            if(!lanes[preferred])lanes[preferred]=span
+        }
+    }
+    slots.forEach((lanes,i)=>{
+        const extra=(groups.get(first+String(i+1).padStart(2,'0'))?.size||0)
+        if(calendarFilter==='전체'&&extra>2)buttons[i].append(node('span','+'+(extra-2),'extra'))
+        lanes.forEach((span,lane)=>{
+            const col=(offset+i)%7
+            if(!span||(col && slots[i-1]?.[lane]===span))return
+            let size=1
+            while(col+size<7&&slots[i+size]?.[lane]===span)size++
+            const tag=node('span',span.title.replace(/^대체공휴일.*$/,'대체휴일'),'tag')
+            tag.setAttribute('aria-hidden','true')
+            tag.style.gridColumn=(col+1)+' / span '+size
+            tag.style.gridRow=String(2+Math.floor((offset+i)/7))
+            tag.style.setProperty('--lane',lane)
+            tag.style.setProperty('--c',palette[span.type])
+            tag.style.setProperty('--bg',palette[span.type]+'1a')
+            grid.append(tag)
+        })
+    })
     $('heading').textContent=calendarFilter==='전체'?'이달의 일정':calendarFilter
     if(!list.children.length)list.append(node('p','등록된 일정이 없어요.'))
     $('status').textContent=[calendarStatus,year+'년 공휴일 · '+(holidays.stamp===today()?'오늘 갱신':holidays.stamp?'저장본 '+holidays.stamp:holidays.data?'기본 저장본':'자료 없음')].filter(Boolean).join(' / ')
